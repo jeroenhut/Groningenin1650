@@ -9,7 +9,7 @@ import { bouwMonumenten } from './monumenten.js';
 import { maakLeven, vulLeven, figuren, paardGeo, loperMateriaal } from './leven.js';
 import { startGeluid, zetGeluid, omgeving, stap, klok, geluid } from './geluid.js';
 
-export const VERSIE = 'proefstuk 0.1';
+export const VERSIE = 'proefstuk 0.2';
 const $ = id => document.getElementById(id), raak = matchMedia('(pointer: coarse)').matches;
 const bewaar = (k, v) => { try { localStorage.setItem('gro1650-' + k, v); } catch { } }, haal = (k, d) => { try { return localStorage.getItem('gro1650-' + k) ?? d; } catch { return d; } };
 
@@ -30,7 +30,10 @@ const inProef = (x, z, m = 0) => binnen(KAART.rand, x, z) && (!m || [[m, 0], [-m
 
 // ---------- grond ----------
 function maakGrond(info, mon, bots) {
-  const N = 2048, G = 900, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), s = N / G; x.fillStyle = 'rgb(255,0,255)'; x.fillRect(0, 0, N, N); x.setTransform(s, 0, 0, s, N / 2, N / 2);
+  const N = 2048, G = 900, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), s = N / G; x.fillStyle = '#000'; x.fillRect(0, 0, N, N); x.setTransform(s, 0, 0, s, N / 2, N / 2);
+  // zwart = geen grond, daar blijft de prent zichtbaar; straatwerk ligt alleen rond blokken, straten en pleinen
+  x.strokeStyle = 'rgb(255,0,255)'; x.lineJoin = x.lineCap = 'round'; x.lineWidth = 22; for (const b of KAART.blokken) { x.beginPath(); b.p.forEach((q, i) => i ? x.lineTo(...q) : x.moveTo(...q)); x.closePath(); x.stroke(); }
+  for (const st of KAART.straten) { x.lineWidth = /Grote Markt/.test(st.nu) ? 84 : /Vismarkt/.test(st.nu) ? 46 : 26; x.beginPath(); st.p.forEach((q, i) => i ? x.lineTo(...q) : x.moveTo(...q)); x.stroke(); }
   x.globalCompositeOperation = 'source-over'; x.fillStyle = 'rgb(60,110,255)'; vulVlakken(x, KAART.blokken.map(b => b.p)); x.filter = 'blur(3px)'; x.fillStyle = 'rgb(0,255,255)'; vulVlakken(x, [KAART.kerkhof]); x.filter = 'none';
   x.strokeStyle = 'rgb(90,30,255)'; x.lineWidth = 2.4; x.lineCap = 'round'; for (const st of KAART.straten) if (st.nu === 'Martinikerkhof') { x.beginPath(); st.p.forEach((q, i) => i ? x.lineTo(...q) : x.moveTo(...q)); x.stroke(); }
   x.globalCompositeOperation = 'multiply'; x.filter = 'blur(4px)'; x.fillStyle = 'rgb(255,255,70)'; const vol = [...info.bezet, ...info.muur, ...mon.bots]; vulVlakken(x, vol); x.filter = 'blur(9px)'; x.fillStyle = 'rgb(255,255,150)'; vulVlakken(x, vol); x.filter = 'blur(2px)'; x.fillStyle = 'rgb(255,255,150)'; vulVlakken(x, bots); x.filter = 'none';
@@ -42,7 +45,7 @@ function maakGrond(info, mon, bots) {
     fPars: `uniform sampler2D uMasker,uAarde,uGras; uniform vec2 uMid,uAs,uHalf; varying vec2 vW; float gKei,gPlas;
       float h3(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
       float rs(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h3(i),h3(i+vec2(1,0)),f.x),mix(h3(i+vec2(0,1)),h3(i+vec2(1,1)),f.x),f.y); }`,
-    fKaart: `vec2 w=vW; vec3 ms=texture2D(uMasker,vec2(w.x,-w.y)/${G}.+.5).rgb; float r1=rs(w*.31),r2=rs(w*1.9),r3=rs(w*.07+4.); float ruisje=r1*.6+r2*.4;
+    fKaart: `vec2 w=vW; vec3 ms=texture2D(uMasker,vec2(w.x,-w.y)/${G}.+.5).rgb; if(ms.r+ms.g+ms.b<.22) discard; float r1=rs(w*.31),r2=rs(w*1.9),r3=rs(w*.07+4.); float ruisje=r1*.6+r2*.4;
       vec2 pq=w-uMid; pq=vec2(dot(pq,uAs),dot(pq,vec2(-uAs.y,uAs.x))); float buiten=max(abs(pq.x)-uHalf.x,abs(pq.y)-uHalf.y); if(buiten+ (r1*.55+r2*.45)*26.>14.) discard;
       vec3 kei=texture2D(map,vMapUv).rgb, aarde=texture2D(uAarde,w*.19).rgb*mix(.8,1.15,r1), gras=texture2D(uGras,w*.31).rgb*mix(.75,1.2,r3);
       float vuil=smoothstep(.5,.86,r1*.55+r3*.6); gKei=smoothstep(.38,.62,ms.r+(ruisje-.5)*.45); float gr=smoothstep(.42,.6,ms.g+(ruisje-.5)*.4);
@@ -106,7 +109,7 @@ function zetModus(m) {
   else { if (oud === 'titel') Object.assign(speler, { x: START[0], z: START[1], h: START[2], k: .12 }); if ((oud === 'vlieg' && KAART.blokken.some(b => binnen(b.p, speler.x, speler.z))) || !inProef(speler.x, speler.z, 6) || !vrij(speler.x, speler.z, m === 'paard' ? .8 : .4)) [speler.x, speler.z] = dichtbij(speler.x, speler.z); speler.y = 0; if (oud === 'vlieg') speler.k = .05; if (m === 'paard') speler.k = -.1; }
   hint(m === 'vlieg' ? 'W A S D vliegen, E omhoog, Q omlaag, muiswiel voor de snelheid' : m === 'paard' ? 'W A S D rijden, Shift voor galop, V van buitenaf' : 'W A S D lopen, Shift rennen, V van buitenaf'); som = tel = 0;
 }
-const START = [34, 38, .15];
+const START = [52, 13, .12];
 const vrij = (x, z, R) => { for (let a = 0; a < 8; a++) if (bezet(x + Math.cos(a * .7854) * R, z + Math.sin(a * .7854) * R)) return false; return !bezet(x, z); };
 function dichtbij(x, z) { let b = null, m = 1e9; for (const s of KAART.straten) for (let i = 0; i < s.p.length - 1; i++) for (let t = 0; t <= 1; t += .1) { const q = [meng(s.p[i][0], s.p[i + 1][0], t), meng(s.p[i][1], s.p[i + 1][1], t)], d = Math.hypot(q[0] - x, q[1] - z); if (d < m && inProef(...q, 6) && vrij(...q, .9)) { m = d; b = q; } } return b || [0, 0]; }
 let hintT; function hint(t, d = 6000) { if (raak) t = t.replace(/^W A S D [^,]*, ?/, '').replace(/^./, c => c.toUpperCase()); const h = $('hint'); h.textContent = t; h.classList.add('aan'); clearTimeout(hintT); hintT = setTimeout(() => h.classList.remove('aan'), d); }

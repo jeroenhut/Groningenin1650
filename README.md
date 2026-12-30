@@ -1,6 +1,6 @@
 # Groningen in 1650
 
-Loop, rijd paard of vlieg door Groningen rond 1650, in de browser. De stad is opgebouwd uit de stadsplattegrond van Joan Blaeu (rond 1649). Versie 0.1 is een proefstuk van ongeveer 550 bij 550 meter rond de Grote Markt.
+Loop, rijd paard of vlieg door Groningen rond 1650, in de browser. De stad is opgebouwd uit de stadsplattegrond van Joan Blaeu (rond 1649). Het proefstuk beslaat ongeveer 595 bij 575 meter rond de Grote Markt.
 
 ## Starten
 
@@ -23,13 +23,14 @@ Er is geen bouwstap: wat in de map staat, is wat er draait.
 | `js/lucht.js` | Zon, wolken, mist, weer en kleurtoon |
 | `js/geluid.js` | Geluid, live gemaakt |
 | `js/kaart.js` | Straten en blokken in meters. Niet met de hand wijzigen |
-| `gereedschap/kaart.py` | Maakt `js/kaart.js` en `prent.jpg` uit de oude kaart |
+| `gereedschap/kaart.py` | Maakt `js/kaart.js` en `prent.jpg`; hier pas je blokken en straten aan |
+| `bron/` | De oude prent en de bouwblokken van nu |
 | `gereedschap/kijk.mjs` | Maakt schermafbeeldingen om wijzigingen te beoordelen |
 
 Waar we staan en wat er komt: [docs/ONTWIKKELPAD.md](docs/ONTWIKKELPAD.md). Per versie: [docs/LOGBOEK.md](docs/LOGBOEK.md).
 
 ## Echt en verzonnen
 
-De straten zijn van de kaart nagetrokken en geijkt op adressen van rijksmonumenten, gemiddeld op zo'n 15 meter nauwkeurig. Gevels, kramen en mensen zijn verzonnen in de stijl van de tijd. Het raadhuis is een vrije uitwerking van het tekeningetje op de kaart.
+Gevellijnen komen uit de BAG en straatassen uit het Nationaal Wegenbestand (open data via PDOK, opgehaald op 30 december 2026). Waar de oude prent afwijkt, volgt de app de prent, zoals bij de noordkant van de Grote Markt. De helft van de gevellijnen ligt binnen 0,6 meter van een gevellijn van nu, 90% binnen 3,4 meter. Gevels, kramen en mensen zijn verzonnen in de stijl van de tijd. Het raadhuis is een vrije uitwerking van het tekeningetje op de kaart.
 
 3D-bibliotheek: [three.js](https://threejs.org) 0.180.0 (MIT, zie `js/three-LICENSE.txt`), meegeleverd in `js/`.
