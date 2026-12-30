@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Groningen rond 1650</title>
+<meta name="claude:search" content="Een 3D-wandeling door Groningen rond 1650, opgebouwd uit een oude stadsplattegrond. Je loopt, rijdt paard of vliegt rond de Grote Markt met de Martinitoren, het oude raadhuis, marktkramen en mensen. Tijd en weer zijn instelbaar. Lijkt op een historische openwereldgame of een Google Street View van de 17e eeuw.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+DW+Pica:ital@0;1&family=IM+Fell+Double+Pica:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--groen:#17403b;--diep:#0f2b28;--papier:#f4edd8;--oker:#e6b53f;--schrift:'IM Fell DW Pica','Iowan Old Style',Georgia,serif;--kop:'IM Fell Double Pica','IM Fell DW Pica',Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--diep);color:var(--papier);font:17px/1.45 var(--schrift)}
+[hidden]{display:none!important}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;min-height:44px;padding:8px 16px;background:var(--groen);border-radius:3px}
+button:hover{background:#215a52}button[aria-pressed=true]{background:var(--oker);color:#1d1a10}
+:focus-visible{outline:3px solid var(--oker);outline-offset:2px}
+#doek{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
+#rand{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 58%,rgba(18,10,4,.42) 118%)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="doek" tabindex="-1" aria-label="3D-beeld van Groningen rond 1650"></canvas><div id="rand"></div>
+<style>
+#titel{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(20px,5vw,64px);background:linear-gradient(0deg,rgba(10,26,24,.92),rgba(10,26,24,.5) 38%,transparent 68%);transition:background .8s}
+body:not(.klaar) #titel{background:var(--diep)}
+#titel h1{font:400 clamp(44px,9vw,104px)/.95 var(--kop);margin:0 0 14px;text-wrap:balance}
+#titel p{margin:0 0 22px;max-width:52ch;font-size:clamp(17px,2vw,20px)}
+.keus{display:flex;flex-wrap:wrap;gap:12px}.keus button{font-size:21px;padding:12px 28px;min-height:56px;background:var(--oker);color:#1d1a10}.keus button:hover{background:#f3c95f}.keus button:disabled{background:#2c5751;color:#a9c0b6;cursor:progress}
+#laad{height:44px;margin-top:18px}#laad i{display:block;height:4px;max-width:420px;background:#2c5751}#laad b{display:block;height:100%;width:0;background:var(--oker);transition:width .3s}.klaar #laad{visibility:hidden}
+</style>
+<main id="titel">
+  <h1>Groningen, 1650</h1>
+  <p>Een marktdag in de herfst op de Brede Merckt. Kies hoe je de stad binnenkomt.</p>
+  <div class="keus"><button data-m="loop" disabled>Te voet</button><button data-m="paard" disabled>Te paard</button><button data-m="vlieg" disabled>Vliegend</button></div>
+  <div id="laad"><i><b id="balk"></b></i><span id="stand">De stad wordt opgebouwd</span></div>
+</main>
+<style>
+#scherm>*{position:fixed}
+#straat{left:0;right:0;top:max(18px,3vh);text-align:center;opacity:0;transition:opacity .7s;pointer-events:none;text-shadow:0 1px 10px rgba(0,0,0,.75),0 0 2px rgba(0,0,0,.8)}
+#straat.aan{opacity:1}#straat b{display:block;font:italic 400 clamp(28px,4vw,44px)/1.05 var(--kop)}#straat span{font-size:18px}
+#kaartvak{left:16px;bottom:16px;width:170px;transition:none}
+#kaartje{display:block;width:170px;height:170px;border-radius:50%;border:4px solid var(--groen);background:#bcd6c6;cursor:pointer}
+#kaartknop{display:none}
+#kaartvak.groot{left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(92vw,82vh);z-index:5}#kaartvak.groot canvas{width:100%;height:auto;aspect-ratio:1;border-radius:4px;cursor:crosshair}#kaartvak.groot #kaartknop{display:block;width:100%;margin-top:6px}
+#paneel{right:16px;top:16px;width:264px;display:grid;gap:12px;justify-items:end}
+#meer{justify-self:end}#inh{display:none;gap:14px;background:rgba(15,43,40,.94);padding:16px;border-radius:4px;width:100%}#paneel.open #inh{display:grid}
+#inh label,#inh .r{display:grid;gap:6px}.rij{display:flex;justify-content:space-between}.vier{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+input[type=range]{width:100%;height:28px;accent-color:var(--oker);margin:0}select{background:var(--groen);border:0;min-height:44px;padding:6px 10px;border-radius:3px;font-size:17px}
+#inh dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:16px}#inh dt{color:var(--oker)}#inh dd{margin:0}#inh small{font-size:15px;line-height:1.35;opacity:.85}#inh{max-height:calc(100vh - 92px);overflow:auto}
+#modi{left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:6px}
+#hint{left:0;right:0;bottom:78px;text-align:center;padding:0 16px;opacity:0;transition:opacity .5s;pointer-events:none;font-size:18px;text-shadow:0 1px 8px #000,0 0 2px #000}#hint.aan{opacity:1}
+#meter{left:14px;top:10px;font:13px/1.3 ui-monospace,Consolas,monospace;opacity:.72;text-shadow:0 1px 3px #000;pointer-events:none;max-width:30vw}
+#borden{inset:0;pointer-events:none}#borden span{position:absolute;left:0;top:0;white-space:nowrap;font:italic 20px/1.2 var(--kop);text-shadow:0 1px 8px #000,0 0 3px #000;border-bottom:1px solid rgba(244,237,216,.7);padding:0 4px 3px}
+.slot #modi,.slot #paneel{opacity:.55}
+@media (max-width:760px){#kaartvak:not(.groot),#kaartvak:not(.groot) #kaartje{width:112px}#kaartvak:not(.groot) #kaartje{height:112px}#kaartvak:not(.groot){bottom:76px}#modi button{padding:8px 12px}#meter{top:70px;max-width:60vw}#straat{text-align:left;left:16px;right:130px}#hint{bottom:196px}}
+</style>
+<div id="scherm" hidden>
+  <div id="borden"></div>
+  <div id="straat" aria-live="polite"><b></b><span></span></div>
+  <div id="kaartvak"><canvas id="kaartje" title="Kaart vergroten (M)"></canvas><button id="kaartknop">Kaart</button></div>
+  <div id="hint" role="status"></div>
+  <div id="modi"><button data-m="loop">Te voet</button><button data-m="paard">Te paard</button><button data-m="vlieg">Vliegen</button></div>
+  <div id="paneel"><button id="meer" aria-expanded="false" aria-controls="inh">Tijd en weer</button>
+    <div id="inh">
+      <label for="tijd"><span class="rij"><span>Tijd van de dag</span><span id="tijdtekst">14:30</span></span><input type="range" id="tijd" min="0" max="23.75" step="0.25" value="14.5"></label>
+      <div class="r"><span>Weer</span><div class="vier"><button data-w="helder">Helder</button><button data-w="wolken">Wolken</button><button data-w="mist">Mist</button><button data-w="regen">Regen</button></div></div>
+      <label for="beeld">Beeld<select id="beeld"><option value="auto">Automatisch</option><option value="mooi">Zo mooi mogelijk</option><option value="vlot">Zo vlot mogelijk</option></select></label>
+      <button id="klank" aria-pressed="true">Geluid aan</button>
+      <dl><dt>1 2 3</dt><dd>voet, paard, vliegen</dd><dt>V</dt><dd>van buitenaf kijken</dd><dt>M</dt><dd>grote kaart, klik om te reizen</dd><dt>, .</dt><dd>vroeger, later</dd><dt>R</dt><dd>ander weer</dd><dt>Esc</dt><dd>muis loslaten</dd></dl>
+      <small>Straten nagetrokken van de prent van Joan Blaeu (rond 1649) en geijkt aan bestaande monumenten, op zo'n 15 meter nauwkeurig. Gevels, kramen en mensen zijn verzonnen in de stijl van die tijd.</small>
+    </div></div>
+  <div id="meter"></div>
+</div>
+<script type="importmap">{"imports":{"three":"./js/three.module.min.js"}}</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "groningen-in-1650",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "npx --yes http-server . -p 8080 -c-1 -o",
+    "kijk": "node gereedschap/kijk.mjs"
+  },
+  "devDependencies": { "puppeteer-core": "^24.0.0" }
+}
