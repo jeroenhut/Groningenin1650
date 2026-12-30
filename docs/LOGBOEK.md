@@ -1,5 +1,14 @@
 # Logboek
 
+## 0.6 (30 december 2026)
+De hele stad binnen de wallen, naar de kaart van Egbert Haubois (rond 1643).
+- Nieuw: `gereedschap/stad.py` ijkt de kaart op ruim 40 kruispunten van nu (helft binnen 14 meter, 90% binnen 31 meter) en maakt `js/stadkaart.js`.
+- Wallen van 7,2 kilometer met dwingers en bomen, stadsgracht, grachten met kades en bruggen, zeven poorten met een lange houten brug, 18 standerdmolens en ruim 80 schepen en bootjes.
+- A-kerk met de torenspits van vóór 1671, Broerkerk, binnen A-poort en het Tuighuis van 1644, naar tekeningen uit de Beeldbank.
+- Ruim 4.800 huizen. Dichtbij hebben ze volledige gevels, ver weg een eenvoudige vorm; dat wisselt tijdens het lopen.
+- Je kunt over de wal lopen en door de poorten naar buiten. De kaart in beeld is nu die van Haubois.
+- De platte prent van Blaeu rond het proefstuk is weg; daar ligt nu stad en weiland.
+
 ## 0.5 (30 december 2026)
 - Raadhuis en Wijnhuis herbouwd naar de opstanden die T. Beckeringh in 1774-1775 van alle vier de zijden tekende. Hoogtes, vensters, toppen, bordes, zuilengang en binnenplaats zijn van die tekeningen afgelezen.
 - Namen rechtgezet: het hoge oostelijke deel is het Wijnhuis, het westelijke deel met het bordes het Raadhuis. In 0.4 stonden ze omgewisseld.

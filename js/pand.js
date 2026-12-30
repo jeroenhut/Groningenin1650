@@ -118,7 +118,7 @@ export function pand(b, f, w, d, r, o, info) {
   if (!o.kaal) { for (const u of w > 5 ? [w * .27, w * .73] : [m]) for (let y = 1; y < T.goot - 2; y += 3) if (r.kans(.75)) it.push({ t: 'los', n: r.kies(['kr2g', 'kz_0', 'kz_1', 'kzg']), u, y, h: Math.min(2, T.goot - y - .4), w: r.tussen(.75, 1.2) }); if (T.nok - T.goot > 2.6) it.push({ t: 'los', n: 'hat_4', u: m, y: T.goot + .4 }); }
   gevel(b, g, [[0, 0], [w, 0], [w, T.goot], [m, T.nok], [0, T.goot]], it, { k: mk, licht });
   if (o.hoek) for (const [u, s] of [[0, -1], [w, 1]]) { const z = zijkader(f, u, vG, d, s); for (let x = 1.6; x < d - vG - 1.4; x += r.tussen(2.4, 4)) for (let y = 1.2; y < T.goot - 2.2; y += r.tussen(2.7, 3.2)) if (r.kans(.62)) deel(b, z, r.kies(['kr2_0', 'kr2_1', 'kzg', 'kz_1', 'kr2g', 'hat_2']), x, y, -.03, { h: Math.min(2.1, T.goot - y - .3), w: r.tussen(.8, 1.3), licht: licht() }); }
-  if (o.schoorsteen !== false) { const n = r.kans(.35) && d > 9 ? 2 : 1; for (let i = 0; i < n; i++) { const v = i ? d - .5 : r.kans(.5) ? d * r.tussen(.35, .6) : d - .5, u = m + (r.kans(.6) ? 0 : r.kies([-1, 1]) * r.tussen(.4, .9)); schoorsteen(b, f, u, v, T.nok - 1.2, T.nok + r.tussen(.8, 1.9), mk, r, info, r.tussen(.32, .55)); } }
+  if (o.schoorsteen !== false) { const n = r.kans(.35) && d > 9 ? 2 : 1; for (let i = 0; i < n; i++) { const v = i ? d - .5 : o.sv ?? d * .45, u = m; schoorsteen(b, f, u, v, T.nok - 1.2, T.nok + r.tussen(.8, 1.9), mk, r, info, r.tussen(.32, .55)); } }
   if (r.kans(.16) && d > 9 && T.nok - T.goot > 3) { const s = r.kies([-1, 1]), v = d * r.tussen(.35, .6), z = zijkader(f, s < 0 ? 0 : w, 0, d, s); dakkapel(b, z, s < 0 ? d - v : v, T.goot, T.nok, m, r, mk, o.dak || DAK.rood, 0); }
   straatkant(b, f, w, r, o, info, vG);
 }

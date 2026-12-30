@@ -16,7 +16,7 @@ vec3 CustomToneMapping( vec3 c ) {
 const mistPars = `
 uniform vec3 uZon,uMistKleur,uZonMist,uTop,uZonKleur; uniform vec2 uMist; uniform float uT,uNat,uAvond,uNacht; varying vec3 vNW;
 vec3 metMist(vec3 k){ float d=length(vNW); vec3 r=vNW/max(d,.001); float s=uMist.y*r.y; float q=abs(s*d)>1e-3?(1.-exp(-s*d))/s:d;
- float a=1.-exp(-uMist.x*exp(-uMist.y*cameraPosition.y)*q); float z=pow(max(dot(r,uZon),0.),5.); return mix(k,mix(uMistKleur,uZonMist,z*.8),clamp(a,0.,1.)); }`;
+ float a=1.-exp(-uMist.x*exp(-uMist.y*cameraPosition.y)*q); a=max(a,smoothstep(900.,3400.,d)*.97); float z=pow(max(dot(r,uZon),0.),5.); return mix(k,mix(uMistKleur,uZonMist,z*.8),clamp(a,0.,1.)); }`;
 
 // opties: vertex/fragment-toevoegingen per materiaal
 export function sfeer(m, o = {}) {

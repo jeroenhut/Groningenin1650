@@ -1,6 +1,7 @@
 // Huizenblokken: langs elke straatrand komen panden, tuinmuren en daarachter erven.
 import { KAART } from './kaart.js';
-import { toeval, binnen, kader, rgb, tint, klem } from './hulp.js';
+import { STAD } from './stadkaart.js';
+import { toeval, binnen, kader, rgb, tint, klem, Bak } from './hulp.js';
 import { nieuweBakken, pand, dwars, STEEN, DAK, ZAND, HOUT } from './pand.js';
 import { REEKS } from './reeksen.js';
 
@@ -50,7 +51,7 @@ export function ontwerp(r, w, aard, o = {}) { // aard: 0 steeg, 1 straat, 2 mark
   if (r.kans(.22)) uit.balk = H + G * .5 + 1.05;
   return { ...uit, top: tn, G, tp };
 }
-const HOOFD = /Markt|Ebbinge|Boteringe|Gelkinge|Heer|Ooster|Poele|Gulden|Zwane|Herestraat|Pelster/i;
+const HOOFD = /Brugstraat|Folking|Oude Kijk|Nieuwe Ebbinge|Nieuwe Boter|Markt|Ebbinge|Boteringe|Gelkinge|Heer|Ooster|Poele|Gulden|Zwane|Herestraat|Pelster/i;
 
 function tuinmuur(b, f, w, r, info) {
   if (w < .5) return; const h = r.tussen(2.1, 2.7), km = zweem(STEEN[r.kies(['rood', 'donker', 'bruin', 'klooster', 'vaal'])], r); b.muur.doos(f, 0, w, 0, h, 0, .34, km, { uv: S }); b.hout.doos(f, -.04, w + .04, h, h + .12, -.06, .4, ZAND);
@@ -59,54 +60,71 @@ function tuinmuur(b, f, w, r, info) {
 
 const balk = (b, f, u, y) => { b.hout.doos(f, u - .09, u + .09, y, y + .2, -1.1, 0, HOUT, { onder: true }); b.hout.doos(f, u - .02, u + .02, y - .5, y, -1, -.96, rgb('#8a7550')); };
 function schuur(b, f, w, d, r, info) { const H = r.tussen(2.3, 3.6), k = zweem(STEEN[r.kies(['donker', 'bruin', 'vaal', 'rood'])], r); pand(b, f, w, d, r, { H, G: w * .62, top: 'spits', tp: { bw: .4, bh: .3 }, k, dak: DAK[r.kies(['oud', 'bruin', 'mos', 'rood'])], items: [{ t: 'raam', n: 'lub_' + r.kies([1, 2]), u: w * .34, y: .1, w: 1.2, h: 1.95, dorpel: false }, ...(w > 3.8 ? [{ t: 'raam', n: 'bl1', u: w * .76, y: 1.1 }] : [])], straat: false, schoorsteen: r.kans(.3) ? undefined : false, kaal: true }, info); }
-const hoofd = KAART.straten.filter(s => HOOFD.test(s.nu) || HOOFD.test(s.oud));
+const hoofd = [...KAART.straten, ...STAD.straten].filter(s => HOOFD.test(s.nu) || HOOFD.test(s.oud));
 const aardVan = (x, z) => { if (Math.hypot(x, z) < 108) return 2; let m = 1e9; for (const s of hoofd) for (let i = 0; i < s.p.length - 1; i++) { const a = s.p[i], b = s.p[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], t = klem(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz)); m = Math.min(m, Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t)); } return m < 13 ? 1 : 0; };
 
+// ---------- twee trappen: ver weg een eenvoudig huis (rond 25 driehoeken), dichtbij de volledige gevel ----------
+const TEGEL = .27, PAN = [.2, .082, .054], maal = (a, b) => [a[0] * b[0], a[1] * b[1], a[2] * b[2]];
+function eenvoudig(B, f, w, d, o, isDwars) {
+  const F = f.richting, H = o.achterH || o.H, G = o.achterG || o.G || (isDwars ? d * .55 : w * .8), k = tint(o.k, TEGEL * 1.9), z = tint(k, .85), dk = o.lei ? [.07, .08, .1] : maal(PAN, o.dak || [1, 1, 1]), u = (a, y) => [a, y], leeg = [0, -9];
+  const nok = H + G * (isDwars ? 1 : .86), m = w / 2;
+  B.vlak([f(0, 0, 0), f(w, 0, 0), f(w, H, 0), f(0, H, 0)], [u(0, 0), u(w, 0), u(w, H), u(0, H)], k, F(0, 0, -1)); B.vlak([f(0, 0, d), f(w, 0, d), f(w, H, d), f(0, H, d)], [u(0, 0), u(w, 0), u(w, H), u(0, H)], z, F(0, 0, 1));
+  for (const [a, s] of [[0, -1], [w, 1]]) B.vlak([f(a, 0, 0), f(a, 0, d), f(a, H, d), f(a, H, 0)], [leeg, leeg, leeg, leeg], z, F(s, 0, 0)); const L4 = [leeg, leeg, leeg, leeg], L3 = L4.slice(1);
+  if (isDwars) { const q = d / 2; for (const s of [-1, 1]) B.vlak([f(0, H - .1, q + s * (q + .2)), f(w, H - .1, q + s * (q + .2)), f(w, nok, q), f(0, nok, q)], L4, dk, F(0, 1, s)); for (const [a, s] of [[0, -1], [w, 1]]) B.vlak([f(a, H, 0), f(a, H, d), f(a, nok + .3, q)], L3, z, F(s, 0, 0)); }
+  else { const g = o.top === 'spits' || o.top === 'punt' ? .25 : m * .3, y1 = H + G; for (const s of [-1, 1]) B.vlak([f(m + s * m, H - .1, .2), f(m + s * m, H - .1, d), f(m, nok, d), f(m, nok, .2)], L4, dk, F(s, 1, 0)); B.vlak([f(0, H, 0), f(w, H, 0), f(m + g, y1, 0), f(m - g, y1, 0)], [u(0, H), u(w, H), u(m + g, y1), u(m - g, y1)], k, F(0, 0, -1)); B.vlak([f(0, H, .25), f(w, H, .25), f(m + g, y1, .25), f(m - g, y1, .25)], L4, z, F(0, 0, 1)); B.vlak([f(0, H, d), f(w, H, d), f(m, nok, d)], L3, z, F(0, 0, 1)); }
+  const cu = isDwars ? w * .04 + .5 : m, cv = isDwars ? d / 2 : o.sv; B.doos(f, cu - .4, cu + .4, nok - .8, nok + 1.2, cv - .3, cv + .3, z, { uv: 0 }); return { schoorsteen: f(cu, nok + 1.4, cv), H };
+}
+const PER = 22; // panden per brok
 export function bouwBlokken() {
-  const groepen = [], info = { rook: [], lantaarn: [], ton: [], waar: [], lot: [], muur: [], boom: [], bed: [], aantal: 0 }, r = toeval(1650);
-  const rk = info.bezet = []; // voetafdrukken voor botsing en grondkleur
-  for (const blok of KAART.blokken) {
-    const p = blok.p, b = nieuweBakken(), lots = []; let mx = 0, mz = 0; for (const q of p) { mx += q[0] / p.length; mz += q[1] / p.length; }
-    for (const q of blok.vrij) lots.push(q);
-    const past = (R, ruim) => R.slice(2).every(q => binnen(p, q[0], q[1]) || afstand(p, q) < ruim) && !lots.some(l => overlap(l, R));
+  const brokken = [], info = { rook: [], lantaarn: [], ton: [], waar: [], muur: [], boom: [], heg: [], aantal: 0 }, r = toeval(1650), rk = info.bezet = [], leegtes = STAD.open;
+  for (const blok of [...KAART.blokken, ...STAD.blokken]) {
+    const nieuw = !!blok.s, p = blok.p, lots = [], taken = [], dun = nieuw ? { stad: 0, voor: .1, tuin: .6, bleek: .72, leer: .5 }[blok.s] ?? .3 : 0;
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of p) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); }
+    for (const q of blok.vrij || []) lots.push(q); const vrijhouden = nieuw ? leegtes.filter(q => q.some(e => e[0] > x0 - 40 && e[0] < x1 + 40 && e[1] > z0 - 40 && e[1] < z1 + 40)) : [];
+    const buurt = R => { const c = R[0]; return lots.filter(l => Math.abs(l[0][0] - c[0]) < 60 && Math.abs(l[0][1] - c[1]) < 60); };
+    const past = (R, ruim) => R.slice(2).every(q => binnen(p, q[0], q[1]) || afstand(p, q) < ruim) && !buurt(R).some(l => overlap(l, R)) && !vrijhouden.some(l => R.some(q => binnen(l, q[0], q[1])));
     const randen = p.map((a, i) => { const c = p[(i + 1) % p.length], L = Math.hypot(c[0] - a[0], c[1] - a[1]); return { a, c, L, t: blok.e[i], ax: (c[0] - a[0]) / L, az: (c[1] - a[1]) / L }; }).sort((q, s) => (s.t === 'l') - (q.t === 'l') || s.L - q.L);
-    const muren = [];
+    const muren = [], zet = (f, w, d, plan) => { const zaad = r() * 1e9 | 0, R = voetafdruk(f, w, d); lots.push(R); rk.push(R); info.aantal++; taken.push({ f, w, d, zaad, plan, x: R[0][0], z: R[0][1] }); };
     for (const e of randen) {
       if (e.t === 'x') continue;
       let bx = -e.az, bz = e.ax; const hx = (e.a[0] + e.c[0]) / 2, hz = (e.a[1] + e.c[1]) / 2; if (!binnen(p, hx + bx * .6, hz + bz * .6)) { bx = -bx; bz = -bz; }
       if (bx * e.az - bz * e.ax < 0) { const t = e.a; e.a = e.c; e.c = t; e.ax = -e.ax; e.az = -e.az; } // zo staan jaartallen nooit in spiegelschrift
       const plek = s => kader(e.a[0] + e.ax * s, e.a[1] + e.az * s, e.ax, e.az, bx, bz);
       if (e.t === 'm') { muren.push([plek(0), e.L]); continue; }
-      const lang = e.t === 'l', aard = aardVan(hx, hz); let s = .05, gat = null;
+      const lang = e.t === 'l'; let s = .05, gat = null;
       const sluit = tot => { if (gat != null && tot - gat > .4) muren.push([plek(gat), tot - gat]); gat = null; };
       if (REEKS[e.t]) { // panden die naar een tekening zijn gemaakt, op volgorde en op maat
         const R0 = REEKS[e.t](r), tot = R0.reduce((q, o) => q + (o.vast ? o.w : 0), 0), los = R0.reduce((q, o) => q + (o.vast ? 0 : o.w), 0), sch = Math.min(1.12, (e.L - .1 - tot) / los);
-        for (const o of R0) { const w = o.vast ? o.w : o.w * sch, f = plek(s), diepte = o.d || r.tussen(11, 14); let d = diepte; for (const q of [diepte, diepte * .8, 8, 6]) { d = q; if (past(voetafdruk(f, w, q), 1.4)) break; }
-          const p2 = o.maak(w, r); if (o.dwars) dwars(b, f, w, d, r, p2, info); else pand(b, f, w, d, r, p2, info); const R = voetafdruk(f, w, d); lots.push(R); rk.push(R); info.aantal++; s += w; }
+        for (const o of R0) { const w = o.vast ? o.w : o.w * sch, f = plek(s), diepte = o.d || r.tussen(11, 14); let d = diepte; for (const q of [diepte, diepte * .8, 8, 6]) { d = q; if (past(voetafdruk(f, w, q), 1.4)) break; } zet(f, w, d, r2 => [o.dwars, o.maak(w, r2)]); s += w; }
       }
       while (e.L - s > 3) {
+        const q0 = plek(s)(0, 0, 0), aard = nieuw && !blok.c ? (aardVan(q0[0], q0[2]) ? 1 : 0) : aardVan(q0[0], q0[2]);
+        if (dun && r.kans(dun)) { gat ??= s; s += r.tussen(5, 16); continue; }
         const over = e.L - s; let w = lang ? r.tussen(11, 18) : r.tussen(aard === 2 ? 5.4 : aard ? 4.7 : 4.1, aard === 2 ? 8.4 : aard ? 7.4 : 6.2); if (over - w < (lang ? 8 : 4.2)) w = over < (lang ? 22 : 9) ? over - .05 : over / 2; if (w < 3.3) break;
         const f = plek(s), terug = r.kans(.35) ? r.tussen(.08, .4) : 0, g = kader(f(0, 0, terug)[0], f(0, 0, terug)[2], e.ax, e.az, bx, bz); let ok = false; const breed = lang || (w > 6 && r.kans(aard === 2 ? .12 : .24)) || (!aard && r.kans(.3)), D = breed ? r.tussen(6.8, 9.2) : r.tussen(aard ? 9.5 : 7.5, aard ? 15 : 11);
-        for (const d of [D, D * .78, 6.6, 5.2, 4.3]) { const R = voetafdruk(g, w, d); if (!past(R, 1.1)) continue; const eind = s < 1 || over - w < 4, ar = d < 6 ? Math.min(aard, 1) : aard;
-          if (breed && w > 5) { const n = Math.max(1, Math.round(w / 6)), dw = w / n; const o = ontwerp(r, n > 1 ? dw : w, ar, { dwars: true, lagen: ar === 2 ? 2 : r.kies([1, 1, 2]) }); if (n > 1) for (let i = 1; i < n; i++) for (const q of o.items.filter(q => q.u < dw + .1)) o.items.push({ ...q, u: q.u + i * dw, ...(q.t === 'deur' && r.kans(.5) ? { t: 'raam', n: 'kr2_' + (r() * 5 | 0), y: q.y + .85, h: 1.7, w: 1.1 } : {}) });
+        for (const d of [D, D * .78, 6.6, 5.2, 4.3]) { const R = voetafdruk(g, w, d); if (!past(R, 1.1)) continue; const eind = s < 1 || over - w < 4 || (gat != null), ar = d < 6 ? 0 : aard;
+          if (breed && w > 5) zet(g, w, d, r => { const n = Math.max(1, Math.round(w / 6)), dw = w / n, o = ontwerp(r, n > 1 ? dw : w, ar, { dwars: true, lagen: ar === 2 ? 2 : r.kies([1, 1, 2]) }); if (n > 1) { const eerste = o.items.filter(q => q.u < dw + .1); for (let i = 1; i < n; i++) for (const q of eerste) o.items.push({ ...q, u: q.u + i * dw, ...(q.t === 'deur' && r.kans(.5) ? { t: 'raam', n: 'kr2_' + (r() * 5 | 0), y: q.y + .85, h: 1.7, w: 1.1 } : {}) }); }
             const V = w > 8.5 && r.kans(.4) ? { u: w / 2, w: Math.min(4.6, w * .4), G: r.tussen(3.2, 4.4), top: r.kies(['trap', 'krul', 'tand']), tp: {} } : null; if (V) o.items.push({ t: 'raam', n: 'kr2_' + (r() * 5 | 0), u: V.u, y: o.H + .45, w: 1.1, h: 1.5 });
-            dwars(b, g, w, d, r, { ...o, G: d * r.tussen(.48, .62), hoek: eind, vlaams: V, wolf: r.kans(.15), eind: r.kies(['trap', 'spits', 'spits']), kapellen: V ? [w * .16, w * .84].filter(() => r.kans(.6)) : Array.from({ length: Math.round(w / 4) }, (_, i, a) => (i + .5) * w / Math.round(w / 4)).filter(() => r.kans(.45)) }, info); }
-          else { const o = ontwerp(r, w, ar); if (d < 6) { o.H = Math.min(o.H, 6.4); o.items = o.items.filter(q => q.y + (q.h ?? .4) < o.H || q.t === 'nis'); if (o.H < 6.4 || true) { const n = ontwerp(r, w, 0); Object.assign(o, n); } } o.hoek = eind; pand(b, g, w, d, r, o, info); if (o.balk) balk(b, g, w / 2, o.balk); }
-          lots.push(R); rk.push(R); info.aantal++; ok = true; break; }
+            return [true, { ...o, G: d * r.tussen(.48, .62), hoek: eind, vlaams: V, wolf: r.kans(.15), eind: r.kies(['trap', 'spits', 'spits']), kapellen: V ? [w * .16, w * .84].filter(() => r.kans(.6)) : Array.from({ length: Math.round(w / 4) }, (_, i) => (i + .5) * w / Math.round(w / 4)).filter(() => r.kans(.45)) }]; });
+          else zet(g, w, d, r => { const o = ontwerp(r, w, ar); o.hoek = eind; return [false, o]; });
+          ok = true; break; }
         if (ok) { sluit(s); s += w; if (e.L - s > 9 && r.kans(.2)) s += r.tussen(.35, .8); } else { gat ??= s; s += 1.2; }
       }
       gat ??= s; sluit(e.L);
     }
-    for (const [f, w] of muren) { tuinmuur(b, f, w, r, info); info.muur.push(voetafdruk(f, w, .4)); }
-    // achtererven: schuurtjes, bomen en moestuinen
-    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of p) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); }
-    if (blok.id !== 'B3') for (let i = 0; i < (x1 - x0) * (z1 - z0) / 60; i++) { const x = r.tussen(x0, x1), z = r.tussen(z0, z1); if (!binnen(p, x, z)) continue; const e = randen[r() * 2 | 0], f = kader(x, z, e.ax, e.az, -e.az, e.ax), g = r();
-      const w = g < .45 ? r.tussen(3.4, 5) : r.tussen(4, 7), d = g < .45 ? r.tussen(5, 8) : r.tussen(3, 6), R = voetafdruk(f, w, d); if (!R.every(q => binnen(p, q[0], q[1])) || lots.some(l => overlap(l, R, -.4))) continue;
-      lots.push(R); if (g < .45) { schuur(b, f, w, d, r, info); rk.push(R); } else if (g < .72) info.boom.push([f(w / 2, 0, d / 2), r.tussen(3.4, 5.6)]); else if (g < .86) info.bed.push([f, w, d]); else { // waslijn
-        for (const u of [.1, w - .1]) b.hout.kolom(f, u, d / 2, 0, 2, .05, .04, 5, HOUT); b.hout.doos(f, .1, w - .1, 1.88, 1.9, d / 2 - .01, d / 2 + .01, rgb('#8a7550')); for (let u = .4; u < w - .8; ) { const q = r.tussen(.45, 1), h = r.tussen(.6, 1.15), kl = rgb(r.kies(['#dcd4c2', '#e6e0d2', '#cfc7b2', '#8a9aa0', '#b09a6a'])); for (const s of [-1, 1]) b.hout.vlak([f(u, 1.89 - h, d / 2 + s * .02 + .06), f(u + q, 1.89 - h, d / 2 + s * .02 + .06), f(u + q, 1.89, d / 2 + s * .02), f(u, 1.89, d / 2 + s * .02)], [[.3, .3], [.31, .3], [.31, .31], [.3, .31]], kl, f.richting(0, 0, s)); u += q + r.tussen(.08, .3); } } }
-    for (const [f, w, d] of info.bed.splice(0)) { b.hout.doos(f, 0, w, 0, .22, 0, d, rgb('#3e301e')); for (let q = .5; q < d - .3; q += .8) b.hout.doos(f, .3, w - .3, .2, .42, q, q + .34, rgb(r.kies(['#4c5a26', '#6a6a2c', '#7a5a26', '#3f5230']))); b.hout.doos(f, -.3, w + .3, 0, .6, -.45, -.15, rgb('#35421f')); }
-    groepen.push({ id: blok.id, b });
+    const los = (x, z, teken) => taken.push({ x, z, zaad: r() * 1e9 | 0, teken }), mid = f => { const q = f(0, 0, 0); return [q[0], q[2]]; };
+    for (const [f, w] of muren) { if (vrijhouden.some(l => [0, .5, 1].some(t => { const q = f(w * t, 0, 0); return binnen(l, q[0], q[2]); }))) continue; if (dun > .4 || (nieuw && r.kans(.35))) { info.heg.push([f, w]); info.muur.push(voetafdruk(f, w, .6)); } else { for (let a = 0; a < w; a += 24) { const g = kader(...mid((u, y, v) => f(u + a, y, v)), ...(q => [q[0], q[2]])(f.richting(1, 0, 0)), ...(q => [q[0], q[2]])(f.richting(0, 0, 1))), l = Math.min(24, w - a); los(...mid(g), (b, i2, r2) => tuinmuur(b, g, l, r2, i2)); } info.muur.push(voetafdruk(f, w, .4)); } }
+    // achtererven: schuurtjes, bomen, moestuinen en waslijnen
+    const opp = (x1 - x0) * (z1 - z0); if (blok.id !== 'B3') for (let i = 0; i < Math.min(opp / 60, 2600) * (dun > .4 ? .55 : 1); i++) { const x = r.tussen(x0, x1), z = r.tussen(z0, z1); if (!binnen(p, x, z)) continue; const e = randen[r() * 2 | 0], f = kader(x, z, e.ax, e.az, -e.az, e.ax), g = dun > .4 ? .4 + r() * .47 : r();
+      const w = g < .45 ? r.tussen(3.4, 5) : r.tussen(4, dun > .4 ? 11 : 7), d = g < .45 ? r.tussen(5, 8) : r.tussen(3, dun > .4 ? 8 : 6), R = voetafdruk(f, w, d); if (!R.every(q => binnen(p, q[0], q[1])) || buurt(R).some(l => overlap(l, R, -.4)) || vrijhouden.some(l => R.some(q => binnen(l, q[0], q[1])))) continue;
+      lots.push(R); if (g < .45) { rk.push(R); los(x, z, (b, i2, r2) => schuur(b, f, w, d, r2, i2)); taken.at(-1).laag = [f, w, d]; } else if (g < .72) info.boom.push([f(w / 2, 0, d / 2), r.tussen(3.4, 5.6)]); else if (g < .87) los(x, z, (b, i2, r) => { b.hout.doos(f, 0, w, 0, .22, 0, d, rgb('#3e301e')); for (let q = .5; q < d - .3; q += .8) b.hout.doos(f, .3, w - .3, .2, .42, q, q + .34, rgb(r.kies(['#4c5a26', '#6a6a2c', '#7a5a26', '#3f5230']))); b.hout.doos(f, -.3, w + .3, 0, .6, -.45, -.15, rgb('#35421f')); });
+      else los(x, z, (b, i2, r) => { for (const u of [.1, w - .1]) b.hout.kolom(f, u, d / 2, 0, 2, .05, .04, 5, HOUT); b.hout.doos(f, .1, w - .1, 1.88, 1.9, d / 2 - .01, d / 2 + .01, rgb('#8a7550')); for (let u = .4; u < w - .8; ) { const q = r.tussen(.45, 1), h = r.tussen(.6, 1.15), kl = rgb(r.kies(['#dcd4c2', '#e6e0d2', '#cfc7b2', '#8a9aa0', '#b09a6a'])); for (const s of [-1, 1]) b.hout.vlak([f(u, 1.89 - h, d / 2 + s * .02 + .06), f(u + q, 1.89 - h, d / 2 + s * .02 + .06), f(u + q, 1.89, d / 2 + s * .02), f(u, 1.89, d / 2 + s * .02)], [[.3, .3], [.31, .3], [.31, .31], [.3, .31]], kl, f.richting(0, 0, s)); u += q + r.tussen(.08, .3); } }); }
+    // verdelen in brokken die dicht bij elkaar liggen
+    const over = taken.slice(); while (over.length) { const k = over[0]; over.sort((a, b) => Math.hypot(a.x - k.x, a.z - k.z) - Math.hypot(b.x - k.x, b.z - k.z)); const t = over.splice(0, PER * (dun > .4 ? 1.6 : 1) | 0); let mx = 0, mz = 0; for (const q of t) { mx += q.x / t.length; mz += q.z / t.length; } const R = Math.max(...t.map(q => Math.hypot(q.x - mx, q.z - mz))) + 6, laag = new Bak();
+      for (const q of t) { const r2 = toeval(q.zaad); if (q.laag) { const [f, w, d] = q.laag; eenvoudig(laag, f, w, d, { H: 2.8, G: w * .6, k: STEEN.bruin, dak: DAK.oud, sv: 1, top: 'spits' }, false); continue; } if (!q.plan) continue; const [dw, o] = q.plan(r2); o.sv = q.d * .45; const u = eenvoudig(laag, q.f, q.w, q.d, o, dw); if (r.kans(.2)) info.rook.push(u.schoorsteen); if (r.kans(.12)) info.lantaarn.push(q.f(r.tussen(.5, q.w - .5), 2.8, -.3)); }
+      brokken.push({ x: mx, z: mz, R, laag, teken: function* () { const b = nieuweBakken(), i2 = { rook: [], lantaarn: [], ton: [], waar: [] }; for (const q of t) { yield; const r2 = toeval(q.zaad); if (q.teken) { q.teken(b, i2, r2); continue; } const [dw, o] = q.plan(r2); o.sv = q.d * .45; (dw ? dwars : pand)(b, q.f, q.w, q.d, r2, o, i2); if (!dw && o.balk) balk(b, q.f, q.w / 2, o.balk); }
+        const nul = kader(0, 0, 1, 0, 0, 1), rr = toeval(t[0].zaad + 1); for (const q of i2.ton) { const f = kader(q[0], q[2], 1, 0, 0, 1, q[1]); for (const [y0, y1, a, c] of [[0, .4, .25, .33], [.4, .84, .33, .25]]) b.hout.kolom(f, 0, 0, y0, y1, a, c, 9, rgb('#6a4a30')); } for (const [q, w, d] of i2.waar) for (let u = -w / 2 + .15; u < w / 2 - .1; u += rr.tussen(.18, .32)) { const s = rr.tussen(.06, .11); b.hout.kolom(nul, q[0] + d[0] * u, q[2] + d[2] * u, q[1], q[1] + s * 1.3, s, s * .6, 6, rgb(rr.kies(['#b8803a', '#c9984e', '#8c2a1c', '#d8c48a', '#5a7480', '#7a4a24', '#6f7a2c', '#e0d6bd']))); } return b; } }); }
   }
-  return { groepen, info };
+  return { brokken, info };
 }
 function afstand(p, q) { let m = 1e9; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dz) / (dx * dx + dz * dz))); m = Math.min(m, Math.hypot(q[0] - a[0] - dx * t, q[1] - a[1] - dz * t)); } return m; }

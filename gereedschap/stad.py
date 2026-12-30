@@ -1,0 +1,276 @@
+"""Maakt js/stadkaart.js en haubois.jpg: de hele stad binnen de wallen.
+
+Bron voor wallen, dwingers, grachten, bruggen, poorten en molens: de kaart van Egbert Haubois, rond 1643
+(bron/beeldbank/kaarten/2376_064.jpg). Straten: kruispunten uit het Nationaal Wegenbestand (PDOK, 30 december 2026).
+De kaart is geijkt op ruim 45 van die kruispunten. Haubois-plekken staan in beeldpunten van een versie van 2000 breed.
+Draaien na kaart.py: python gereedschap/stad.py
+"""
+import json, re, sys
+import numpy as np
+from pathlib import Path
+from PIL import Image
+from scipy.interpolate import RBFInterpolator
+from shapely.geometry import Polygon, LineString, Point, MultiPolygon
+from shapely.ops import unary_union
+Image.MAX_IMAGE_PIXELS=None
+HOOFD=Path(__file__).resolve().parent.parent
+exec((HOOFD/'gereedschap/kaart.py').read_text(encoding='utf-8').split('# ---------- prent op het straatnet')[0].replace('Path(__file__).resolve().parent.parent','HOOFD'))
+KAART=HOOFD/'bron/beeldbank/kaarten/2376_064.jpg'
+
+# ---------- ijken: beeldpunt op Haubois -> plek nu ----------
+C=np.array([(1092,900,242,378),(1168,897,329,314),(1158,752,416,444),(1168,735,434,465),(1140,795,361,424),(1260,780,492,349),(1212,828,410,359),(1046,742,317,559),(876,678,232,759),(832,828,64,675),(786,930,-60,612),(966,560,442,756),(1097,575,514,631),(1278,558,676,530),(1387,622,740,367),(1550,670,830,198),(1350,675,636,357),(1412,855,582,161),(1360,827,541,235),(1500,850,642,96),(1632,872,716,-19),(1420,920,509,111),(1316,870,461,224),(1393,965,444,74),(1295,935,389,192),(1466,1003,478,-14),(1535,1035,494,-93),(1192,945,282,246),(1190,1008,218,202),(1188,1070,156,168),(988,1275,-150,148),(690,805,-37,808),(607,790,-100,891),(735,655,123,919),(655,635,69,1003),(560,617,13,1092),(525,780,-161,973),(795,667,173,847),(668,890,-130,747),(588,868,-179,838),(512,853,-228,927),(1585,478,1033,334),(755,815,11,743),(1430,1110,327,-83),(1345,1230,141,-80),(1247,1300,34,-45),(1488,895,565,22)],float)
+a,g=C[:,:2],C[:,2:];w=np.ones(len(a));M=np.c_[a,np.ones(len(a))]
+for _ in range(30): AF=np.linalg.lstsq(M*w[:,None],g*w[:,None],rcond=None)[0];e=np.hypot(*(M@AF-g).T);w=1/np.maximum(1,e/15)**.5
+f=RBFInterpolator(a,g-M@AF,kernel='linear',smoothing=30)
+def T(q):
+    q=np.asarray(q,float).reshape(-1,2);d=np.array([np.min(np.hypot(*(a-p).T)) for p in q]);k=np.clip(1-(d-60)/170,0,1)[:,None]  # ver van ijkpunten telt alleen schaal en draaiing
+    return np.c_[q,np.ones(len(q))]@AF+f(q)*k
+print('ijking: %.3f m per beeldpunt, afwijking mediaan %.0f m, 90%% binnen %.0f m'%(np.hypot(*AF[0]),np.median(e),np.percentile(e,90)))
+
+# ---------- wal: waterlijn aan de veldzijde, rechtsom vanaf de Boteringepoort ----------
+WAL=[(359.5,753),(360.5,699),(323,687),(301,597),(401,584),(421,613),(523,538),(506,514),(537,432),(616,454),(632,481),(743,440),(733,413),(776,339),(851.5,383),(856,407),(971.5,378),(967,347),(1015,279),(1073.5,327),(1086,360.5),(1204,341),(1206,314),(1264,251),(1323,314),(1327,343),(1439.6,358.5),(1441.5,329),(1519,299),(1560,370),(1551,399),(1638,456),(1670,440),(1760,466),(1718,556),(1689,552.6),(1675.5,640),(1667,686),(1695,690.5),(1726,745),(1671,813),(1648,809),(1645,901),(1673,902),(1716,992),(1649,1039),(1611,1024.6),(1575,1113.5),(1600,1123),(1627,1215),(1543,1235),(1520,1220),(1468,1287),(1489,1303),(1484,1402),(1389,1384),(1368,1360),(1305,1393),(1320,1403),(1275,1488),(1198,1436),(1196,1412),(1089,1408),(1080,1437),(1017,1488),(974,1412),(988,1384),(936,1356),(872,1326),(853,1352),(780,1383),(759,1298),(773,1264),(714,1237),(659,1209.5),(644,1231.6),(576,1268.5),(548.5,1182),(563,1152),(478.5,1090),(454.5,1115.5),(375,1101),(389,1009),(408,1005),(351,905.6),(322,924),(241,874),(301.6,804),(344,800)]
+wal=T(WAL);walp=Polygon(wal);assert walp.is_valid
+if not walp.exterior.is_ccw: pass
+def verstek(P,d):  # elk hoekpunt schuift langs zijn verstek naar binnen
+    P=np.asarray(P);n=len(P);s=1 if Polygon(P).exterior.is_ccw else -1;R=[]
+    for i in range(n):
+        u=P[i]-P[i-1];v=P[(i+1)%n]-P[i];u/=np.hypot(*u);v/=np.hypot(*v);nu=np.array([-u[1],u[0]])*s;nv=np.array([-v[1],v[0]])*s;m=nu+nv;k=max(.35,(m@nu));R.append(P[i]+m*d/k)
+    return np.array(R)
+BREED=30.;binnen=Polygon(verstek(wal,BREED)).buffer(0)
+if binnen.geom_type!='Polygon': binnen=max(binnen.geoms,key=lambda q:q.area)
+gracht=walp.buffer(52,join_style=1)
+
+# ---------- grachten: hartlijn op Haubois en breedte in meters ----------
+WATER={'Schuitendiep':([(1690,650),(1665,651),(1645,660),(1600,674),(1550,671),(1490,660),(1440,648),(1400,630),(1385,619),(1345,590),(1285,559),(1215,545),(1120,522),(1080,512),(1050,520),(1008,540),(966,561),(925,582),(903,607),(888,640),(877,678)],16),
+'Loopende Diep':([(877,678),(866,740),(852,790),(838,828),(815,880),(787,930)],18),'Haven':([(787,930),(777,985),(765,1050),(755,1120),(746,1190),(735,1228),(715,1280),(670,1318),(620,1360),(560,1500)],24),
+'A':([(748,1192),(790,1207),(850,1222),(895,1217),(925,1224),(957,1250),(987,1276),(1010,1300),(1045,1340),(1070,1375),(1095,1410),(1135,1470),(1200,1560)],17),'Zuiderdiep':([(1052,1352),(1100,1337),(1180,1318),(1247,1300),(1300,1283),(1345,1232),(1390,1160),(1428,1112),(1442,1080),(1463,1003),(1480,930),(1495,880),(1507,843),(1505,790),(1490,740),(1475,700),(1475,662)],11),
+'Damsterdiep':([(1765,60),(1700,300),(1652,430),(1632,455),(1612,480),(1600,530),(1592,600),(1583,632),(1578,672)],14),'Boterdiep':([(400,400),(430,440),(480,510),(505,545),(560,575),(652,581),(760,588),(826,592)],11),'Oude stadsgracht':([(1345,464),(1400,457),(1425,450),(1452,464),(1485,488),(1530,480)],11)}
+water={k:LineString(T(v[0])).buffer(v[1]/2,cap_style=1) for k,v in WATER.items()}
+water['Werf']=Polygon(T([(683,1130),(735,1146),(735,1205),(676,1183)]))
+water['Artilleriehuis']=Polygon(T([(1192,440),(1268,452),(1250,533),(1175,515)])).difference(Polygon(T([(1206,452),(1254,461),(1240,520),(1192,506)])))
+binnenwater=unary_union([water[k] for k in water]).intersection(walp.buffer(60)).buffer(.01)
+# ---------- straten: kruispunten van nu, breedte in meters; oud = naam op Haubois ----------
+Sx=lambda s:[tuple(map(float,q.split(','))) for q in s.split(';')]
+NIEUW=[l.split('|') for l in '''Muir straet|Muurstraat|93,628;40,601;-35,559|6
+Visser straet|Visserstraat|-16,521;-85,484;-197,424;-237,399|7
+De Laan|De Laan|-69,309;-109,346;-197,424;-221,455|7
+Hoeck straet|Hoekstraat|-35,559;-112,515;-221,455|6
+Turftoren straet|Turftorenstraat|20,335;-69,309;-147,274|7
+Out Kijk int Jat straet|Oude Kijk in 't Jatstraat|89,319;51,386;43,399;31,420;-16,521;-35,559;-51,591|9
+Suicker straet|Stoeldraaierstraat|89,319;105,287;141,202|8
+Cromme Elleboge|Grote Kromme Elleboog|89,319;49,307;20,335|7
+Cleine Cromme Elleboge|Kleine Kromme Elleboog|51,386;-1,378;20,335|6
+|Akerkstraat|49,307;51,170|6
+|Lutkenieuwstraat|-69,309;-13,150|6
+A kerckhoff|Akerkhof|141,202;51,170;-13,150;-3,86;61,112;156,168|11
+Brugge straet|Brugstraat|-13,150;-134,147|10
+|Schuitemakersstraat|-3,86;-132,72|7
+Munnicke holm|Munnekeholm|-3,86;36,-26;34,-38|10
+|Reitemakersrijge|32,-34;-28,-13;-107,20|7
+|Torenstraat|36,-26;150,-44|7
+Schoolholm|Schoolholm|61,112;124,17;141,-70|9
+|Folkingedwarsstraat|208,53;124,17|6
+Folckinge straet|Folkingestraat|156,168;177,121;208,53;239,-25;250,-71|9
+Haddinge straet|Haddingestraat|218,202;238,169;248,146;311,0;321,-63|9
+|Haddingedwarsstraat|177,121;248,146|6
+|Pelsterdwarsstraat|238,169;299,200|6
+Pelsers straet|Pelsterstraat|330,140;376,49;388,27;410,-26|9
+Nieu stadt|Nieuwstad|388,27;311,0;239,-25;150,-44|8
+|Kleine Pelsterstraat|376,49;444,74|6
+Carolie wegh|Carolieweg|444,74;509,111;582,161|8
+|Bruine Ruiterstraat|396,8;460,37|6
+Heer straet|Herestraat|439,86;444,74;460,37;474,-6;494,-93|11
+Gelkinge straet|Gelkingestraat|491,163;509,111;534,67;556,30|8
+|Burchtstraat|534,67;623,115|6
+Ooster straet|Oosterstraat|580,164;623,115;640,99|11
+|Kleine Peperstraat|582,161;647,202;708,208|7
+Butjes straet|Butjesstraat|289,622;238,603;189,576;132,549|7
+Hardewiker straet|Hardewikerstraat|263,692;201,677;155,656;93,628|7
+|Kleine Butjesstraat|238,603;201,677|5
+|Pausgang|155,656;189,576|5
+Ebbinge straet|Oude Ebbingestraat|289,622;263,692;232,759|11
+Botteringe straet|Oude Boteringestraat|152,515;132,549;93,628;64,675|11
+Hoff straet|Hofstraat|263,692;340,690;423,677|8
+Catten hagen|Kattenhage|410,626;423,677;442,756|8
+Turff straet|Turfstraat|501,609;514,631;545,690|7
+|Ruiterstraat|327,-83;337,-114;355,-165|8
+Raam straet|Raamstraat|494,-93;431,-102;337,-114|7
+Prince straet|Prinsenstraat|494,-93;544,-60;581,-28;676,30|8
+|1e Drift|544,-60;520,5|6
+|2e Drift|553,32;581,-28;602,-68;611,-95|7
+|Kleine Raamstraat|412,-34;431,-102|6
+Heer straet|Herestraat|494,-93;512,-168|11
+|Jonkerstraat|38,-51;8,-140|7
+|Driemolendrift|141,-80;149,-150|7
+Raede merckt|Rademarkt|640,99;674,47;716,-19|20
+Kleine Meulen straet|Kleine Molenstraat|810,128;847,87|6
+Kosters gang|Kostersgang|674,47;754,90;781,107;810,128;845,153|6
+|Moeskersgang|781,107;809,59|5
+Steentil straet|Steentilstraat|645,97;721,139;783,174;826,196|9
+|Kleine Steentilstraat|783,174;810,128|6
+|Battengang|754,90;721,139|5
+Nieuwe Poel straet|Nieuweweg|740,367;799,362;921,346;1034,332|9
+Damster diep|Damsterdiep|826,200;847,206;918,254;948,275;1040,334|10
+Tuin straet|Tuinstraat|743,404;810,446;870,482;940,525|7
+|Mussengang|799,362;810,446|6
+|Agricolastraat|921,346;882,460;870,482;794,608;766,650|7
+|Pluimerstraat|814,271;900,331;921,346|6
+Grote gang|Grote Gang|830,246;892,287;933,264|6
+|Nieuwe Sint Jansstraat|680,536;794,608;850,645|8
+Galge wegh|W.A. Scholtenstraat|448,769;482,816;547,905|7
+Taarmeniers|Bloemstraat|305,826;430,896;500,935|7
+Nieuwe Ebbinge straet|Nieuwe Ebbingestraat|232,759;173,847;123,919;69,1003;13,1092;-26,1165|13
+Nieuwe Botteringe straet|Nieuwe Boteringestraat|64,675;11,743;-37,808;-100,891;-161,973;-258,1115|13
+Nieuwe Jat straet|Nieuwe Kijk in 't Jatstraat|-60,612;-130,747;-179,838;-228,927;-264,994;-305,1060|11
+|Kleine Leliestraat|-37,808;-130,747|8
+Lelien straet|Grote Leliestraat|-130,747;-301,634;-370,595|10
+Cleine Rosen straet|Kleine Rozenstraat|-100,891;-179,838|8
+Rosen straet|Grote Rozenstraat|-179,838;-385,717|10
+|Kleine Kruisstraat|-161,973;-228,927|8
+Kruid laan|Grote Kruisstraat|-228,927;-395,820|10
+|Kleine Appelstraat|-264,994;-207,1034|8
+Suider kerck straet|Zuiderkerkstraat|123,919;74,883;-37,808|11
+Noorder kerck straet|Noorderkerkstraat|69,1003;16,969;-100,891|11
+Violen straet|Violenstraat|13,1092;-56,1045;-161,973|10
+Merckt straet|Marktstraat|173,847;74,783;11,743|13
+Koren straet|Korenstraat|123,919;189,964|9
+Haver straet|Pijpstraat|69,1003;126,1042|9
+Rijp straet|Brouwerstraat|13,1092;55,1120|8
+|Wipstraat|173,847;245,898|9
+Haven straet|Havenstraat|-208,559;-266,658|7
+|Zoutstraat|-246,538;-301,634|7
+A straet|Astraat|-150,148;-202,150;-230,143;-287,158|11
+|Sledemennerstraat|-202,150;-216,248;-300,345|7
+Bij de Soutketel|Dwarsstraat|-182,273;-216,248|6
+|Westerhavenstraat|-230,141;-203,49;-172,-20|7'''.split('\n')]
+NIEUW=[(o,n,Sx(p),float(b)) for o,n,p,b in NIEUW]+[('Broer straet','Broerstraat',[(125,437),(43,399)],8.)]
+assen=[(o,n,[tuple(map(float,q)) for q in p],8.) for o,n,p in STRATEN]+NIEUW
+
+def dwars(naam,p,vak=None):  # brug: middelpunt en richting haaks op het water
+    c=T([p])[0];best=None
+    for k,(l,b) in WATER.items():
+        L=LineString(T(l));d=L.distance(Point(c))
+        if best is None or d<best[0]: best=(d,L,b)
+    d,L,b=best;s=L.project(Point(c));m=np.array(L.interpolate(s).coords[0]);u=np.array(L.interpolate(s+2).coords[0])-np.array(L.interpolate(max(0,s-2)).coords[0]);u/=np.hypot(*u);return dict(n=naam,p=m,r=(-u[1],u[0]),b=b)
+BRUG=[('Maagdenbrug',(966,560)),('Sint Jansbrug',(1280,558)),('Poelebrug',(1387,622)),('Steentilbrug',(1550,670)),('Ebbingebrug',(877,680)),('Boteringebrug',(838,828)),("Kijk in 't Jatbrug",(787,930)),('A-brug',(987,1276)),('Visserbrug',(895,1217)),('Museumbrug',(1088,1340)),('Munnekeholmbrug',(1247,1300)),('Driemolenbrug',(1345,1232)),('Ruiterbrug',(1428,1112)),('Herebrug',(1463,1003)),('Gelkingebrug',(1490,895)),('Oosterbrug',(1507,843)),('Korte brug',(1475,672)),('Damsterbrug',(1583,632)),('Boterdiepbrug',(652,581)),('Blauwe pijp',(575,576))]
+brug=[dwars(*q) for q in BRUG]
+# bruggen schuiven naar de plek waar een straat het water kruist; anders komt er een stukje straat bij
+gebruikt=set();LIJN={k:LineString(T(v[0])) for k,v in WATER.items()}
+def zijde(L,q): s_=L.project(Point(q));a,b=np.array(L.interpolate(max(0,s_-2)).coords[0]),np.array(L.interpolate(s_+2).coords[0]);u=(b-a)/np.hypot(*(b-a));return np.array(L.interpolate(s_).coords[0]),np.array([-u[1],u[0]])
+for i,(o,n,P,br) in enumerate(assen):
+    if not (o or n): continue
+    for k,L in LIJN.items():
+        h=LineString(P).intersection(L)
+        for m in [q for q in getattr(h,'geoms',[h]) if not q.is_empty and walp.buffer(-32).contains(q)]:
+            c=np.array(m.coords[0]);w=min((z for z in range(len(brug)) if z not in gebruikt),key=lambda z:np.hypot(*(brug[z]['p']-c)),default=None);_,nr=zijde(L,c);l=LineString(P);t=l.project(m);sd=np.array(l.interpolate(t+3).coords[0])-np.array(l.interpolate(max(0,t-3)).coords[0]);sd/=np.hypot(*sd);r_=sd if abs(sd@nr)>.86 else nr
+            if w is not None and np.hypot(*(brug[w]['p']-c))<60: brug[w].update(p=c,r=tuple(r_),b=WATER[k][1]/abs(r_@nr));gebruikt.add(w)
+            elif not any(np.hypot(*(z['p']-c))<14 for z in brug): brug.append(dict(n='',p=c,r=tuple(r_),b=WATER[k][1]/abs(r_@nr)));gebruikt.add(len(brug)-1);print('extra brug',o or n,k,c.round())
+for z,q in enumerate(brug):
+    p_,r_=q['p'],np.array(q['r']);W_=unary_union(list(water.values()));pt=[]
+    for sg in (-1,1):
+        a_=p_+r_*sg*(q['b']/2+9);best=None
+        for o,n,P,br in assen:
+            l=LineString(P);e_=l.interpolate(l.project(Point(a_)));v=LineString([a_,e_.coords[0]])
+            if v.length>.5 and v.intersection(W_).length>.3: continue
+            if best is None or v.length<best[0]: best=(v.length,tuple(e_.coords[0]))
+        pt.append((tuple(a_),best))
+    if z not in gebruikt: print('verbind',q['n'],[None if b_ is None else int(b_[0]) for a_,b_ in pt])
+    if z in gebruikt and all(b_ and b_[0]<3 for a_,b_ in pt): continue
+    lijn_=[x for x in ([pt[0][1][1]] if pt[0][1] and 1<pt[0][1][0]<70 else [])+[pt[0][0],pt[1][0]]+([pt[1][1][1]] if pt[1][1] and 1<pt[1][1][0]<70 else [])]
+    NIEUW.append(('',q['n'],lijn_,7.));assen.append(NIEUW[-1])
+# ---------- poorten: haaks op de wal, met een weg naar de dichtstbijzijnde straat ----------
+def poort(naam,p,uit,water=False):
+    c,u=T([p,uit]);r=(u-c)/np.hypot(*(u-c));L=walp.exterior;h=LineString([c-r*60,c+r*60]).intersection(L);h=getattr(h,'geoms',[h]);h=min(h,key=lambda q:q.distance(Point(c)));m=np.array(h.coords[0]);k=min(range(len(wal)),key=lambda i:LineString([wal[i],wal[(i+1)%len(wal)]]).distance(Point(m)));a,b=wal[k],wal[(k+1)%len(wal)];q=(b-a)/np.hypot(*(b-a));t=np.clip((m-a)@q,9,np.hypot(*(b-a))-9);nr=np.array([q[1],-q[0]]);nr=nr if nr@r>0 else -nr;return dict(n=naam,p=a+q*t,r=nr,w=water)
+POORT=[('Ebbingepoort',(470,560),(420,505)),('Boteringepoort',(360,748),(270,738)),('A-poort',(945,1360),(922,1408)),('Heerepoort',(1590,1075),(1645,1100)),('Oosterpoort',(1648,856),(1720,866)),('Steentilpoort',(1622,447),(1650,395)),('Kranepoort',(757,1255),(765,1320))]
+poorten=[poort(*q) for q in POORT]
+for q in poorten:
+    c=q['p']-q['r']*(BREED+5);L=min((LineString(p) for o,n,p,b in assen),key=lambda l:l.distance(Point(c)));e=L.interpolate(L.project(Point(c))).coords[0]
+    NIEUW.append(('','',[tuple(q['p']+q['r']*2),tuple(c),e],8.));assen.append(NIEUW[-1])
+ends=[(o or n,e) for i,(o,n,p,b) in enumerate(assen) for e in (p[0],p[-1]) if min(LineString(z[2]).distance(Point(e)) for j,z in enumerate(assen) if j!=i)>3]
+print('losse straateinden:',[(k,tuple(int(v) for v in e)) for k,e in ends])
+# ---------- open plekken ----------
+vis=Polygon([(288,292),(241,266),(186,236),(142,216),(128,196),(150,160),(182,172),(224,201),(247,215),(279,237),(308,261),(325,276),(342,298),(322,318)])
+osse=Polygon(T([(772,752),(835,772),(800,888),(752,870)]))
+akerkhof=Polygon([(141,202),(51,170),(-13,150),(-3,86),(61,112),(156,168)])
+nkerk=Polygon([(108,908),(62,985),(16,957),(-84,889),(-34,822),(70,895)])
+zkerk=Polygon(T([(1437,1147),(1488,1193),(1458,1226),(1402,1177)]))
+walstraat=binnen.buffer(-9,join_style=2)
+if walstraat.geom_type!='Polygon': walstraat=max(walstraat.geoms,key=lambda q:q.area)
+oud={k:Polygon(v[0]) for k,v in B.items()}
+markt=Polygon([B['B28'][0][1],B['B28'][0][3],B['B1'][0][5],B['B1'][0][4],B['B9'][0][0],B['B9'][0][1],B['B14'][0][7],B['B14'][0][0],B['B16'][0][5],B['B16'][0][0],B['B21'][0][1],B['B21'][0][0],B['B22'][0][5]]).buffer(3)
+weg=[LineString(p).buffer(b/2+.6,cap_style=1,join_style=1) for o,n,p,b in assen]
+kade=binnenwater.buffer(7.5,join_style=1)
+vrij=unary_union(weg+[kade,vis,osse,akerkhof,nkerk.buffer(3),zkerk.buffer(2),markt,Polygon(KERKHOF).buffer(5)]+[q.buffer(4.2,join_style=2) for q in oud.values()])
+rest=walstraat.difference(vrij).buffer(-1.5,join_style=2).buffer(1.5,join_style=2).simplify(1.2)
+stuk=[q for q in getattr(rest,'geoms',[rest]) if q.area>160]
+# soort van een plek: punten op Haubois
+WIJK=dict(tuin=[(470,680),(440,870),(440,1000),(510,960),(600,1000),(560,1030),(700,960),(560,680),(610,700),(860,500),(1420,1230),(1390,1220),(800,560),(620,1060)],bleek=[(930,480),(1000,440),(1080,420),(1180,400),(1300,420),(1340,430),(1390,430),(1480,430),(1240,400),(900,440)],leer=[(1120,470),(1180,1355)],werf=[(720,1120),(700,1100)],open=[(640,480),(720,500),(700,450),(1290,1330)])
+wp=[(k,T([p])[0]) for k,v in WIJK.items() for p in v]
+centrum=Polygon(np.vstack([T(WATER['Schuitendiep'][0][4:]),T(WATER['Loopende Diep'][0][1:]),T(WATER['Haven'][0][1:5]),T(WATER['A'][0][:9]),T(WATER['Zuiderdiep'][0][1:])]))
+blok=[];n=0
+for q in sorted(stuk,key=lambda q:-q.area):
+    if q.geom_type!='Polygon' or q.contains(Point(T([(1223,486)])[0])): continue
+    q=Polygon(q.exterior).simplify(1.6);c=q.representative_point();binnenst=centrum.buffer(5).contains(c);tel={k:0 for k in WIJK}
+    if not binnenst:
+        d=sorted((Point(p).distance(q),k) for k,p in wp);soort=d[0][1] if d and d[0][0]<1 else ('voor' if q.area>250 else 'voor')
+    else: soort='stad'
+    if binnenst and (q.area<650 or q.buffer(12).contains(Point(470,462)) or q.intersects(Polygon([(424,440),(536,440),(536,520),(424,520)]))): continue  # snippers tussen het oude proefstuk, en de Martinikerk
+    n+=1;blok.append(('N%d'%n,q,soort,binnenst))
+# ---------- bruggen, poorten, molens ----------
+MOLEN=[(586,530),(415,665),(378,845),(1487,385),(1458,495),(1624,730),(1598,945),(1522,1140),(1413,1290),(1440,1335),(1248,1375),(1035,1375),(828,1268),(864,1262),(615,1155),(1140,1500),(595,1320),(1905,620)]
+molen=T(MOLEN);inw=[walp.buffer(-26).contains(Point(p)) for p in molen]
+# molens binnen de wal moeten op het vlakke deel staan
+for i,p in enumerate(molen):
+    if walp.contains(Point(p)):
+        k=walstraat.buffer(-7);k=max(getattr(k,'geoms',[k]),key=lambda q:q.area)
+        if not k.contains(Point(p)): molen[i]=np.array(k.exterior.interpolate(k.exterior.project(Point(p))).coords[0])
+mb=unary_union([Point(p).buffer(11) for p in molen]+[LineString([q['p']-q['r']*42,q['p']]).buffer(7) for q in poorten]+[Point(-176,150).buffer(10)]+[LineString([q['p']-np.array(q['r'])*(q['b']/2+16),q['p']+np.array(q['r'])*(q['b']/2+16)]).buffer(4.5) for q in brug])
+nb=[]
+for k,q,s,b in blok:
+    d=q.difference(mb).buffer(-1.2,join_style=2).buffer(1.2,join_style=2).simplify(1.)
+    for j,h in enumerate(getattr(d,'geoms',[d])):
+        if h.area>170: nb.append((k+('abcdefgh'[j] if j else ''),Polygon(h.exterior),s,b))
+blok=nb
+print('blokken:',len(blok),{s:sum(1 for q in blok if q[2]==s) for s in ('stad','voor','tuin','bleek','leer','werf','open')},'wal %.0f m'%walp.length,'stad %.0f ha'%(walp.area/1e4))
+# ---------- wegschrijven ----------
+R=lambda q:W(q)
+def ring(p): p=list(p.exterior.coords)[:-1];return R(p)
+def delen(p): return [dict(p=ring(q),g=[R(list(h.coords)[:-1]) for h in q.interiors]) for q in getattr(p,'geoms',[p]) if q.geom_type=='Polygon' and q.area>3]
+bw=binnenwater.intersection(walp)
+straatvlak=unary_union(weg+[akerkhof,kade,vis,osse,nkerk,markt])
+def rand(q):
+    P=list(q.exterior.coords);return ''.join('g' if straatvlak.distance(LineString([P[i],P[i+1]]).interpolate(.5,normalized=True))<3.2 else 'x' for i in range(len(P)-1))
+# loopstraten: stukken die door water, wal of een ouder blok lopen vallen weg
+BR=unary_union([LineString([q['p']-np.array(q['r'])*(q['b']/2+4),q['p']+np.array(q['r'])*(q['b']/2+4)]).buffer(2.6,cap_style=2) for q in brug])
+dicht=unary_union([walp.buffer(9).difference(binnen.buffer(-1)),binnenwater.buffer(1).difference(BR)]+[Polygon(v[0]).buffer(1.2) for v in B.values()]+[Polygon(akerkhof).intersection(LineString([(20,121),(106,164)]).buffer(16))]+[Point(p).buffer(8) for p in molen]+[Point(-176,150).buffer(9).difference(LineString([(-200,150),(-150,148)]).buffer(2.4))])
+NW=[]
+for o,nn,P,b_ in NIEUW:
+    if not (o or nn): NW.append((o,nn,P,b_));continue
+    d=LineString(P).difference(dicht)
+    for q in getattr(d,'geoms',[d]):
+        if q.length>8: NW.append((o,nn,list(q.coords),b_))
+NIEUW=NW
+open_=[ring(zkerk.buffer(2))]+[R(list(Point(p).buffer(11,4).exterior.coords)[:-1]) for p in molen]+[ring(water['Artilleriehuis'].buffer(5).convex_hull),ring(water['Oude stadsgracht'].buffer(4).simplify(1)),ring(water['Werf'].buffer(12))]
+uit=dict(wal=[R(verstek(wal,d)) for d in (0,5,8,13,17,24,BREED)],gracht=ring(gracht),water=delen(bw.simplify(.4)),buitenwater=delen(unary_union(list(water.values())).difference(gracht.buffer(-2)).simplify(.5)),
+ blokken=[dict(id=k,p=ring(q),s=s,c=int(b),e=rand(q)) for k,q,s,b in blok],open=open_,straten=[dict(oud=o,nu=nn,p=R(p),b=b) for o,nn,p,b in NIEUW],
+ bruggen=[dict(n=q['n'],p=R([q['p']])[0],r=[round(q['r'][0],3),round(-q['r'][1],3)],b=q['b']) for q in brug],poorten=[dict(n=q['n'],p=R([q['p']])[0],r=[round(q['r'][0],3),round(-q['r'][1],3)]) for q in poorten],
+ molens=R(molen),osse=ring(osse),nkerk=ring(nkerk),zkerk=ring(zkerk),vis=ring(vis),vaart=[dict(n=k,p=R(T(v[0])),b=v[1]) for k,v in WATER.items()],binnenA=R([(-176,149)])[0],akerkhof=ring(akerkhof),artil=R(T([(1230,486)]))[0],tolk=R(T([(1192,506),(1240,520)])),werf=R(T([(705,1118)]))[0],akerk=R([(33,127),(103,162)]),
+ wijk={k:R(T(v)) for k,v in WIJK.items()})
+# minikaart: wereld -> kaartbeeld (0..1) en terug, derdegraads
+X,Y=np.meshgrid(np.linspace(150,1830,45),np.linspace(170,1530,38));Q=np.c_[X.ravel(),Y.ravel()];ww=np.array(R(T(Q)))/1000;u=Q/2000
+kw=lambda P:np.c_[np.ones(len(P)),P,P[:,0]**2,P[:,0]*P[:,1],P[:,1]**2,P[:,0]**3,P[:,0]**2*P[:,1],P[:,0]*P[:,1]**2,P[:,1]**3]
+A1=np.linalg.lstsq(kw(ww),u,rcond=None)[0];A2=np.linalg.lstsq(kw(u),ww,rcond=None)[0];uit['naarprent']=[[round(float(x),5) for x in r] for r in A1];uit['naarwereld']=[[round(float(x),5) for x in r] for r in A2]
+print('minikaart hoogstens %.0f van 2000 punten ernaast'%(np.abs(kw(ww)@A1-u).max()*2000))
+(HOOFD/'js/stadkaart.js').write_text('// Gemaakt door gereedschap/stad.py naar de kaart van Haubois (rond 1643) en de straten van nu. Niet met de hand wijzigen.\n// Meters vanaf het midden van de Grote Markt: x = oost, z = zuid.\nexport const STAD = '+json.dumps(uit,separators=(',',':')).replace('{"id"','\n{"id"').replace('{"oud"','\n{"oud"')+';\n',encoding='utf-8')
+im=Image.open(KAART).convert('RGB').resize((3000,2608),Image.LANCZOS);im.save(HOOFD/'haubois.jpg',quality=78)
+if '--plaat' in sys.argv:
+    import matplotlib;matplotlib.use('Agg');import matplotlib.pyplot as plt
+    kl=dict(stad='#c98b6b',voor='#dcb88f',tuin='#9dbb7a',bleek='#cfe0a5',leer='#b8a07a',werf='#d8c8a0',open='#dfe6c8')
+    fig,ax=plt.subplots(figsize=(18,17));ax.fill(*np.array(gracht.exterior.coords).T,color='#a9c8d8');ax.fill(*wal.T,color='#8fae72');ax.fill(*np.array(binnen.exterior.coords).T,color='#efe6d2')
+    for q in getattr(bw,'geoms',[bw]): ax.fill(*np.array(q.exterior.coords).T,color='#7fb0cc')
+    for k,q,s,b in blok: ax.fill(*np.array(q.exterior.coords).T,color=kl[s],ec='k',lw=.4);ax.text(*q.representative_point().coords[0],k[1:],fontsize=5)
+    for k,q in oud.items(): ax.fill(*np.array(q.exterior.coords).T,color='#a05a48',ec='k',lw=.4)
+    for q in (vis,osse,nkerk,zkerk): ax.plot(*np.array(q.exterior.coords).T,'g-',lw=1)
+    for q in brug: ax.plot(*q['p'],'rs',ms=4);ax.text(*q['p'],q['n'],fontsize=5,color='r')
+    for q in poorten: ax.plot(*q['p'],'m^',ms=8);ax.text(*q['p'],q['n'],fontsize=7,color='m')
+    ax.plot(*molen.T,'kx');ax.set_aspect('equal');plt.tight_layout();plt.savefig('/tmp/stad.png',dpi=95)

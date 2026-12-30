@@ -25,9 +25,23 @@ De tekeningen komen uit de Beeldbank Groningen, collectie Groninger Archieven. D
 - De dakruiter staat op de kaart van Haubois (rond 1635), maar niet op de tekeningen van 1774. Voor 1650 is hij wel geplaatst.
 - Het blauwe dak van het Wijnhuis volgt de ingekleurde prent van Numan. Voor het rode dak van het Raadhuis is geen oude bron in kleur.
 
+## De hele stad (0.6)
+| Onderdeel | Bron in `bron/beeldbank/` |
+| --- | --- |
+| Wallen, dwingers, gracht, bruggen, molens, soort wijk | `kaarten/2376_064.jpg` (Haubois) |
+| A-kerk met oude torenspits | `vismarkt/1173_0129_0100.jpg`, `vismarkt/1173_0129_0101.jpg`; Haubois |
+| Broerkerk | `stad/0817_03168_0001.jpg` (opstand 1816); Haubois |
+| Binnen A-poort | `poorten/1173_0100_0046.jpg` (C. Pronk, 1754) |
+| Poorten in de wal en houten bruggen | `poorten/1173_0089_0028.jpg`, `poorten/1173_0091_0123.jpg` (J. Bulthuis, 1786) |
+| Stenen boogbruggen | `poorten/1173_0079_0055.jpg` (C. Pronk, 1754) |
+| Tuighuis | `stad/0817_10084_0001.jpg` (1644) |
+| Schepen | `stad/1785_02010.jpg` (H. Lofvers, rond 1775) |
+
+De vorm van molens, bootjes en boerderijen, het linnen op de bleek en de vulling van de blokken zijn verzonnen.
+
 ## Bewust weggelaten
 - De Waag: volgens de plattegrond uit 1664.
 - Achttiende-eeuwse lijstgevels en de pomp met uivorm op de markt: vervangen door gevels en putten van voor 1650.
 
 ## Overige gegevens
-Zie `README.md`: gevellijnen en straten van nu via PDOK, en de stadsplattegrond van Joan Blaeu.
+Zie `README.md`: gevellijnen en straten van nu via PDOK, en de stadsplattegronden van Egbert Haubois en Joan Blaeu.

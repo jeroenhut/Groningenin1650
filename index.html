@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Groningen rond 1650</title>
-<meta name="claude:search" content="Een 3D-wandeling door Groningen rond 1650, opgebouwd uit een oude stadsplattegrond. Je loopt, rijdt paard of vliegt rond de Grote Markt met de Martinitoren, het oude raadhuis, marktkramen en mensen. Tijd en weer zijn instelbaar. Lijkt op een historische openwereldgame of een Google Street View van de 17e eeuw.">
+<meta name="claude:search" content="Een 3D-wandeling door Groningen rond 1650, opgebouwd uit een oude stadsplattegrond. Je loopt, rijdt paard of vliegt door de hele stad binnen de wallen, met de Martinitoren, het oude raadhuis, de A-kerk, grachten, poorten, molens en mensen. Tijd en weer zijn instelbaar. Lijkt op een historische openwereldgame of een Google Street View van de 17e eeuw.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+DW+Pica:ital@0;1&family=IM+Fell+Double+Pica:ital@0;1&display=swap" rel="stylesheet">
 <style>
@@ -33,7 +33,7 @@ body:not(.klaar) #titel{background:var(--diep)}
 </style>
 <main id="titel">
   <h1>Groningen, 1650</h1>
-  <p>Een marktdag in de herfst op de Brede Merckt. Kies hoe je de stad binnenkomt.</p>
+  <p>Een herfstdag in de hele stad binnen de wallen. Kies hoe je begint op de Brede Merckt.</p>
   <div class="keus"><button data-m="loop" disabled>Te voet</button><button data-m="paard" disabled>Te paard</button><button data-m="vlieg" disabled>Vliegend</button></div>
   <div id="laad"><i><b id="balk"></b></i><span id="stand">De stad wordt opgebouwd</span></div>
 </main>
@@ -70,7 +70,7 @@ input[type=range]{width:100%;height:28px;accent-color:var(--oker);margin:0}selec
       <label for="beeld">Beeld<select id="beeld"><option value="auto">Automatisch</option><option value="mooi">Zo mooi mogelijk</option><option value="vlot">Zo vlot mogelijk</option></select></label>
       <button id="klank" aria-pressed="true">Geluid aan</button>
       <dl><dt>1 2 3</dt><dd>voet, paard, vliegen</dd><dt>V</dt><dd>van buitenaf kijken</dd><dt>M</dt><dd>grote kaart, klik om te reizen</dd><dt>, .</dt><dd>vroeger, later</dd><dt>R</dt><dd>ander weer</dd><dt>Esc</dt><dd>muis loslaten</dd></dl>
-      <small>Gevellijnen en straten volgen het Groningen van nu (Kadaster en Rijkswaterstaat, via PDOK), aangepast waar de prent van Joan Blaeu van rond 1649 afwijkt. De Grote Markt en de grote gebouwen zijn gemaakt naar oude tekeningen uit de Beeldbank Groningen. De andere huizen, de kleuren en de mensen zijn verzonnen in de stijl van die tijd.</small>
+      <small>Wallen, grachten, bruggen, poorten en molens volgen de stadsplattegrond van Egbert Haubois (rond 1643). Straten en gevellijnen volgen het Groningen van nu (Kadaster en Rijkswaterstaat, via PDOK), bijgesteld met die kaart en de prent van Joan Blaeu. De grote gebouwen zijn gemaakt naar oude tekeningen uit de Beeldbank Groningen. De gewone huizen, de kleuren en de mensen zijn verzonnen in de stijl van die tijd.</small>
     </div></div>
   <div id="meter"></div>
 </div>

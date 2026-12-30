@@ -1,6 +1,6 @@
 # Groningen in 1650
 
-Loop, rijd paard of vlieg door Groningen rond 1650, in de browser. De stad is opgebouwd uit de stadsplattegrond van Joan Blaeu (rond 1649). Het proefstuk beslaat ongeveer 595 bij 575 meter rond de Grote Markt.
+Loop, rijd paard of vlieg door Groningen rond 1650, in de browser. De hele stad binnen de wallen is te bezoeken, opgebouwd uit de stadsplattegronden van Egbert Haubois (rond 1643) en Joan Blaeu (rond 1649) en het stratennet van nu.
 
 ## Starten
 
@@ -20,12 +20,15 @@ Er is geen bouwstap: wat in de map staat, is wat er draait.
 | `js/reeksen.js` | Huizenrijen die naar een tekening zijn gemaakt, zoals de oostkant van de markt in 1643 |
 | `js/pand.js` | Bouwt één pand: gevel met ramen, deuren en nissen, top, dak en schoorstenen |
 | `js/verf.js` | Schildert alle texturen: ramen, luiken, deuren, baksteen, daken, keien, zandsteen |
-| `js/monumenten.js` | Martinitoren en -kerk, raadhuis, Goudkantoor, Hoofdwacht, Prinsenhof, Jacobijnerkerk, Poelepoort |
+| `js/monumenten.js` | Martinitoren en -kerk, raadhuis, Goudkantoor, Hoofdwacht, Prinsenhof, Jacobijnerkerk, Poelepoort, A-kerk, Broerkerk |
 | `js/leven.js` | Kramen, mensen, kinderen, dieren, wagens, bomen, rook, vogels, regen |
 | `js/lucht.js` | Zon, wolken, mist, weer en kleurtoon |
 | `js/geluid.js` | Geluid, live gemaakt |
 | `js/kaart.js` | Straten en blokken in meters. Niet met de hand wijzigen |
-| `gereedschap/kaart.py` | Maakt `js/kaart.js` en `prent.jpg`; hier pas je blokken en straten aan |
+| `js/stad.js` | Wallen, grachten, bruggen, poorten, molens, schepen en Tuighuis |
+| `js/stadkaart.js` | De hele stad in meters. Niet met de hand wijzigen |
+| `gereedschap/kaart.py` | Maakt `js/kaart.js`, het centrum; hier pas je blokken en straten aan |
+| `gereedschap/stad.py` | Maakt `js/stadkaart.js` en `haubois.jpg`; draaien na `kaart.py` |
 | `bron/` | De oude prent en de bouwblokken van nu |
 | `bron/beeldbank/` | 155 prenten en kaarten uit de Beeldbank Groningen, met [bronvermelding](bron/beeldbank/README.md) |
 | `bron/reconstructies/` | Moderne kleurbeelden, alleen voor sfeer |
