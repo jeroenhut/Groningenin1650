@@ -45,9 +45,11 @@ Gevellijnen komen uit de BAG en straatassen uit het Nationaal Wegenbestand (open
 
 ## Licentie
 
-Alles wat Jeroen Hut samen met Claude voor dit project heeft gemaakt is open source onder de [MIT-licentie](LICENSE): de code, de 3D-stad, de teksten, de documentatie en `deel.jpg`. Je mag het gebruiken, aanpassen en verspreiden, ook commercieel, als je de licentietekst met de naam erbij laat staan.
+Alles wat Jeroen Hut samen met Claude voor dit project heeft gemaakt valt onder de [PolyForm Noncommercial License 1.0.0](LICENSE.md): de code, de 3D-stad, de teksten, de documentatie en `deel.jpg`. De broncode is voor iedereen open. Je mag alles gebruiken, aanpassen en delen voor niet-commerciële doelen, zoals hobby, studie, onderwijs, onderzoek en musea. Geef de licentie en de regel hieronder door. Voor commercieel gebruik is toestemming van Jeroen Hut nodig.
 
-De MIT-licentie geldt niet voor materiaal van anderen. Dat houdt zijn eigen voorwaarden:
+Required Notice: Copyright 2026 Jeroen Hut (https://github.com/jeroenhut/Groningenin1650)
+
+Deze licentie geldt niet voor materiaal van anderen. Dat houdt zijn eigen voorwaarden:
 
 | Materiaal | Waar | Voorwaarden |
 | --- | --- | --- |

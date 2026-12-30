@@ -6,7 +6,7 @@
 
 **Voorwaarden:** volgens de [hulppagina van de Beeldbank](https://www.beeldbankgroningen.nl/hulp) zijn beelden zonder watermerk te downloaden en vrij te gebruiken, met het verzoek de bron te vermelden. Alle beelden hier hebben geen watermerk. De algemene [disclaimer](https://www.beeldbankgroningen.nl/disclaimer) is strenger geformuleerd; vraag bij twijfel de Groninger Archieven.
 
-De MIT-licentie van three.js en de code in deze map gaan niet over deze beelden. Van 15 beelden staat het originele bestand hier; de andere zijn verkleind (tekeningen tot 2800 beeldpunten, kaarten tot 5000). In `bronnen.json` staat per beeld de volledige beschrijving en het adres van het origineel.
+De licenties van three.js en van dit project gaan niet over deze beelden. Van 15 beelden staat het originele bestand hier; de andere zijn verkleind (tekeningen tot 2800 beeldpunten, kaarten tot 5000). In `bronnen.json` staat per beeld de volledige beschrijving en het adres van het origineel.
 
 Niet opgenomen: dubbele ansichtkaarten van dezelfde tekening, ontwerpen uit de 19e eeuw, en kaarten en gebouwen buiten de stad.
 
