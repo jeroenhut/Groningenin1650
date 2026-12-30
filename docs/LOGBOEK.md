@@ -1,5 +1,10 @@
 # Logboek
 
+## 0.8.3 (30 december 2026)
+- Blekerijen: het linnen ligt nu in bundels van vijf lange lappen naast elkaar, zoals Haubois het tekent (2376_064). Eerst lagen er losse witte stroken, ook dwars over moestuinen.
+- Het doodlopende water in het noordoosten heeft grasoevers in plaats van een stenen kade. In de code heet het nog "Oude stadsgracht"; die naam staat niet op de kaart.
+- Uitleg bij de Blekerijen en bij het doodlopende water.
+
 ## 0.8.2 (30 december 2026)
 - Telefoon: beeld veel scherper. Eerst zakte de scherpte bij minder dan 60 beelden per seconde tot onder een beeldpunt; nu blijft die minstens anderhalf en gaat eerst het verre detail omlaag. Er wordt ook minder getekend.
 - Telefoon: bediening met een en twee vingers in plaats van knoppen. Vliegend schuiven, knijpen, draaien en kantelen; te voet en te paard rondkijken, met twee vingers lopen, of op de straat tikken. Uitleg op de startpagina en onder Tijd en weer.
