@@ -1,5 +1,11 @@
 # Logboek
 
+## 0.6.1 (30 december 2026)
+- Lopen, paardrijden en vliegen ruim twee keer zo snel; muiswiel regelt het tempo. Hoger in de lucht vlieg je vanzelf harder.
+- Volledige gevels tot 450 meter in plaats van 100. Op een vlotte computer groeit dat door tot de hele stad, op een trage krimpt het. Bomen en mensen zijn ook verder te zien, en de lucht is helderder.
+- Middelste muisknop vasthouden en slepen: vliegend draai je om de plek waar je naar wijst, te voet en te paard kijk je sneller rond.
+- Bordjes staan niet meer over elkaar heen.
+
 ## 0.6 (30 december 2026)
 De hele stad binnen de wallen, naar de kaart van Egbert Haubois (rond 1643).
 - Nieuw: `gereedschap/stad.py` ijkt de kaart op ruim 40 kruispunten van nu (helft binnen 14 meter, 90% binnen 31 meter) en maakt `js/stadkaart.js`.

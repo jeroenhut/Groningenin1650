@@ -74,7 +74,7 @@ function eenvoudig(B, f, w, d, o, isDwars) {
   else { const g = o.top === 'spits' || o.top === 'punt' ? .25 : m * .3, y1 = H + G; for (const s of [-1, 1]) B.vlak([f(m + s * m, H - .1, .2), f(m + s * m, H - .1, d), f(m, nok, d), f(m, nok, .2)], L4, dk, F(s, 1, 0)); B.vlak([f(0, H, 0), f(w, H, 0), f(m + g, y1, 0), f(m - g, y1, 0)], [u(0, H), u(w, H), u(m + g, y1), u(m - g, y1)], k, F(0, 0, -1)); B.vlak([f(0, H, .25), f(w, H, .25), f(m + g, y1, .25), f(m - g, y1, .25)], L4, z, F(0, 0, 1)); B.vlak([f(0, H, d), f(w, H, d), f(m, nok, d)], L3, z, F(0, 0, 1)); }
   const cu = isDwars ? w * .04 + .5 : m, cv = isDwars ? d / 2 : o.sv; B.doos(f, cu - .4, cu + .4, nok - .8, nok + 1.2, cv - .3, cv + .3, z, { uv: 0 }); return { schoorsteen: f(cu, nok + 1.4, cv), H };
 }
-const PER = 22; // panden per brok
+const PER = 34; // panden per brok
 export function bouwBlokken() {
   const brokken = [], info = { rook: [], lantaarn: [], ton: [], waar: [], muur: [], boom: [], heg: [], aantal: 0 }, r = toeval(1650), rk = info.bezet = [], leegtes = STAD.open;
   for (const blok of [...KAART.blokken, ...STAD.blokken]) {

@@ -16,7 +16,7 @@ vec3 CustomToneMapping( vec3 c ) {
 const mistPars = `
 uniform vec3 uZon,uMistKleur,uZonMist,uTop,uZonKleur; uniform vec2 uMist; uniform float uT,uNat,uAvond,uNacht; varying vec3 vNW;
 vec3 metMist(vec3 k){ float d=length(vNW); vec3 r=vNW/max(d,.001); float s=uMist.y*r.y; float q=abs(s*d)>1e-3?(1.-exp(-s*d))/s:d;
- float a=1.-exp(-uMist.x*exp(-uMist.y*cameraPosition.y)*q); a=max(a,smoothstep(900.,3400.,d)*.97); float z=pow(max(dot(r,uZon),0.),5.); return mix(k,mix(uMistKleur,uZonMist,z*.8),clamp(a,0.,1.)); }`;
+ float a=1.-exp(-uMist.x*exp(-uMist.y*cameraPosition.y)*q); a=max(a,smoothstep(1500.,4600.,d)*.98); float z=pow(max(dot(r,uZon),0.),5.); return mix(k,mix(uMistKleur,uZonMist,z*.8),clamp(a,0.,1.)); }`;
 
 // opties: vertex/fragment-toevoegingen per materiaal
 export function sfeer(m, o = {}) {
@@ -75,8 +75,8 @@ const mengK = (doel, lijst, plekken, e) => { let i = 0; while (i < plekken.lengt
 const PLEK = [-12, -4, 2, 9, 26];
 const TOP = K('#0a1226', '#24335a', '#4c6d92', '#4f7ba3', '#5487b5'), HORIZON = K('#141d33', '#58566a', '#cdb48a', '#d3c6a8', '#c3cbc6'), GLOED = K('#0c1220', '#b0532a', '#ff9a45', '#ffcf86', '#fff0cf'), ZON = K('#8fa6d8', '#8fa6d8', '#ff9a52', '#ffc27a', '#ffe9c4');
 export const WEER = {
-  helder: { wolk: .34, mist: .0005, zon: 1, omg: 1, nat: .04, wind: .7 },
-  wolken: { wolk: .6, mist: .0008, zon: .82, omg: 1.05, nat: .13, wind: 1.1 },
+  helder: { wolk: .34, mist: .00022, zon: 1, omg: 1, nat: .04, wind: .7 },
+  wolken: { wolk: .6, mist: .00036, zon: .82, omg: 1.05, nat: .13, wind: 1.1 },
   mist: { wolk: .5, mist: .0125, zon: .42, omg: 1.25, nat: .4, wind: .3 },
   regen: { wolk: .97, mist: .0048, zon: .1, omg: 1.05, nat: 1, wind: 1.8 },
 };

@@ -113,3 +113,14 @@ export function romp(sneden, zijden = 10) {
   if (som < 0) { for (let i = 0; i < idx.length; i += 3) { const t = idx[i]; idx[i] = idx[i + 1]; idx[i + 1] = t; } g.setIndex(idx); g.computeVertexNormals(); }
   return g;
 }
+
+// Zuinige versie voor de huizen dichtbij: vierhoeken delen hun hoekpunten, normalen en kleuren passen in minder geheugen.
+const h16 = THREE.DataUtils.toHalfFloat;
+export function zuinig(b, metLicht) {
+  const { p, n, u, c, l } = b, N = p.length / 3, kies = [], idx = [];
+  for (let i = 0; i < N;) { const k = kies.length, a = i * 3; if (i + 6 <= N && p[a] === p[a + 9] && p[a + 1] === p[a + 10] && p[a + 2] === p[a + 11] && p[a + 6] === p[a + 12] && p[a + 7] === p[a + 13] && p[a + 8] === p[a + 14] && u[i * 2] === u[i * 2 + 6] && u[i * 2 + 4] === u[i * 2 + 8]) { kies.push(i, i + 1, i + 2, i + 5); idx.push(k, k + 1, k + 2, k, k + 2, k + 3); i += 6; } else { kies.push(i, i + 1, i + 2); idx.push(k, k + 1, k + 2); i += 3; } }
+  const M = kies.length, P = new Float32Array(M * 3), Q = new Int8Array(M * 4), T = new Float32Array(M * 2), C = new Uint16Array(M * 4), L = metLicht && new Float32Array(M);
+  for (let j = 0; j < M; j++) { const i = kies[j]; for (let q = 0; q < 3; q++) { P[j * 3 + q] = p[i * 3 + q]; Q[j * 4 + q] = Math.round(n[i * 3 + q] * 127); C[j * 4 + q] = h16(c[i * 3 + q]); } T[j * 2] = u[i * 2]; T[j * 2 + 1] = u[i * 2 + 1]; if (L) L[j] = l[i]; C[j * 4 + 3] = 15360; }
+  const g = new THREE.BufferGeometry(); g.setIndex(new THREE.BufferAttribute(M > 65535 ? new Uint32Array(idx) : new Uint16Array(idx), 1)); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(Q, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(T, 2)); g.setAttribute('color', new THREE.Float16BufferAttribute(C, 4)); if (L) g.setAttribute('licht', new THREE.BufferAttribute(L, 1));
+  return g;
+}
