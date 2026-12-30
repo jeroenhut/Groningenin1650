@@ -1,5 +1,21 @@
 # Logboek
 
+## 0.10 (30 december 2026)
+Arm en rijk:
+- Lange rijen eenkamerwoningen ("kamers") waar Haubois ze tekent: Ooster Opslach, Nieuwe Opslach, Muurstraat en Nieuwe Vismarkt. Ook in andere arme straten staan nu rijtjes kamers.
+- Arme huizen zijn smaller, lager en ongeverfd. Huizen in de rijke straten zijn juist breder en hoger.
+- Arme straten zijn modderig, met een open goot, mesthopen, varkenskotten, privaten, was en puin.
+- Drie nieuwe groepen mensen in vale kleren, vaak op blote voeten. Meer bedelaars en soldaten. Wie je tegenkomt past beter bij de buurt.
+- Grauwer weer en minder felle herfstkleuren.
+
+Middeleeuwse resten en militaire gebouwen:
+- Stadsmuur bij Achter de Muur, het deel dat de muur van het Pepergasthuis werd, en de Tibbetoren.
+- Corps de Garde uit 1634, kleine wachthuizen bij de poorten, kaak en houten paard bij de Hoofdwacht, een hoefstal bij de Piqueurplaats.
+
+Herstel:
+- Witte naad in het water van het Schuitendiep (fout uit 0.9).
+- Een kanon kon achter een boom staan; huizen staan niet meer over een straat heen.
+
 ## 0.9 (30 december 2026)
 Vesting:
 - Wal opnieuw gebouwd naar de doorsnede op de kaart van Haubois (2376_064): hoofdwal met borstwering, lage voorwal, gemetselde voet, gracht en bedekte weg met een flauw aflopende buitenkant.

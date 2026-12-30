@@ -76,7 +76,7 @@ const PLEK = [-12, -4, 2, 9, 26];
 const TOP = K('#0a1226', '#24335a', '#4c6d92', '#4f7ba3', '#5487b5'), HORIZON = K('#141d33', '#58566a', '#cdb48a', '#d3c6a8', '#c3cbc6'), GLOED = K('#0c1220', '#b0532a', '#ff9a45', '#ffcf86', '#fff0cf'), ZON = K('#8fa6d8', '#8fa6d8', '#ff9a52', '#ffc27a', '#ffe9c4');
 export const WEER = {
   helder: { wolk: .34, mist: .00022, zon: 1, omg: 1, nat: .04, wind: .7 },
-  wolken: { wolk: .6, mist: .00036, zon: .82, omg: 1.05, nat: .13, wind: 1.1 },
+  wolken: { wolk: .74, mist: .0005, zon: .62, omg: 1.05, nat: .2, wind: 1.2 },
   mist: { wolk: .5, mist: .0125, zon: .42, omg: 1.25, nat: .4, wind: .3 },
   regen: { wolk: .97, mist: .0048, zon: .1, omg: 1.05, nat: 1, wind: 1.8 },
 };

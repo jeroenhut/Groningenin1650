@@ -1,12 +1,14 @@
 // De stad om het centrum heen, naar de kaart van Egbert Haubois (rond 1643): wallen met dwingers, stadsgracht,
 // diepen met kademuren en bruggen, poorten, molens, schepen en het Tuighuis. Poorten en bruggen naar tekeningen uit de Beeldbank.
 import { STAD } from './stadkaart.js';
+import { KAART } from './kaart.js';
 import { toeval, kader, Bak, rgb, tint, binnen } from './hulp.js';
 import { nieuweBakken, plaat, deel, gevel, vorm, dwars, pand, sier, STEEN, DAK, ZAND, HOUT, STOEP, IJZER, DONKER, GOUD, WIT } from './pand.js';
 
 // het Winschoterdiep buiten de Visserspijpen, zoals op de kaart van Haubois
 { const l = [[566, 281], [625, 332], [668, 384], [742, 520], [866, 700], [1010, 905]], B = 8.5, n = l.map((q, i) => { const a = l[Math.max(0, i - 1)], c = l[Math.min(l.length - 1, i + 1)], L = Math.hypot(c[0] - a[0], c[1] - a[1]); return [-(c[1] - a[1]) / L * B, (c[0] - a[0]) / L * B]; }); STAD.buitenwater.push({ p: [...l.map((q, i) => [q[0] + n[i][0], q[1] + n[i][1]]), ...l.map((q, i) => [q[0] - n[i][0], q[1] - n[i][1]]).reverse()], g: [] }); }
 import { bouwBuiten } from './buitengebied.js';
+import { bouwOudeStad } from './oudestad.js';
 import { bouwVerlaten, HALF } from './schepen.js';
 import { bouwVesting, ring, BUITENRAND, hoogteBedekt, portaal, klepPlek, KLEP } from './vesting.js';
 export const WATER = -1.5;
@@ -155,6 +157,9 @@ export function bouwStad(info) {
   // ----- boerderijen langs de wegen buiten de poorten -----
   for (const p of POORT) for (const w of [-1, 1]) for (let i = 0; i < (p.n === 'A-poort' ? 7 : 2); i++) { const v = p.n === 'A-poort' ? -p.len - 14 - i * 19 : -p.len - 38 - i * 62 - r() * 20, q = xz(p.f(w * (p.n === 'A-poort' ? r.tussen(6, 8) : r.tussen(13, 22)), 0, v)), a = xz(p.f.richting(0, 0, w)), n = xz(p.f.richting(w, 0, 0)); if (inG(...q) || inG(q[0] + n[0] * 20, q[1] + n[1] * 20) || inB(...q) || inB(q[0] + a[0] * 16, q[1] + a[1] * 16)) continue; const f = kader(...q, ...a, ...n), it = []; for (let j = 0; j < 4; j++) it.push(j === 2 ? { t: 'deur', n: 'dr_1', u: 9, y: .05, w: 1.2, h: 2.1, laag: true } : { t: 'raam', n: 'kr2_' + j, u: 2.6 + j * 3.2, y: .9, w: 1.1, h: 1.4 }); dwars(b, f, 14, 9, r, { H: 2.9, G: 6, k: STEEN.bruin, items: it, dak: r.kans(.5) ? DAK.oud : [1.25, 1.35, .9], eind: 'spits', wolf: true, straat: false, vrij: true, schoorstenen: [3] }, info); blokkeer(f, 0, 14, 0, 9); info.boom.push([f(-4, 0, 3), 7.5], [f(18, 0, 6), 6.6], [f(7, 0, 14), 7]); }
   { const V = bouwVesting({ b, info, blokkeer, gras, POORT, ZIJ, open: buitenOpen }); for (let i = dHier.length; i--;) if (V.kanon.some(q => Math.hypot(dHier[i][0][0] - q.p[0], dHier[i][0][2] - q.p[2]) < 8)) dHier.splice(i, 1); dHier.push(...V.boom); }
+  { const hok = [...info.bezet, ...info.muur, ...bots], breed = STAD.straten.concat(KAART.straten); // plek voor een wachthuis: binnen de wal, niet op straat en niet in een huis
+    const straat = (x, z) => breed.some(s => s.p.some((a, i) => { const c = s.p[i + 1]; if (!c) return false; const dx = c[0] - a[0], dz = c[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t) < (s.b || 8) / 2 + .3; }));
+    bouwOudeStad(b, info, blokkeer, R => { const P = [...R, ...R.map((q, i) => [(q[0] + R[(i + 1) % 4][0]) / 2, (q[1] + R[(i + 1) % 4][1]) / 2]), [(R[0][0] + R[2][0]) / 2, (R[0][1] + R[2][1]) / 2]]; return P.every(q => binnen(STAD.wal[6], q[0], q[1]) && !nat(q[0], q[1]) && !straat(q[0], q[1]) && !hok.some(h => Math.abs(h[0][0] - q[0]) < 40 && binnen(h, q[0], q[1]))) && !hok.some(h => h.some(q => binnen(R, q[0], q[1]))) && !info.boom.some(t => binnen(R, t[0][0], t[0][2])); }, POORT); }
   bouwBuiten({ b, r, info, inG: (x, z) => binnen(BUITENRAND, x, z), inB, blokkeer, gras, POORT, molens });
   return { b, bots, molens, schepen, nat, inG };
 }

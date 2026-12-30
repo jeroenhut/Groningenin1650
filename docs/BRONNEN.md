@@ -68,6 +68,21 @@ Niet gebouwd omdat de plek of vorm niet bekend is: Sint-Jacobs- en Annagasthuis,
 
 Geschat of verzonnen: het type kanon en de wagen eronder, het aantal wachters en hun kleding, de vorm van de kruithuizen en de uitvalspoort, de vorm en precieze plek van de sluisjes, de schepen en hun lading, en welke schepen waar lagen. De bronnen verschillen over de A: volgens Groningen Toen waren de Kleine Spilsluizen er al in 1636, volgens Wikipedia lag er toen een verlaat en kwamen ze in 1673.
 
+## Arm en rijk, oude muur en wachthuizen (0.10)
+| Onderdeel | Bron |
+| --- | --- |
+| Rijen kamers langs Ooster Opslach, Nieuwe Opslach en Muurstraat, visbanken op de Nieuwe Vismarkt, stellage bij de Piqueurplaats | `kaarten/2376_064.jpg` (Haubois) |
+| Eenkamerwoningen aan de rand van de binnenstad, smalle gangen, open goten | [Groningen Toen](https://www.groningentoen.nl/armoede-in-groningen/sloppen-stegen-gangen-groningen/); gaat vooral over de negentiende eeuw |
+| Armenzorg, werkloze soldaten en arme soldatengezinnen | [A. Buursma, Dese bekommerlijke tijden](https://research.rug.nl/en/publications/dese-bekommerlijke-tijden-armenzorg-armen-en-armoede-in-de-stad-g/) (samenvatting) |
+| Ongeveer 22.500 inwoners rond 1650 | [Stadsgeschiedenis 4 (2009)](https://www.jvdn.nl/Downloads/Stedengeschiedenis/2009-SG1.pdf) |
+| Mest en varkens op straat | [Groningen Toen, deel 2](https://www.groningentoen.nl/geschiedenis/onderzoek-publieke-gezondheid-groningen-2/), [Groninger Archieven](https://www.groningerarchieven.nl/actueel/blogs/492-afval-bestaat-niet-stront-was-goud) |
+| Stadsmuur: hoogte, verval, stuk bij het Pepergasthuis | [Wallen, muren en poorten](https://www.wallenmurenpoorten.nl/de-muur-in-het-noorden-de-middeleeuwse-stadsmuur-van-groningen/), [Stichting Beeldbepalend](https://stichtingbeeldbepalend.nl/magazine/achter-de-muur-langs-de-sporen-van-de-middeleeuwse-stadsmuur-van-groningen) |
+| Tibbetoren | [Wikipedia](https://nl.wikipedia.org/wiki/Tibbetoren) |
+| Corps de Garde | [Rijksmonumenten](https://rijksmonumenten.nl/monument/18640/corps-de-garde/groningen/), [Hoofdwacht (Wikipedia)](https://nl.wikipedia.org/wiki/Hoofdwacht_(Groningen)) |
+| Kaak en houten paard voor de Hoofdwacht | [Grote Markt (Wikipedia)](https://nl.wikipedia.org/wiki/Grote_Markt_(Groningen)) |
+
+Geschat of verzonnen: hoeveel stadsmuur er in 1650 nog stond, de precieze plek en vorm van de Tibbetoren, de kleine wachthuizen bij de poorten, wat de stellage bij de Piqueurplaats was, hoe armoedig een bepaalde straat was, en al het vuil, de was en de schuurtjes. De galg van de stad stond in deze tijd buiten de zuidkant en valt buiten het beeld.
+
 ## Bewust weggelaten
 - De Waag: volgens de plattegrond uit 1664.
 - Achttiende-eeuwse lijstgevels en de pomp met uivorm op de markt: vervangen door gevels en putten van voor 1650.

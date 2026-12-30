@@ -3,6 +3,8 @@ import { KAART } from './kaart.js';
 import { STAD } from './stadkaart.js';
 import { toeval, kader, kaderHoek, Bak, rgb, tint, binnen } from './hulp.js';
 import { POORT, BRUG } from './stad.js';
+import { armeStraten } from './oudestad.js';
+import { wijkVan } from './wijken.js';
 const HOUT = rgb('#5b452f'), IJZER = rgb('#1b1917'), GL = [[.3, .3], [.31, .3], [.31, .31], [.3, .31]];
 
 export function maakTaferelen(info, bezet, padAf) {
@@ -39,5 +41,6 @@ export function maakTaferelen(info, bezet, padAf) {
   for (const s of STAD.straten) if (s.nu && r.kans(.75)) { const i = r() * (s.p.length - 1) | 0, a = s.p[i], c = s.p[i + 1], t = r(), L = Math.hypot(c[0] - a[0], c[1] - a[1]), w = r.kies([-1, 1]), nx = -(c[1] - a[1]) / L * w, nz = (c[0] - a[0]) / L * w; let q = 0; const x = a[0] + (c[0] - a[0]) * t, z = a[1] + (c[1] - a[1]) * t; while (q < 8 && !bezet(x + nx * q, z + nz * q)) q += .2; if (q > 1.6 && q < 8) mens(r.kies(['veegster', 'veegster', 'smid', 'staand']), x + nx * (q - .9), z + nz * (q - .9), Math.atan2(nx, nz) + r.tussen(-.7, .7)); }
   for (const [x, z] of STAD.wijk.bleek) for (let i = 0; i < 3; i++) { const a = x + r.tussen(-40, 40), c = z + r.tussen(-30, 30); if (vrij(a, c, 1.5) && binnen(STAD.wal[6], a, c)) mens('bleekster', a, c, r() * 6.28); }
   for (const v of STAD.vaart) for (let i = 0; i < 9; i++) { const k = r() * (v.p.length - 1) | 0, t = r(), x = v.p[k][0] + (v.p[k + 1][0] - v.p[k][0]) * t, z = v.p[k][1] + (v.p[k + 1][1] - v.p[k][1]) * t; if (info.stad.nat(x, z)) for (let j = 0; j < 4; j++) eenden.push([x + r.tussen(-2, 2), z + r.tussen(-2, 2), r() * 6.28]); }
+  vast.push(...info.oudVast); armeStraten(b, r, { wijkVan, bezet, vrij, blok, mens: mens });
   return { bak: b, bots, vast, paden, koeien, eenden };
 }
