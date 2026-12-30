@@ -44,7 +44,7 @@ const PIJP = {
   Boterdiep: ['Pijp van het Boterdiep', 'waterdoorgang naast de Ebbingepoort', 'Het Boterdiep kwam hier uit het noorden de stad in, vlak naast de brug van de Ebbingepoort.', [HAUB]],
 };
 export function vulUitleg(info, molens) {
-  for (const q of info.pijp) { const d = PIJP[q.n]; if (d) PLEK.push({ n: d[0], sub: d[1], p: q.p, R: 14, h: 8, water: true, t: d[2], let2: 'Aantal bogen en dammen volgen de bronnen. Maten en versiering zijn geschat.', bron: d[3] }); }
+  for (const q of info.pijp) { const d = PIJP[q.n]; if (d) PLEK.push({ n: d[0], sub: d[1], p: q.p, R: 14, h: 8, water: true, t: d[2], let2: 'Het aantal bogen en de dammen volgen de bronnen. Het gebouw zelf is een eigen ontwerp, want een tekening uit die tijd is niet gevonden.', bron: d[3] }); }
   if (info.tichel) PLEK.push({ n: 'Tichelwerk', sub: 'steenbakkerij aan het Reitdiep', p: info.tichel, R: 26, h: 12, t: 'Klei werd in vormen gedaan, onder lage daken gedroogd en in de oven gebakken. Haubois tekent hier in 1632 een tichelwerk met rode daken.', let2: 'De plek is ongeveer en de indeling is verzonnen.', bron: [['Kaart van Haubois uit 1632, nummer 1536_6609', 'https://github.com/jeroenhut/Groningenin1650/blob/main/bron/beeldbank/kaarten/1536_6609.jpg']] });
   for (const m of molens) PLEK.push({ n: 'Molen', stil: true, sub: 'standerdmolen', p: [m.p[0], m.p[2]], R: 7, h: 15, t: 'Haubois tekent molens op de wal en erbuiten, waar de wind vrij spel had. De hele kast draait om een paal, zodat de wieken naar de wind staan. De meeste maalden graan; de zakken staan ernaast.', let2: 'De plek volgt Haubois. Welke molen wat maalde, is niet uitgezocht.', bron: [HAUB] });
   return PLEK;

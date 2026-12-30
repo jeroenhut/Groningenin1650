@@ -1,5 +1,9 @@
 # Logboek
 
+## 0.8.1 (30 december 2026)
+- Waterpoorten opnieuw gebouwd als één geheel: doorgang, bogen met valhek, kademuren en dammen sluiten nu op elkaar aan. De Marwixpijpen liggen in de lijn van het diep. Het gebouw is een eigen ontwerp.
+- Mensen: 46 uitvoeringen, en per persoon eigen kleuren, haar, lengte en bouw. Veel minder sjouwers, en minder gedrang op bruggen.
+
 ## 0.8 (30 december 2026)
 - Zeven stadspoorten met elk een eigen vorm. De Kranepoort is rood met een puntgevel, naast het open Reitdiep.
 - Waterpoorten: Marwixpijpen en Visserspijpen dubbel, Steentilpijp en Boterdiep enkel, met dammen en torentjes door de gracht. De Kranepijp was in 1633 gesloopt en staat er dus niet.
