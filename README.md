@@ -25,7 +25,9 @@ Er is geen bouwstap: wat in de map staat, is wat er draait.
 | `js/lucht.js` | Zon, wolken, mist, weer en kleurtoon |
 | `js/geluid.js` | Geluid, live gemaakt |
 | `js/kaart.js` | Straten en blokken in meters. Niet met de hand wijzigen |
-| `js/stad.js` | Wallen, grachten, bruggen, poorten, molens, schepen en Tuighuis |
+| `js/stad.js` | Wallen, grachten, bruggen, poorten, molens en Tuighuis |
+| `js/vesting.js` | Kanonnen, wachters, kruithuizen, bedekte weg, ophaalbruggen die bewegen |
+| `js/schepen.js` | Schepen met lading en schippers, eb en vloed, de twee sluisjes |
 | `js/stadkaart.js` | De hele stad in meters. Niet met de hand wijzigen |
 | `gereedschap/kaart.py` | Maakt `js/kaart.js`, het centrum; hier pas je blokken en straten aan |
 | `gereedschap/stad.py` | Maakt `js/stadkaart.js` en `haubois.jpg`; draaien na `kaart.py` |

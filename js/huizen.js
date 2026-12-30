@@ -118,7 +118,9 @@ export function bouwBlokken() {
     const inVak = R => vakVan(R, k => vakken.get(k)?.push(R) ?? vakken.set(k, [R])); for (const q of lots) inVak(q); lots.push = R => { inVak(R); return Array.prototype.push.call(lots, R); };
     const buurt = R => { const u = new Set(); vakVan(R, k => { for (const q of vakken.get(k) || []) u.add(q); }); return [...u]; };
     const past = (R, ruim) => R.slice(2).every(q => binnen(p, q[0], q[1]) || afstand(p, q) < ruim) && !buurt(R).some(l => overlap(l, R)) && !vrijhouden.some(l => l.length === 4 ? overlap(l, R) : R.some(q => binnen(l, q[0], q[1])));
-    const randen = p.map((a, i) => { const c = p[(i + 1) % p.length], L = Math.hypot(c[0] - a[0], c[1] - a[1]); return { a, c, L, t: blok.e[i], ax: (c[0] - a[0]) / L, az: (c[1] - a[1]) / L }; }).sort((q, s) => (s.t === 'l') - (q.t === 'l') || s.L - q.L);
+    // langs een diep staan de voorgevels aan de kade, zoals op Haubois; die huizen gaan dus voor op die aan de zijstraten
+    const aanKade = (x, z) => STAD.vaart.some(v => v.n !== 'Oude stadsgracht' && v.p.some((a, i) => { const c = v.p[i + 1]; if (!c) return false; const dx = c[0] - a[0], dz = c[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t) < v.b / 2 + 22; }));
+    const randen = p.map((a, i) => { const c = p[(i + 1) % p.length], L = Math.hypot(c[0] - a[0], c[1] - a[1]); return { a, c, L, t: blok.e[i], kade: nieuw && (blok.s === 'stad' || blok.s === 'voor') && blok.e[i] === 'g' && L > 9 && aanKade((a[0] + c[0]) / 2, (a[1] + c[1]) / 2), ax: (c[0] - a[0]) / L, az: (c[1] - a[1]) / L }; }).sort((q, s) => (s.t === 'l') - (q.t === 'l') || s.kade - q.kade || s.L - q.L);
     const gangen = [], kern = !nieuw || blok.s === 'stad', heel = R => R.every(q => binnen(p, q[0], q[1])), muren = [], zet = (f, w, d, plan) => { const zaad = r() * 1e9 | 0, R = voetafdruk(f, w, d); lots.push(R); rk.push(R); info.aantal++; taken.push({ f, w, d, zaad, plan, x: R[0][0], z: R[0][1] }); };
     for (const e of randen) {
       if (e.t === 'x') continue;
@@ -134,7 +136,7 @@ export function bouwBlokken() {
       }
       while (e.L - s > 3) {
         const q0 = plek(s)(0, 0, 0), aard = nieuw && !blok.c ? (aardVan(q0[0], q0[2]) ? 1 : 0) : aardVan(q0[0], q0[2]);
-        { const q = plek(s)(2.5, 0, 4); if ((drempel && blok.s !== 'stad' && volBij(plek(s), 2.5, 5) < drempel) || groenOp(q[0], q[2])) { gat ??= s; s += 4; continue; } }
+        { const q = plek(s)(2.5, 0, 4); if ((drempel && blok.s !== 'stad' && volBij(plek(s), 2.5, 5) < (e.kade ? .12 : drempel)) || groenOp(q[0], q[2])) { gat ??= s; s += 4; continue; } }
         const over = e.L - s; const wijk = wijkVan(q0[0], q0[2]), [wa, wb] = { markt: [5.4, 8.4], rijk: [6.2, 10], handel: [4.8, 7.2], haven: [5, 7.4], ambacht: [4.4, 6.6], burger: [4.8, 7.4], arm: [3.8, 5.8] }[wijk]; let w = lang ? r.tussen(11, 18) : r.tussen(wa, wb);
         if (kern && !lang && s > 9 && e.L - s > 16 && r.kans({ ambacht: .1, handel: .07, arm: .12, haven: .06 }[wijk] || 0)) { const g = plek(s), R = voetafdruk(g, 1.7, 36); if (heel(R) && !buurt(R).some(l => overlap(l, R)) && !opGroen(R)) { lots.push(R); gangen.push([g, r.kies([-1, 1])]); s += 1.75; continue; } } if (over - w < (lang ? 8 : 4.2)) w = over < (lang ? 22 : 9) ? over - .05 : over / 2; if (w < 3.3) break;
         const f = plek(s), terug = r.kans(.35) ? r.tussen(.08, .4) : 0, g = kader(f(0, 0, terug)[0], f(0, 0, terug)[2], e.ax, e.az, bx, bz); let ok = false; const breed = lang || (w > 6 && wijk !== 'haven' && r.kans(wijk === 'rijk' ? .3 : aard === 2 ? .12 : .24)) || (wijk === 'arm' && r.kans(.45)), D = breed ? r.tussen(6.8, 9.2) : r.tussen(...({ haven: [18, 28], rijk: [15, 22], arm: [7, 11] }[wijk] || [11, 18]));

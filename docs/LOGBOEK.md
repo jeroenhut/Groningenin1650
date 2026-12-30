@@ -1,5 +1,21 @@
 # Logboek
 
+## 0.9 (30 december 2026)
+Vesting:
+- Wal opnieuw gebouwd naar de doorsnede op de kaart van Haubois (2376_064): hoofdwal met borstwering, lage voorwal, gemetselde voet, gracht en bedekte weg met een flauw aflopende buitenkant.
+- 28 kanonnen op de hoeken waar Haubois ze tekent, met houten bedding, kruitvat en kogels. Klikken laat ze afgaan, met rook, terugslag en geluid. Er is ook een saluut rondom de stad. Het zijn losse schoten: sinds 1648 was het vrede.
+- Ophaalbruggen gaan met een klik omhoog en omlaag. Mensen en wagens wachten.
+- Schildwachten, patrouilles, busschieters, twee kruithuizen, een uitvalspoort.
+
+Water:
+- Eb en vloed in de Haven, het Loopende Diep en het Schuitendiep. Een getij duurt tien minuten. De Grote Spilsluizen staan er niet: die zijn van 1673.
+- Sluisjes in de A (1636) en in het Damsterdiep (1574).
+- Nieuwe schepen in tien soorten, aangemeerd tegen de kade, met lading, schipper, touwen en loopplank. Een deel vaart rond.
+
+Herstel:
+- Dak van het koor van de Martinikerk: twee hoekpunten waren verwisseld.
+- Huizen aan het water staan met de voorgevel naar de kade.
+
 ## 0.8.3 (30 december 2026)
 - Blekerijen: het linnen ligt nu in bundels van vijf lange lappen naast elkaar, zoals Haubois het tekent (2376_064). Eerst lagen er losse witte stroken, ook dwars over moestuinen.
 - Het doodlopende water in het noordoosten heeft grasoevers in plaats van een stenen kade. In de code heet het nog "Oude stadsgracht"; die naam staat niet op de kaart.

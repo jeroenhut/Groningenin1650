@@ -56,6 +56,18 @@ Geschat of verzonnen: de plek van het Hof van Justitie binnen de Oude Boteringes
 
 Niet gebouwd omdat de plek of vorm niet bekend is: Sint-Jacobs- en Annagasthuis, Zieken- en Dolhuis, Klein Poortje.
 
+## Vesting, water en schepen (0.9)
+| Onderdeel | Bron |
+| --- | --- |
+| Doorsnede van de wal, plaats van de kanonnen, uitvalspoort, bedekte weg, namen van de dwingers | `kaarten/2376_064.jpg` (Haubois) |
+| Kruithuizen van 1637 en 1641, en waarom ze er kwamen | [Arsenaal (Wikipedia)](https://nl.wikipedia.org/wiki/Arsenaal_(Groningen)), [Noorderbreedte](https://www.noorderbreedte.nl/wp-content/uploads/2019/10/93501.pdf) |
+| Eb en vloed in de stad, waterstanden (cijfers uit de negentiende eeuw) | [Groningen Toen](https://www.groningentoen.nl/geschiedenis/onderzoek-publieke-gezondheid-groningen-3/) |
+| Spilsluizen pas in 1673 | [Geschiedenisbibliotheek Groningen](https://www.geschiedenisbibliotheekgroningen.nl/historie/gdw/9kleisloot-selwerderdiep-en-boterdiep/91twe-staddepen) |
+| Verlaat bij de Visserbrug (1636) en in het Damsterdiep (1574) | [Lijst van straten in Groningen](https://nl.wikipedia.org/wiki/Lijst_van_straten_in_Groningen_(stad)) |
+| Oude omgrachting in het noordoosten | C.H. Peters, Groningsche Volksalmanak 1906, bij de kaart van Haubois |
+
+Geschat of verzonnen: het type kanon en de wagen eronder, het aantal wachters en hun kleding, de vorm van de kruithuizen en de uitvalspoort, de vorm en precieze plek van de sluisjes, de schepen en hun lading, en welke schepen waar lagen. Bronnen spreken elkaar tegen over de A voor 1636: een verlaat of een overtoom.
+
 ## Bewust weggelaten
 - De Waag: volgens de plattegrond uit 1664.
 - Achttiende-eeuwse lijstgevels en de pomp met uivorm op de markt: vervangen door gevels en putten van voor 1650.

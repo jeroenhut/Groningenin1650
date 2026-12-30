@@ -88,7 +88,7 @@ input[type=range]{width:100%;height:28px;accent-color:var(--oker);margin:0}selec
 #aanwijs{left:50%;top:calc(50% + 26px);transform:translateX(-50%);padding:5px 12px;background:rgba(15,43,40,.88);border-radius:3px;opacity:0;transition:opacity .15s;pointer-events:none;white-space:nowrap}#aanwijs.aan{opacity:1}
 #punt{left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--papier);box-shadow:0 0 4px #000;opacity:0;pointer-events:none}.slot #punt{opacity:.75}
 #uitleg{right:16px;top:72px;width:min(390px,calc(100vw - 32px));max-height:calc(100vh - 170px);overflow:auto;background:var(--papier);color:#1f2a27;padding:20px 22px;border-radius:4px;z-index:6}
-#uitleg h2{font:400 32px/1.05 var(--kop);margin:0 44px 4px 0}#uitleg .sub{font-style:italic;margin:0 0 12px;color:#47564f}#uitleg p{margin:0 0 12px}#uitleg .let{border-top:1px solid #cbbf9d;padding-top:10px;font-size:16px;color:#47564f}#uitleg ul{margin:0;padding:0;list-style:none;font-size:16px;display:grid;gap:7px}#uitleg h3{font:italic 18px var(--kop);margin:0 0 5px}#uitleg a{color:#17554c}#uitleg button{position:absolute;right:10px;top:10px;width:44px;padding:0;color:var(--papier);font-size:22px}
+#uitleg h2{font:400 32px/1.05 var(--kop);margin:0 44px 4px 0}#uitleg .sub{font-style:italic;margin:0 0 12px;color:#47564f}#uitleg p{margin:0 0 12px}#uitleg .let{border-top:1px solid #cbbf9d;padding-top:10px;font-size:16px;color:#47564f}#uitleg .doen{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}#uitleg .doen[hidden]{display:none}#uitleg .doen button{position:static;width:auto;height:auto;font:400 19px var(--kop);padding:9px 15px;min-height:44px;border:0;border-radius:3px;background:#17423b;color:#f4ecd2;cursor:pointer}#uitleg ul{margin:0;padding:0;list-style:none;font-size:16px;display:grid;gap:7px}#uitleg h3{font:italic 18px var(--kop);margin:0 0 5px}#uitleg a{color:#17554c}#uitleg button{position:absolute;right:10px;top:10px;width:44px;padding:0;color:var(--papier);font-size:22px}
 #stok{width:124px;height:124px;border-radius:50%;border:2px solid rgba(244,237,216,.6);background:rgba(15,43,40,.3);pointer-events:none;opacity:0;transition:opacity .15s}#stok.aan{opacity:1}#stok i{position:absolute;left:36px;top:36px;width:52px;height:52px;border-radius:50%;background:rgba(244,237,216,.8)}
 .raak #borden button{pointer-events:none}#hulpknop{display:none}.raak #hulpknop{display:block}
 .raak #meter,.raak #punt,.raak .toetsen{display:none}.raak #kaartvak:not(.groot){left:14px;top:calc(14px + env(safe-area-inset-top));bottom:auto}.raak #kaartvak:not(.groot),.raak #kaartvak:not(.groot) #kaartje{width:96px}.raak #kaartvak:not(.groot) #kaartje{height:96px}.raak #modi{bottom:calc(14px + env(safe-area-inset-bottom))}.raak #straat{left:122px;right:140px;text-align:left}.raak #straat b{font-size:22px}.raak #straat span{font-size:15px}.raak #hint{bottom:calc(78px + env(safe-area-inset-bottom));padding:0 28px}
@@ -103,17 +103,18 @@ input[type=range]{width:100%;height:28px;accent-color:var(--oker);margin:0}selec
   <div id="kaartvak"><canvas id="kaartje" title="Kaart vergroten (M)"></canvas><button id="kaartknop">Kaart</button></div>
   <div id="hint" role="status"></div>
   <div id="aanwijs"></div><div id="punt"></div><div id="stok"><i></i></div>
-  <section id="uitleg" hidden aria-label="Uitleg"><button aria-label="Sluiten">×</button><h2></h2><p class="sub"></p><p class="tekst"></p><p class="let"></p><h3>Bronnen</h3><ul></ul></section>
+  <section id="uitleg" hidden aria-label="Uitleg"><button aria-label="Sluiten">×</button><h2></h2><p class="sub"></p><p class="tekst"></p><div class="doen" hidden></div><p class="let"></p><h3>Bronnen</h3><ul></ul></section>
   <div id="modi"><button data-m="loop">Te voet</button><button data-m="paard">Te paard</button><button data-m="vlieg">Vliegen</button></div>
   <div id="paneel"><button id="meer" aria-expanded="false" aria-controls="inh">Tijd en weer</button>
     <div id="inh">
       <label for="tijd"><span class="rij"><span>Tijd van de dag</span><span id="tijdtekst">14:30</span></span><input type="range" id="tijd" min="0" max="23.75" step="0.25" value="14.5"></label>
       <div class="r"><span>Weer</span><div class="vier"><button data-w="helder">Helder</button><button data-w="wolken">Wolken</button><button data-w="mist">Mist</button><button data-w="regen">Regen</button></div></div>
       <label for="beeld">Beeld<select id="beeld"><option value="auto">Automatisch</option><option value="mooi">Zo mooi mogelijk</option><option value="vlot">Zo vlot mogelijk</option></select></label>
+      <button id="saluut">Saluut van de wallen</button>
       <button id="klank" aria-pressed="true">Geluid aan</button>
       <button id="hulpknop" data-hulp>Bediening</button>
       <button data-over>Over deze stad</button>
-      <dl class="toetsen"><dt>1 2 3</dt><dd>voet, paard, vliegen</dd><dt>Klik</dt><dd>uitleg bij een markant gebouw</dd><dt>Muiswiel</dt><dd>in- en uitzoomen</dd><dt>+ -</dt><dd>sneller, langzamer bewegen</dd><dt>Middelste knop</dt><dd>vasthouden om snel te draaien</dd><dt>V</dt><dd>van buitenaf kijken</dd><dt>M</dt><dd>grote kaart, klik om te reizen</dd><dt>, .</dt><dd>vroeger, later</dd><dt>R</dt><dd>ander weer</dd><dt>Esc</dt><dd>muis loslaten</dd></dl>
+      <dl class="toetsen"><dt>1 2 3</dt><dd>voet, paard, vliegen</dd><dt>Klik</dt><dd>uitleg bij een gebouw, een kanon afvuren of een ophaalbrug bedienen</dd><dt>Muiswiel</dt><dd>in- en uitzoomen</dd><dt>+ -</dt><dd>sneller, langzamer bewegen</dd><dt>Middelste knop</dt><dd>vasthouden om snel te draaien</dd><dt>V</dt><dd>van buitenaf kijken</dd><dt>M</dt><dd>grote kaart, klik om te reizen</dd><dt>, .</dt><dd>vroeger, later</dd><dt>R</dt><dd>ander weer</dd><dt>Esc</dt><dd>muis loslaten</dd></dl>
     </div></div>
   <div id="meter"></div>
 </div>
