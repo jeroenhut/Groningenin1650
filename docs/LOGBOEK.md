@@ -1,5 +1,14 @@
 # Logboek
 
+## 0.4 (30 december 2026)
+Gebouwen en markt verrijkt met dertien tekeningen uit de Beeldbank Groningen (zie `BRONNEN.md`).
+- Elk huis heeft nu een eigen gevel met echte diepte: kruisramen, luiken, boogdeuren met stoep, nissen, banden, ankers en negen soorten geveltoppen. De vijftien vaste gevelplaten zijn weg.
+- De tien huizen aan de oostkant van de Grote Markt zijn nagebouwd naar de gravure van 1643.
+- Raadhuis en Wijnhuis opnieuw: twee vleugels met de nok van noord naar zuid. In 0.3 stond het dak een kwartslag verkeerd.
+- Martinitoren, Martinikerk, Goudkantoor en Poelepoort opnieuw; Hoofdwacht en Prinsenhof toegevoegd.
+- De markt ligt op de opmeting van Verburgh: gemiddeld 1 meter afwijking, hoogstens 3.
+- Leven: kinderen, honden, varkens, kippen, kruiwagens, een rijdende wagen, paardenhandel, wasgoed, stoeppalen, uitgestalde waar en een grafdelver.
+
 ## 0.3 (30 december 2026)
 Verdwenen gebouwen nagelopen op de rechtgetrokken prent (`gereedschap/controle.py`).
 - Raadhuis: voorgevel evenwijdig aan de Gelkingestraat, 22 bij 35 meter, dwars voorhuis met poort, hoge zaal en lagere zuidvleugel. 't Plein ligt er ommuurd naast.

@@ -22,85 +22,102 @@ function relief(hc, kracht, schaal = 1, herhaal = true) {
 const hsl = (h, s, l) => `hsl(${h} ${s}% ${l}%)`;
 const grijs = g => { g = Math.max(0, Math.min(255, g | 0)); return `rgb(${g},${g},${g})`; };
 
-// Baksteenpatroon als tegel, met hoogte
-function steenpatroon(r, h, s, l, b, laag, breed) {
-  const k = doek(breed * 8, laag * 24), hk = doek(k.width, k.height), x = ctxVan(k), y = ctxVan(hk);
-  x.fillStyle = hsl(h + 12, s * .35, l + 14); x.fillRect(0, 0, k.width, k.height); y.fillStyle = grijs(100); y.fillRect(0, 0, k.width, k.height);
-  for (let j = 0; j < 24; j++) for (let i = -1; i < 9; i++) {
-    const ox = i * breed + (j % 2 ? breed / 2 : 0), dl = r.tussen(-7, 7) + (r.kans(.08) ? -12 : 0), dh = r.tussen(-5, 5);
-    x.fillStyle = hsl(h + dh, s + r.tussen(-8, 6), l + dl); x.fillRect(ox + .6, j * laag + .6, breed - 1.2, laag - 1.2);
-    y.fillStyle = grijs(128 + r.tussen(-10, 10)); y.fillRect(ox + .6, j * laag + .6, breed - 1.2, laag - 1.2);
-  }
-  return [k, hk];
-}
 function vlekken(x, r, bx, by, b, h, n, kleur, max) { for (let i = 0; i < n; i++) { const px = bx + r() * b, py = by + r() * h, s = r.tussen(20, max), g = x.createRadialGradient(px, py, 0, px, py, s); g.addColorStop(0, kleur); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(px - s, py - s, s * 2, s * 2); } }
 
-export const GEVELS = []; // {soort}
-export function gevelAtlas() {
-  const B = 512, H = 1024, K = doek(B * 4, H * 4), HK = doek(B * 4, H * 4), EK = doek(B * 2, H * 2);
-  const x = ctxVan(K), y = ctxVan(HK), e = ctxVan(EK); e.fillStyle = '#000'; e.fillRect(0, 0, EK.width, EK.height); e.scale(.5, .5);
-  const stenen = [[14, 46, 38], [10, 42, 32], [20, 44, 42], [28, 38, 46], [8, 40, 29], [36, 34, 52]];
-  const soorten = ['trap', 'trap', 'tuit', 'trap', 'hout', 'trap', 'tuit', 'trap', 'trap', 'hout', 'trap', 'tuit', 'trap', 'hout', 'trap', 'achter'];
-  const luiken = ['#5b2a20', '#2f4a3a', '#6d4a22', '#33454f', '#7a2f22', '#3d5240'], deuren = ['#3b2a1c', '#28402f', '#5a2219', '#2b3a44'];
-  for (let n = 0; n < 16; n++) {
-    const r = toeval(1650 + n * 77), soort = soorten[n], ox = (n % 4) * B, oy = Math.floor(n / 4) * H, W = 410; GEVELS.push({ soort });
-    const R = (a, b, c, d, k, h) => { if (k) { x.fillStyle = k; x.fillRect(ox + a, oy + b, c, d); } if (h != null) { y.fillStyle = grijs(h); y.fillRect(ox + a, oy + b, c, d); } };
-    x.save(); y.save(); e.save(); for (const q of [x, y, e]) { q.beginPath(); q.rect(ox, oy, B, H); q.clip(); }
-    const wit = n % 5 === 3 && soort !== 'hout';
-    if (soort === 'hout') { // houten gevel: brede delen, geteerd of geverfd
-      const [L, hu] = r.kies([[19, 26], [25, 24], [31, 32]]);
-      for (let j = 0; j < H; j += 22) { R(0, j, B, 22, hsl(hu + r.tussen(-4, 4), 22, L + r.tussen(-4, 4)), 128); R(0, j + 19, B, 3, 'rgba(0,0,0,.45)', 84); for (let q = 0; q < 5; q++) R(r() * B, j + r() * 18, r.tussen(30, 160), 1, 'rgba(0,0,0,.16)'); }
-      for (const j of [W - 8, W + 330]) R(0, j, B, 20, hsl(hu, 22, L - 7), 190);
-    } else {
-      const s = r.kies(stenen), [pk, ph] = steenpatroon(r, ...s, 0, 5.5, 17), z = new DOMMatrix().translate(ox, oy);
-      const p1 = x.createPattern(pk, 'repeat'), p2 = y.createPattern(ph, 'repeat'); p1.setTransform(z); p2.setTransform(z);
-      x.fillStyle = p1; x.fillRect(ox, oy, B, H); y.fillStyle = p2; y.fillRect(ox, oy, B, H);
-      if (wit) { x.fillStyle = 'rgba(214,204,182,.86)'; x.fillRect(ox, oy, B, H); vlekken(x, r, ox, oy, B, H, 14, 'rgba(120,70,45,.3)', 60); }
-      if (soort !== 'achter' && !wit) for (let j = 40; j < H; j += r.kies([92, 118])) R(0, j, B, 9, `rgba(205,188,152,${r.tussen(.55, .85)})`, 150); // speklagen
-    }
-    vlekken(x, r, ox, oy, B, H, 16, 'rgba(30,20,10,.22)', 130); vlekken(x, r, ox, oy, B, H, 8, 'rgba(235,205,150,.13)', 120);
-    const lijst = soort === 'hout' ? '#8d7a5c' : r.kies(['#b9a67f', '#a8916a', '#c9bb98']), luik = r.kies(luiken);
-    const glas = (a, b, c, d, kans) => {
-      const g = x.createLinearGradient(0, oy + b, 0, oy + b + d); g.addColorStop(0, '#5d6a6c'); g.addColorStop(.35, '#2b3436'); g.addColorStop(1, '#171b1c'); x.fillStyle = g; x.fillRect(ox + a, oy + b, c, d); R(a, b, c, d, null, 62);
-      x.strokeStyle = 'rgba(12,12,12,.8)'; x.lineWidth = 1; x.beginPath(); for (let q = a - d; q < a + c; q += 9) { x.moveTo(ox + Math.max(a, q), oy + b + Math.max(0, a - q)); const t = Math.min(d, a + c - q); x.lineTo(ox + q + t, oy + b + t); } for (let q = a; q < a + c + d; q += 9) { const t0 = Math.max(0, q - a - c), t1 = Math.min(d, q - a); if (t1 > t0) { x.moveTo(ox + q - t0, oy + b + t0); x.lineTo(ox + q - t1, oy + b + t1); } } x.stroke();
-      if (r.kans(kans)) { const h = e.createLinearGradient(0, oy + b, 0, oy + b + d); h.addColorStop(0, '#b0631c'); h.addColorStop(.6, '#ffb552'); h.addColorStop(1, '#d9842c'); e.fillStyle = h; e.fillRect(ox + a, oy + b, c, d); e.fillStyle = 'rgba(0,0,0,.35)'; for (let q = 0; q < c; q += 9) e.fillRect(ox + a + q, oy + b, 1.5, d); }
-    };
-    const raam = (a, b, c, d, { luiken = true, boog = true, kans = .6 } = {}) => {
-      if (boog && soort !== 'hout') { x.fillStyle = 'rgba(120,50,30,.9)'; x.beginPath(); x.ellipse(ox + a + c / 2, oy + b + 4, c * .62, 26, 0, Math.PI, 0); x.fill(); x.fillStyle = 'rgba(205,188,152,.9)'; for (const q of [-.5, 0, .5]) x.fillRect(ox + a + c / 2 + q * c - 6, oy + b - (q ? 14 : 24), 12, 16); }
-      R(a - 9, b - 9, c + 18, d + 18, lijst, 168); glas(a, b, c, d * .44, kans); const by = b + d * .44 + 7, bh = d * .56 - 7;
-      const dicht = luiken && r.kans(.28); if (dicht) { R(a, by, c, bh, luik, 150); for (let q = 14; q < c; q += 14) R(a + q, by, 1.5, bh, 'rgba(0,0,0,.4)', 120); } else glas(a, by, c, bh, kans);
-      R(a + c / 2 - 4, b, 8, d, lijst, 175); R(a, b + d * .44, c, 7, lijst, 175);
-      if (luiken && !dicht) for (const q of [a - 9 - c * .46, a + c + 9]) { R(q, by - 4, c * .46, bh + 10, luik, 200); R(q, by + bh * .2, c * .46, 4, 'rgba(0,0,0,.35)'); R(q, by + bh * .75, c * .46, 4, 'rgba(0,0,0,.35)'); }
-      const s = x.createLinearGradient(0, oy + b + d, 0, oy + b + d + 70); s.addColorStop(0, 'rgba(15,10,5,.4)'); s.addColorStop(1, 'rgba(15,10,5,0)'); x.fillStyle = s; x.fillRect(ox + a - 8, oy + b + d + 9, c + 16, 70);
-    };
-    const deur = (a, c, d) => { const k = r.kies(deuren); R(a - 12, H - d - 14, c + 24, d + 14, lijst, 180); glas(a, H - d, c, 34, .8); R(a, H - d + 40, c, d - 40, k, 96); for (let q = 0; q < c; q += 16) R(a + q, H - d + 40, 2, d - 40, 'rgba(0,0,0,.4)', 84); R(a, H - d + 40 + (d - 40) * .45, c, 4, 'rgba(0,0,0,.6)', 70); R(a + c - 14, H - d * .48, 5, 9, '#b89b52', 190); };
-    const anker = (a, b) => { x.strokeStyle = 'rgba(18,16,15,.9)'; x.lineWidth = 5; x.beginPath(); x.moveTo(ox + a, oy + b - 22); x.lineTo(ox + a, oy + b + 22); x.moveTo(ox + a - 8, oy + b - 24); x.quadraticCurveTo(ox + a, oy + b - 12, ox + a + 8, oy + b - 24); x.stroke(); };
-    if (soort === 'achter') { raam(110, W + 90, 74, 110, { luiken: false }); raam(320, W + 90, 74, 110, { luiken: false, kans: .3 }); raam(120, W + 340, 80, 130, { luiken: true }); deur(330, 80, 180); raam(218, 220, 70, 90, { luiken: false, kans: .3 }); }
-    else {
-      const indeling = n % 3;
-      if (indeling === 0) { deur(212, 88, 196); raam(48, H - 200, 88, 138); raam(376, H - 200, 88, 138); }
-      else if (indeling === 1) { deur(44, 86, 200); R(168, H - 226, 320, 14, '#4a3a28', 200); raam(196, H - 204, 116, 134, { luiken: false, boog: false, kans: .85 }); raam(344, H - 204, 116, 134, { luiken: false, boog: false, kans: .85 }); R(168, H - 60, 320, 60, luik, 150); }
-      else { deur(384, 86, 200); R(24, H - 226, 330, 14, '#4a3a28', 200); raam(48, H - 204, 124, 134, { luiken: false, boog: false, kans: .85 }); raam(204, H - 204, 124, 134, { luiken: false, boog: false, kans: .85 }); R(24, H - 60, 330, 60, r.kies(luiken), 150); }
-      const ramen = r.kans(.5) ? [92, 330] : [54, 220, 386], br = ramen.length === 2 ? 92 : 72;
-      for (const a of ramen) raam(a, W + 176, br, 136); for (const a of ramen) if (r.kans(.8)) raam(a + 4, W + 34, br - 8, 84, { luiken: r.kans(.4), kans: .35 });
-      raam(168, 236, 62, 100, { luiken: false, kans: .3 }); raam(284, 236, 62, 100, { luiken: false, kans: .3 });
-      R(224, 96, 64, 84, lijst, 170); R(232, 104, 48, 76, luik, 120); R(255, 104, 2, 76, 'rgba(0,0,0,.5)', 90);
-      if (soort !== 'hout') { for (const a of [20, 168, 344, 492]) { if (r.kans(.75)) anker(a, W + 142); if (r.kans(.6)) anker(a, W + 356); }
-        if (r.kans(.6)) { R(214, W + 126, 84, 38, '#b7a47c', 175); x.fillStyle = '#4a3823'; x.font = '600 24px Georgia,serif'; x.textAlign = 'center'; x.fillText(String(r.kies([1598, 1607, 1613, 1621, 1626, 1634, 1641, 1647])), ox + 256, oy + W + 153); } }
-    }
-    const v = x.createLinearGradient(0, oy + H - 130, 0, oy + H); v.addColorStop(0, 'rgba(20,14,8,0)'); v.addColorStop(1, 'rgba(20,14,8,.5)'); x.fillStyle = v; x.fillRect(ox, oy + H - 130, B, 130);
-    for (const q of [x, y, e]) q.restore();
-  }
-  return { kleur: plaat(K), relief: relief(HK, 2.4, .5, false), gloed: plaat(EK) };
-}
-export const atlasUV = (n, u, v) => [((n % 4) + .012 + u * .976) / 4, 1 - (Math.floor(n / 4) + 1 - (.004 + v * .992)) / 4];
+// ---------- losse gevelonderdelen: ramen, luiken, deuren, nissen en siersteen in één plaat ----------
+// Vormen volgen de prent "Huizen aan de oostzijde der Groote Markt in 1643": boven glas in lood, onder luiken.
+export const DEEL = {}; // naam -> { u0, v0, u1, v1, b, h } met b en h in meters
+export const LUIK = ['#6b2a1c', '#2f4a38', '#8a6534', '#3f5560', '#6f5539'], HOUTDEUR = ['#5a4128', '#2f4838', '#64271b', '#38505c'];
+export function deelAtlas() {
+  const P = 150, B = 2048, cellen = [], cel = (n, b, h, teken, dicht = true) => cellen.push({ n, b, h, teken, dicht, w: Math.round(b * P), k: Math.round(h * P) });
+  const LIJST = ['#c9bea4', '#b3a78c', '#dcd6c6'];
+  // --- tekenhulp: alles in meters, van linksboven ---
+  const glas = (q, x0, y0, b, h, kans = 1, ruit = false) => {
+    const { r } = q, nx = Math.max(2, Math.round(b / .115)), ny = Math.max(2, Math.round(h / .15)), dx = b / nx, dy = h / ny; q.R(x0, y0, b, h, '#14181a', 60); q.G(x0, y0, b, h, '#fff');
+    if (ruit) { q.x.save(); q.x.beginPath(); q.x.rect(x0 * P, y0 * P, b * P, h * P); q.x.clip(); const s = .1; for (let j = -1; j < h / s + 1; j++) for (let i = -1; i < b / s / 1.4 + 1; i++) { const cx = (x0 + i * s * 1.4 + (j % 2 ? s * .7 : 0)) * P, cy = (y0 + j * s) * P; q.x.fillStyle = hsl(r.tussen(165, 215), r.tussen(6, 20), r.tussen(13, 34) + (r.kans(.1) ? 16 : 0)); q.x.beginPath(); q.x.moveTo(cx, cy - s * P * .92); q.x.lineTo(cx + s * P * .64, cy); q.x.lineTo(cx, cy + s * P * .92); q.x.lineTo(cx - s * P * .64, cy); q.x.fill(); } q.x.restore(); }
+    else for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const L = r.tussen(13, 23) + (r.kans(.05) ? 14 : 0) + (j < ny * .4 ? 4 : 0); q.R(x0 + i * dx + .008, y0 + j * dy + .008, dx - .016, dy - .016, hsl(r.tussen(150, 210), r.tussen(3, 11), L), r.tussen(56, 72)); }
+    if (kans) { q.E(x0, y0, b, h, '#e08a35'); q.E(x0, y0 + h * .35, b, h * .65, '#ffb655'); for (let i = 1; i < nx; i++) q.E(x0 + i * dx - .008, y0, .016, h, '#6a3a12'); for (let j = 1; j < ny; j++) q.E(x0, y0 + j * dy - .008, b, .016, '#6a3a12'); }
+  };
+  const planken = (q, x0, y0, b, h, kl, { hg = 120, scharnier = 2, br = .17 } = {}) => {
+    q.R(x0, y0, b, h, kl, hg); const n = Math.max(1, Math.round(b / br)); for (let i = 0; i < n; i++) { q.R(x0 + i * b / n, y0, b / n, h, `rgba(${q.r.kans(.5) ? '255,230,190' : '0,0,0'},${q.r.tussen(.02, .13)})`); if (i) q.R(x0 + i * b / n - .007, y0, .014, h, 'rgba(0,0,0,.5)', hg - 40); }
+    for (let i = 0; i < b * h * 26; i++) q.R(x0 + q.r() * b * .96, y0 + q.r() * h * .8, .008, q.r.tussen(.08, .35), 'rgba(0,0,0,.16)');
+    for (let i = 0; i < scharnier; i++) { const y = y0 + h * (scharnier === 1 ? .5 : .16 + i * .66 / (scharnier - 1)); q.R(x0 + .02, y, b * .82, .045, '#17140f', hg + 45); q.R(x0 + b * .8, y - .02, .06, .085, '#17140f', hg + 45); }
+  };
+  const luikpaar = (q, x0, y0, b, h, kl) => { for (const i of [0, 1]) { planken(q, x0 + i * b / 2 + .015, y0 + .01, b / 2 - .03, h - .02, kl, { br: .2 }); } q.R(x0 + b / 2 - .012, y0, .024, h, 'rgba(0,0,0,.75)', 60); };
+  const kozijn = (q, b, h, kl, dik = .085) => { q.R(0, 0, b, h, kl, 170); q.R(0, 0, b, .03, 'rgba(255,245,215,.35)'); q.R(0, h - .05, b, .05, 'rgba(0,0,0,.25)'); return dik; };
+  const kruis = (naam, b, h, lichten, onder, deel = .47, lijst = 0) => cel(naam, b, h, q => { const d = kozijn(q, b, h, LIJST[lijst]), bw = (b - d * (lichten + 1)) / lichten, y1 = h * deel; for (let i = 0; i < lichten; i++) { const x = d + i * (bw + d); glas(q, x, d, bw, y1 - d * 1.4); if (onder == null) glas(q, x, y1 + d * .4, bw, h - y1 - d * 1.4, 1, i % 2 === 0 && lichten > 2); else { q.R(x, y1 + d * .4, bw, h - y1 - d * 1.4, '#120f0b', 60); luikpaar(q, x, y1 + d * .4, bw, h - y1 - d * 1.4, LUIK[onder]); } } });
+  LUIK.forEach((_, i) => { kruis('kr2_' + i, 1.35, 2.3, 2, i, .47, i % 3); });
+  kruis('kr2g', 1.35, 2.3, 2, null, .46, 2); kruis('kr3_0', 2.3, 2.4, 3, 0); kruis('kr3_1', 2.3, 2.4, 3, 1, .47, 2); kruis('kr3g', 2.3, 2.4, 3, null, .45, 0);
+  kruis('kz_0', .78, 2.1, 1, 2); kruis('kz_1', .78, 2.1, 1, 1, .47, 2); kruis('kzg', .78, 2.1, 1, null, .46, 1);
+  cel('bl2', 1.35, 1.1, q => { const d = kozijn(q, 1.35, 1.1, LIJST[1]); for (const i of [0, 1]) glas(q, d + i * .6325, d, .55, 1.1 - 2 * d); });
+  cel('bl1', .7, .8, q => { kozijn(q, .7, .8, LIJST[2]); glas(q, .08, .08, .54, .64); });
+  cel('lint', 3.9, 1.3, q => { kozijn(q, 3.9, 1.3, LIJST[0]); for (let i = 0; i < 6; i++) glas(q, .08 + i * .634, .08, .56, 1.14); });
+  cel('hoog', 1.3, 3.4, q => { kozijn(q, 1.3, 3.4, LIJST[2], .07); for (const i of [0, 1]) { glas(q, .07 + i * .605, .07, .545, 1.45); glas(q, .07 + i * .605, 1.6, .545, 1.73); } });
+  for (const i of [0, 1, 2, 4]) cel('hat_' + i, .85, 1.25, q => { kozijn(q, .85, 1.25, LIJST[i % 3]); luikpaar(q, .08, .08, .69, 1.09, LUIK[i]); });
+  for (const i of [1, 2]) cel('lub_' + i, 1.25, 1.9, q => { kozijn(q, 1.25, 1.9, LIJST[i]); luikpaar(q, .09, .09, 1.07, 1.72, LUIK[i]); });
+  cel('kel', 1.3, .62, q => { kozijn(q, 1.3, .62, LIJST[1]); luikpaar(q, .08, .08, .54, .46, LUIK[4]); luikpaar(q, .68, .08, .54, .46, LUIK[4]); });
+  HOUTDEUR.forEach((k, i) => { // boogdeur: de boog zelf zit in de muur
+    cel('db_' + i, 1.35, 2.9, q => { q.R(0, 0, 1.35, 2.9, LIJST[i % 3], 170); planken(q, .09, .09, 1.17, 2.81, k, { scharnier: 4, br: .2 }); q.R(.09, 1.42, 1.17, .02, 'rgba(0,0,0,.65)', 60); q.R(1.08, 1.75, .07, .1, '#b8964e', 210); q.R(.12, .55, .3, .42, 'rgba(0,0,0,.25)'); });
+    cel('dr_' + i, 1.35, 2.9, q => { kozijn(q, 1.35, 2.9, LIJST[(i + 1) % 3]); glas(q, .1, .1, 1.15, .5); q.R(.1, .7, 1.15, 2.2, k, 110); q.R(.1, 1.72, 1.15, .022, 'rgba(0,0,0,.7)', 60); for (const [y, h] of [[.82, .75], [1.86, .85]]) for (const x of [.2, .73]) { q.R(x, y, .42, h, 'rgba(0,0,0,.28)', 90); q.R(x + .035, y + .035, .35, h - .07, k, 125); } q.R(1.1, 1.8, .06, .1, '#b8964e', 210); });
+  });
+  cel('poort', 2.9, 3.3, q => { q.R(0, 0, 2.9, 3.3, LIJST[1], 160); planken(q, .06, .06, 1.38, 3.24, '#4d3a26', { scharnier: 3 }); planken(q, 1.46, .06, 1.38, 3.24, '#4d3a26', { scharnier: 3 }); q.R(1.62, 1.25, .86, 1.95, 'rgba(0,0,0,.55)', 80); planken(q, 1.65, 1.28, .8, 1.9, '#57422c', { scharnier: 2 }); for (let i = 0; i < 5; i++) for (const x of [.2, .75, 1.65, 2.3]) q.R(x, .4 + i * .62, .04, .04, '#15120f', 200); });
+  const waar = ['#c9a25a', '#8f3b22', '#d8cba6', '#6f7a3a', '#5a7480', '#b8862e'];
+  for (let i = 0; i < 3; i++) cel('win_' + i, 2.5, 2.15, q => { kozijn(q, 2.5, 2.15, LIJST[i]); for (const c of [0, 1, 2]) glas(q, .09 + c * .8, .09, .72, .62); for (const c of [0, 1, 2]) { q.R(.09 + c * .8, .8, .72, 1.26, '#1c1610', 70); q.E(.09 + c * .8, .8, .72, 1.26, '#c87a2c'); } // opengeslagen winkelraam met waar
+    for (const [y, n] of [[1.22, 7], [1.7, 7]]) { q.R(.09, y, 2.32, .05, '#7a5f3e', 170); for (let j = 0; j < n * 3; j++) { const w = q.r.tussen(.07, .13), h = q.r.tussen(.1, .3); q.R(.12 + j * .11, y - h, w * .8, h, hsl(...[[32, 45, 46], [14, 48, 34], [42, 40, 68], [70, 30, 36], [200, 16, 42]][(j + i * 2) % 5]), 140); } } q.R(.09, 1.98, 2.32, .1, '#6a5236', 170); });
+  // aparte luiken die openstaan, vensterbogen, ankers en stenen
+  LUIK.forEach((k, i) => cel('blad_' + i, .62, 1.25, q => { planken(q, 0, 0, .62, 1.25, k, { hg: 150 }); q.R(0, 0, .62, .03, 'rgba(0,0,0,.4)'); q.R(0, 1.22, .62, .03, 'rgba(0,0,0,.4)'); }));
+  cel('boog', 1.9, .62, q => { const x = q.x, n = 11; for (let i = 0; i < n; i++) { const a = Math.PI * (1.17 + .66 * i / n), c = Math.PI * (1.17 + .66 * (i + 1) / n), z = i === 0 || i === n - 1 || i === 5, R1 = 1.72, R0 = 1.42, m = .95, yy = 1.76; for (const [d, kl] of [[x, z ? '#cbbb94' : hsl(14, 40, q.r.tussen(27, 36))], [q.y, grijs(z ? 200 : 165)]]) { d.fillStyle = kl; d.beginPath(); for (const [t, R] of [[a + .008, R0], [a + .008, R1], [c - .008, R1], [c - .008, R0]]) d.lineTo((m + Math.cos(t) * R * .83) * P, (yy + Math.sin(t) * R) * P); d.fill(); } } }, false);
+  const ijzer = (q, d, pad) => { for (const [x, k, w] of [[q.x, '#15130f', d], [q.y, grijs(215), d]]) { x.strokeStyle = k; x.lineWidth = w * P; x.lineCap = 'round'; x.beginPath(); pad(x); x.stroke(); } };
+  cel('ankerS', .42, .95, q => ijzer(q, .05, x => { x.moveTo(.33 * P, .16 * P); x.bezierCurveTo(.2 * P, -.02 * P, -.02 * P, .2 * P, .21 * P, .47 * P); x.bezierCurveTo(.44 * P, .74 * P, .22 * P, .97 * P, .09 * P, .8 * P); }), false);
+  cel('ankerL', .5, 1, q => ijzer(q, .045, x => { x.moveTo(.25 * P, .97 * P); x.lineTo(.25 * P, .06 * P); for (const s of [-1, 1]) { x.moveTo(.25 * P, .5 * P); x.bezierCurveTo((.25 + s * .02) * P, .28 * P, (.25 + s * .2) * P, .34 * P, (.25 + s * .2) * P, .16 * P); x.moveTo(.25 * P, .66 * P); x.quadraticCurveTo((.25 + s * .16) * P, .66 * P, (.25 + s * .15) * P, .54 * P); } }), false);
+  cel('ankerI', .2, .85, q => ijzer(q, .055, x => { x.moveTo(.1 * P, .05 * P); x.lineTo(.1 * P, .8 * P); x.moveTo(.03 * P, .06 * P); x.lineTo(.17 * P, .06 * P); }), false);
+  const steenKl = '#c2b699'; for (const j of [1561, 1598, 1607, 1613, 1621, 1626, 1634, 1635, 1641]) cel('j' + j, .95, .46, q => { q.R(0, 0, .95, .46, steenKl, 170); q.R(.04, .04, .87, .38, 'rgba(60,45,25,.3)', 130); for (const [x, k, dx] of [[q.x, '#efe3c2', 1.5], [q.x, '#3a2c1a', 0], [q.y, grijs(220), 0]]) { x.fillStyle = k; x.font = `600 ${.3 * P}px Georgia,serif`; x.textAlign = 'center'; x.fillText(String(j), .475 * P + dx, .33 * P + dx); } });
+  cel('schelp', 1.5, .8, q => { for (const [x, a, z] of [[q.x, steenKl, '#6a5a3c'], [q.y, grijs(190), grijs(70)]]) { x.fillStyle = a; x.beginPath(); x.moveTo(0, .8 * P); x.arc(.75 * P, .8 * P, .75 * P, Math.PI, 0); x.fill(); x.fillStyle = z; for (let i = 0; i < 9; i++) { const t = Math.PI * (1 + (i + .5) / 9); x.save(); x.translate(.75 * P, .78 * P); x.rotate(t); x.beginPath(); x.ellipse(.42 * P, 0, .2 * P, .038 * P, 0, 0, 7); x.fill(); x.restore(); } x.fillStyle = a; x.beginPath(); x.arc(.75 * P, .8 * P, .16 * P, Math.PI, 0); x.fill(); } }, false);
+  cel('wapen', 1.5, 1.7, q => { for (const [x, a, k] of [[q.x, steenKl, 0], [q.y, grijs(200), 1]]) { x.fillStyle = a; x.beginPath(); x.ellipse(.75 * P, .9 * P, .72 * P, .76 * P, 0, 0, 7); x.fill(); x.beginPath(); x.moveTo(.4 * P, .3 * P); x.lineTo(.5 * P, .02 * P); x.lineTo(.62 * P, .18 * P); x.lineTo(.75 * P, 0); x.lineTo(.88 * P, .18 * P); x.lineTo(P, .02 * P); x.lineTo(1.1 * P, .3 * P); x.fill(); const pad = () => { x.beginPath(); x.moveTo(.4 * P, .45 * P); x.lineTo(1.1 * P, .45 * P); x.lineTo(1.1 * P, .95 * P); x.quadraticCurveTo(1.1 * P, 1.3 * P, .75 * P, 1.48 * P); x.quadraticCurveTo(.4 * P, 1.3 * P, .4 * P, .95 * P); x.closePath(); }; pad(); x.fillStyle = k ? grijs(230) : '#e8dfc4'; x.fill(); x.save(); pad(); x.clip(); if (!k) { x.fillStyle = '#2f6a3c'; x.fillRect(0, .82 * P, 2 * P, .22 * P); x.fillStyle = '#1c1a17'; x.beginPath(); x.ellipse(.75 * P, .7 * P, .09 * P, .16 * P, 0, 0, 7); x.fill(); } x.restore(); } }, false);
+  cel('tand', 2, .3, q => { q.R(0, 0, 2, .3, '#9a8a66', 150); q.R(0, 0, 2, .08, '#c9ba92', 200); for (let i = 0; i < 10; i++) { q.R(i * .2 + .02, .1, .11, .13, '#c4b48e', 215); q.R(i * .2 + .13, .1, .09, .15, 'rgba(20,12,5,.7)', 60); } q.R(0, .25, 2, .05, 'rgba(0,0,0,.35)', 90); });
+  cel('oog', 1, 1, q => { q.R(0, 0, 1, 1, steenKl, 180); glas(q, .14, .14, .72, .72, 1, true); });
+  cel('balus', 2.4, 1.2, q => { for (const [x, a] of [[q.x, '#a89878'], [q.y, grijs(180)]]) { x.fillStyle = a; x.fillRect(0, 0, 2.4 * P, 1.2 * P); x.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 3; i++) for (const s of [0, 1]) { const m = (.4 + i * .8) * P, y = .6 * P; x.beginPath(); x.arc(m, y, .3 * P, s * Math.PI - 1.2, s * Math.PI + 1.2); x.arc(m + (s ? .14 : -.14) * P * -1, y, .17 * P, s * Math.PI + 1.2, s * Math.PI - 1.2, true); x.fill(); } x.globalCompositeOperation = 'source-over'; } q.R(0, 0, 2.4, .12, '#c0b08c', 220); q.R(0, 1.08, 2.4, .12, '#c0b08c', 210); }, false);
+  // kerkramen en toren-traceringen
+  const maas = (q, b, h, n, kl, top, gl) => { if (gl) glas(q, 0, 0, b, h, 1, true); for (const [x, k] of [[q.x, kl], [q.y, grijs(205)]]) { x.strokeStyle = k; x.lineWidth = .13 * P; const w = b / n; for (let i = 1; i < n; i++) { x.beginPath(); x.moveTo(i * w * P, h * P); x.lineTo(i * w * P, top * P); x.stroke(); } for (let i = 0; i < n; i++) { x.beginPath(); x.moveTo(i * w * P, (top + w * .7) * P); x.quadraticCurveTo(i * w * P, (top + w * .15) * P, (i + .5) * w * P, (top - w * .2) * P); x.quadraticCurveTo((i + 1) * w * P, (top + w * .15) * P, (i + 1) * w * P, (top + w * .7) * P); x.stroke(); } x.lineWidth = .1 * P; const R = b * .2; x.beginPath(); x.arc(b / 2 * P, (top - w * .3 - R) * P, R * P, 0, 7); x.stroke(); for (const s of n > 2 ? [-1, 1] : []) { x.beginPath(); x.arc((b / 2 + s * b * .27) * P, (top - w * .12 - R * .5) * P, R * .6 * P, 0, 7); x.stroke(); } } if (gl) for (let y = top + 1; y < h; y += 1.1) q.R(0, y, b, .035, '#0d0c0a', 120); };
+  cel('got', 2.6, 7.6, q => maas(q, 2.6, 7.6, 3, '#a99a7c', 2.3, true)); cel('got2', 1.7, 3.2, q => maas(q, 1.7, 3.2, 2, '#a99a7c', 1.35, true));
+  cel('trac', 2, 9, q => { q.R(0, 0, 2, 9, '#676052', 90); for (let j = 0; j < 22; j++) q.R(0, j * .41, 2, .02, 'rgba(20,15,8,.35)', 74); q.R(0, 0, .5, 9, 'rgba(15,10,5,.4)'); maas(q, 2, 9, 2, '#8c8472', 2.1, false); });
 
-export function baksteen() { const r = toeval(5), K = doek(512), HK = doek(512), x = ctxVan(K), y = ctxVan(HK), [a, b] = steenpatroon(r, 13, 34, 40, 0, 512 / 24, 64); x.drawImage(a, 0, 0, 512, 512); y.drawImage(b, 0, 0, 512, 512); vlekken(x, r, 0, 0, 512, 512, 26, 'rgba(30,20,12,.2)', 90); return { kleur: plaat(K, { herhaal: true }), relief: relief(HK, 2) }; }
+  // --- plaatsen, van hoog naar laag ---
+  cellen.sort((a, b) => b.k - a.k); let px = 6, py = 6, rij = 0; for (const c of cellen) { if (px + c.w + 6 > B) { px = 6; py += rij + 12; rij = 0; } c.x = px; c.y = py; px += c.w + 12; rij = Math.max(rij, c.k); } const H = Math.ceil((py + rij + 8) / 64) * 64;
+  const K = doek(B, H), HK = doek(B, H), EK = doek(B / 2, H / 2), GK = doek(B / 2, H / 2), x = ctxVan(K), y = ctxVan(HK), e = ctxVan(EK), g = ctxVan(GK); e.fillStyle = g.fillStyle = '#000'; e.fillRect(0, 0, B, H); g.fillRect(0, 0, B, H); y.fillStyle = grijs(128); y.fillRect(0, 0, B, H);
+  cellen.forEach((c, i) => {
+    const r = toeval(1650 + i * 31); for (const q of [x, y]) { q.save(); q.translate(c.x, c.y); q.beginPath(); q.rect(0, 0, c.w, c.k); q.clip(); } for (const q of [e, g]) { q.save(); q.scale(.5, .5); q.translate(c.x, c.y); }
+    const vul = (d, a, b2, w, h, k) => { d.fillStyle = k; d.fillRect(a * P, b2 * P, w * P, h * P); };
+    c.teken({ x, y, r, R: (a, b2, w, h, k, hg) => { if (k) vul(x, a, b2, w, h, k); if (hg != null) vul(y, a, b2, w, h, grijs(hg)); }, E: (a, b2, w, h, k) => vul(e, a, b2, w, h, k), G: (a, b2, w, h, k) => vul(g, a, b2, w, h, k) });
+    if (c.dicht) { for (let j = 0; j < c.w * c.k / 700; j++) vul(x, r() * c.b, r() * c.h, .01, r.tussen(.03, .3), `rgba(${r.kans(.7) ? '20,14,8' : '255,240,210'},.09)`); }
+    for (const q of [x, y, e, g]) q.restore();
+    if (c.dicht) for (const q of [K, HK]) { const d = ctxVan(q); d.drawImage(q, c.x, c.y, 1, c.k, c.x - 5, c.y, 5, c.k); d.drawImage(q, c.x + c.w - 1, c.y, 1, c.k, c.x + c.w, c.y, 5, c.k); d.drawImage(q, c.x - 5, c.y, c.w + 10, 1, c.x - 5, c.y - 5, c.w + 10, 5); d.drawImage(q, c.x - 5, c.y + c.k - 1, c.w + 10, 1, c.x - 5, c.y + c.k, c.w + 10, 5); }
+    DEEL[c.n] = { u0: (c.x + .5) / B, u1: (c.x + c.w - .5) / B, v0: 1 - (c.y + c.k - .5) / H, v1: 1 - (c.y + .5) / H, b: c.b, h: c.h };
+  });
+  return { kleur: plaat(K), relief: relief(HK, 2.6, .5, false), gloed: plaat(EK), glas: plaat(GK, { kleur: false }) };
+}
+
+// Baksteen zonder eigen kleur: elk huis kleurt hem zelf. Eén tegel is 2 bij 2 meter, voegen zijn het lichtst.
+export function baksteen() {
+  const r = toeval(5), N = 1024, K = doek(N), HK = doek(N), x = ctxVan(K), y = ctxVan(HK), lagen = 30, lh = N / lagen, kop = N / 16; x.fillStyle = '#efe9de'; x.fillRect(0, 0, N, N); y.fillStyle = grijs(88); y.fillRect(0, 0, N, N); vlekken(x, r, 0, 0, N, N, 40, 'rgba(120,100,70,.35)', 90);
+  for (let j = 0; j < lagen; j++) { const koppen = j % 2, n = koppen ? 16 : 8, b = N / n, o = koppen ? kop / 2 : 0; // staand verband: lagen strekken en koppen
+    for (let i = -1; i <= n; i++) { const L = r.tussen(63, 80) + (r.kans(.09) ? -17 : 0) + (r.kans(.05) ? 9 : 0), px = i * b + o + r.tussen(1.6, 2.8), py = j * lh + r.tussen(1.8, 3), w = b - r.tussen(3.6, 5), h = lh - r.tussen(4, 5.4); const kl = hsl(20 + r.tussen(-14, 16), r.tussen(2, 14), L); for (const d of [0]) { x.fillStyle = kl; x.fillRect(px + d, py, w, h); x.fillStyle = 'rgba(0,0,0,.1)'; x.fillRect(px + d, py + h - 2, w, 2); x.fillStyle = 'rgba(255,255,255,.12)'; x.fillRect(px + d, py, w, 1.5); y.fillStyle = grijs(150 + r.tussen(-16, 14)); y.fillRect(px + d, py, w, h); } } }
+  // doorlopend over de rand: de eerste en laatste kolom zijn gelijk door dezelfde maat, kleine sprongen vallen weg in het verband
+  for (let i = 0; i < 1500; i++) { x.fillStyle = `rgba(${r.kans(.6) ? '30,18,10' : '255,240,220'},${r.tussen(.04, .14)})`; x.fillRect(r() * N, r() * N, r.tussen(1, 6), r.tussen(1, 4)); }
+  return { kleur: plaat(K, { herhaal: true, anis: 12 }), relief: relief(HK, 2.2) };
+}
+// Bentheimer zandsteen in blokken. Eén tegel is 6 bij 6 meter.
+export function zandsteen() {
+  const r = toeval(155), N = 1024, K = doek(N), HK = doek(N), x = ctxVan(K), y = ctxVan(HK), rijen = 14, h = N / rijen; x.fillStyle = '#8a8272'; x.fillRect(0, 0, N, N); y.fillStyle = grijs(90); y.fillRect(0, 0, N, N);
+  for (let j = 0; j < rijen; j++) { let p = -r.tussen(0, 90); while (p < N) { const w = r.tussen(90, 190), L = r.tussen(68, 80) + (r.kans(.1) ? -7 : 0); x.fillStyle = hsl(r.tussen(34, 46), r.tussen(4, 13), L); x.fillRect(p + 1.2, j * h + 1.2, w - 2.4, h - 2.4); y.fillStyle = grijs(150 + r.tussen(-14, 14)); y.fillRect(p + 1.2, j * h + 1.2, w - 2.4, h - 2.4); p += w; } }
+  vlekken(x, r, 0, 0, N, N, 30, 'rgba(30,26,22,.12)', 170); vlekken(x, r, 0, 0, N, N, 14, 'rgba(225,200,150,.1)', 140); for (let i = 0; i < 260; i++) { const g = r() * N, t = r() * N; x.fillStyle = 'rgba(20,18,16,.09)'; x.fillRect(g, t, r.tussen(3, 12), r.tussen(40, 260)); }
+  return { kleur: plaat(K, { herhaal: true, anis: 12 }), relief: relief(HK, 2.4) };
+}
 
 export function dakpan(lei) {
   const r = toeval(lei ? 9 : 8), N = 512, K = doek(N), HK = doek(N), x = ctxVan(K), y = ctxVan(HK), kol = lei ? 12 : 10, rij = lei ? 14 : 8, b = N / kol, h = N / rij;
   for (let j = 0; j < rij; j++) for (let i = -1; i <= kol; i++) {
-    const ox = i * b + (lei && j % 2 ? b / 2 : 0), oy = j * h, L = (lei ? 31 : 41) + r.tussen(-6, 6) + (r.kans(.1) ? -9 : 0), kl = lei ? hsl(205 + r.tussen(-12, 12), 13, L) : hsl(13 + r.tussen(-5, 8), 43 + r.tussen(-12, 6), L);
+    const ox = i * b + (lei && j % 2 ? b / 2 : 0), oy = j * h, L = (lei ? 31 : 41) + r.tussen(-6, 6) + (r.kans(.1) ? -9 : 0), kl = lei ? hsl(205 + r.tussen(-12, 12), 13, L) : hsl(14 + r.tussen(-5, 9), 35 + r.tussen(-12, 6), L);
     if (lei) { x.fillStyle = kl; x.fillRect(ox + 1, oy, b - 2, h); x.fillStyle = 'rgba(0,0,0,.4)'; x.fillRect(ox, oy + h - 3, b, 3); const g = y.createLinearGradient(0, oy, 0, oy + h); g.addColorStop(0, '#606060'); g.addColorStop(1, '#b0b0b0'); y.fillStyle = g; y.fillRect(ox + 1, oy, b - 2, h); }
     else { x.fillStyle = kl; x.fillRect(ox, oy, b + 1, h); const g = x.createLinearGradient(ox, 0, ox + b, 0); g.addColorStop(0, 'rgba(0,0,0,.45)'); g.addColorStop(.25, 'rgba(0,0,0,0)'); g.addColorStop(.5, 'rgba(255,190,140,.16)'); g.addColorStop(.85, 'rgba(0,0,0,.12)'); g.addColorStop(1, 'rgba(0,0,0,.45)'); x.fillStyle = g; x.fillRect(ox, oy, b, h); x.fillStyle = 'rgba(20,6,0,.45)'; x.fillRect(ox, oy + h - 6, b, 6);
       const q = y.createLinearGradient(ox, 0, ox + b, 0); q.addColorStop(0, '#303030'); q.addColorStop(.5, '#d8d8d8'); q.addColorStop(1, '#303030'); y.fillStyle = q; y.fillRect(ox, oy, b, h); y.fillStyle = 'rgba(0,0,0,.4)'; y.fillRect(ox, oy + h - 6, b, 6); }
@@ -130,27 +147,6 @@ export function grond(gras) {
 }
 export function korrel() { const r = toeval(4), K = doek(256), x = ctxVan(K); x.fillStyle = '#e4e4e4'; x.fillRect(0, 0, 256, 256); for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(${r.kans(.7) ? '40,34,28' : '255,255,255'},${r.tussen(.04, .16)})`; x.fillRect(r() * 256, r() * 256, r.tussen(1, 2), r.tussen(14, 90)); } return plaat(K, { herhaal: true }); }
 
-// Bentheimer zandsteen met spitsboognissen (toren) of kloostermoppen met een hoog venster (kerk)
-export function steenvak(soort) {
-  const r = toeval(soort.length * 31), B = 512, H = 1024, K = doek(B, H), HK = doek(B, H), x = ctxVan(K), y = ctxVan(HK), kerk = soort === 'kerk', raad = soort === 'raad';
-  if (kerk) { const [a, b] = steenpatroon(r, 14, 32, 37, 0, 9, 28), p = x.createPattern(a, 'repeat'), q = y.createPattern(b, 'repeat'); x.fillStyle = p; x.fillRect(0, 0, B, H); y.fillStyle = q; y.fillRect(0, 0, B, H); }
-  else for (let j = 0; j < H; j += 26) for (let i = -60; i < B; i += 62) { const o = (j / 26) % 2 ? 31 : 0, L = r.tussen(raad ? 52 : 50, raad ? 63 : 61); x.fillStyle = hsl(raad ? 40 : 37, raad ? 36 : 17, L); x.fillRect(i + o, j, 62, 26); x.fillStyle = 'rgba(40,30,18,.3)'; x.fillRect(i + o, j, 62, 1.5); x.fillRect(i + o, j, 1.5, 26); y.fillStyle = grijs(128 + r.tussen(-7, 7)); y.fillRect(i + o, j, 62, 26); y.fillStyle = grijs(100); y.fillRect(i + o, j, 62, 2); y.fillRect(i + o, j, 2, 26); }
-  vlekken(x, r, 0, 0, B, H, 26, 'rgba(24,20,16,.3)', 150); vlekken(x, r, 0, 0, B, H, 12, 'rgba(240,215,165,.16)', 130);
-  const boog = (q, cx, t, b, onder) => { q.beginPath(); q.moveTo(cx - b, onder); q.lineTo(cx - b, t + b * 1.5); q.quadraticCurveTo(cx - b, t + b * .55, cx, t); q.quadraticCurveTo(cx + b, t + b * .55, cx + b, t + b * 1.5); q.lineTo(cx + b, onder); q.closePath(); };
-  const nis = (cx, t, b, onder, glas) => {
-    boog(x, cx, t - 16, b + 16, onder); x.fillStyle = kerk ? '#a8987a' : 'rgba(225,208,170,.55)'; x.fill(); boog(y, cx, t - 16, b + 16, onder); y.fillStyle = grijs(185); y.fill();
-    boog(x, cx, t, b, onder); const g = x.createLinearGradient(cx - b, 0, cx + b, 0); if (glas) { g.addColorStop(0, '#1c2324'); g.addColorStop(1, '#39464a'); } else { g.addColorStop(0, 'rgba(24,17,11,.78)'); g.addColorStop(.5, 'rgba(50,38,26,.5)'); g.addColorStop(1, 'rgba(70,54,36,.38)'); } x.fillStyle = g; x.fill(); boog(y, cx, t, b, onder); y.fillStyle = grijs(50); y.fill();
-    x.save(); y.save(); boog(x, cx, t, b, onder); x.clip(); boog(y, cx, t, b, onder); y.clip(); const kl = kerk ? '#a8987a' : '#b3a283';
-    if (glas) { x.strokeStyle = 'rgba(8,8,8,.7)'; x.lineWidth = 1; x.beginPath(); for (let q = -H; q < B + H; q += 11) { x.moveTo(q, 0); x.lineTo(q + H, H); x.moveTo(q, H); x.lineTo(q + H, 0); } x.stroke(); }
-    for (const q of [-b / 3, b / 3]) { x.fillStyle = kl; x.fillRect(cx + q - 5, t + b * .8, 10, H); y.fillStyle = grijs(150); y.fillRect(cx + q - 5, t + b * .8, 10, H); }
-    x.strokeStyle = kl; y.strokeStyle = grijs(150); for (const q of [x, y]) { q.lineWidth = 9; q.beginPath(); q.arc(cx, t + b * .95, b * .34, 0, 7); q.stroke(); q.beginPath(); q.arc(cx - b * .5, t + b * 1.6, b * .3, 0, 7); q.stroke(); q.beginPath(); q.arc(cx + b * .5, t + b * 1.6, b * .3, 0, 7); q.stroke(); }
-    x.restore(); y.restore();
-  };
-  if (kerk) { nis(256, 150, 118, 820, true); for (const j of [70, 860]) { x.fillStyle = '#a8987a'; x.fillRect(0, j, B, 14); y.fillStyle = grijs(190); y.fillRect(0, j, B, 14); } }
-  else if (raad) { for (const j of [60, 420, 760]) { for (const cx of [140, 372]) nis(cx, j + 30, 62, j + 250, true); x.fillStyle = 'rgba(225,208,170,.7)'; x.fillRect(0, j - 22, B, 14); y.fillStyle = grijs(190); y.fillRect(0, j - 22, B, 14); } }
-  else { nis(148, 120, 74, 900, false); nis(364, 120, 74, 900, false); for (const j of [30, 930]) { x.fillStyle = 'rgba(222,206,170,.75)'; x.fillRect(0, j, B, 22); y.fillStyle = grijs(205); y.fillRect(0, j, B, 22); } for (const i of [0, 478]) { x.fillStyle = 'rgba(218,202,166,.45)'; x.fillRect(i, 0, 34, H); y.fillStyle = grijs(190); y.fillRect(i, 0, 34, H); } }
-  return { kleur: plaat(K, { herhaal: true }), relief: relief(HK, 3) };
-}
 export function blad() { const r = toeval(12), K = doek(256), x = ctxVan(K); for (let i = 0; i < 210; i++) { const a = r() * 6.3, d = Math.sqrt(r()) * 108; x.save(); x.translate(128 + Math.cos(a) * d, 128 + Math.sin(a) * d); x.rotate(r() * 6.3); const L = r.tussen(58, 96); x.fillStyle = hsl(40, 8, L); x.beginPath(); x.ellipse(0, 0, 11, 6.5, 0, 0, 7); x.fill(); x.strokeStyle = 'rgba(0,0,0,.25)'; x.beginPath(); x.moveTo(-10, 0); x.lineTo(10, 0); x.stroke(); x.restore(); } return plaat(K); }
 export function rook() { const K = doek(128), x = ctxVan(K), r = toeval(2); for (let i = 0; i < 26; i++) { const a = r() * 6.3, d = r() * 30, px = 64 + Math.cos(a) * d, py = 64 + Math.sin(a) * d, g = x.createRadialGradient(px, py, 0, px, py, 32); g.addColorStop(0, 'rgba(255,255,255,.13)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); } return plaat(K); }
 export function borden() { // uithangborden: 8 tekens
