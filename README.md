@@ -42,3 +42,18 @@ Waar we staan en wat er komt: [docs/ONTWIKKELPAD.md](docs/ONTWIKKELPAD.md). Per 
 Gevellijnen komen uit de BAG en straatassen uit het Nationaal Wegenbestand (open data via PDOK, opgehaald op 30 december 2026). Waar de oude prent afwijkt, volgt de app de prent, zoals bij de noordkant van de Grote Markt. Waar beide gelijk horen te zijn, ligt de helft van de gevellijnen binnen een meter van nu. De Grote Markt volgt een oude opmeting. De tien huizen aan de oostkant, het raadhuis, het Goudkantoor, de Hoofdwacht, de Martinikerk en -toren en het Prinsenhof zijn naar tekeningen gemaakt (zie `docs/BRONNEN.md`). De andere huizen, de kleuren, de kramen en de mensen zijn verzonnen in de stijl van de tijd.
 
 3D-bibliotheek: [three.js](https://threejs.org) 0.180.0 (MIT, zie `js/three-LICENSE.txt`), meegeleverd in `js/`.
+
+## Licentie
+
+Alles wat Jeroen Hut samen met Claude voor dit project heeft gemaakt is open source onder de [MIT-licentie](LICENSE): de code, de 3D-stad, de teksten, de documentatie en `deel.jpg`. Je mag het gebruiken, aanpassen en verspreiden, ook commercieel, als je de licentietekst met de naam erbij laat staan.
+
+De MIT-licentie geldt niet voor materiaal van anderen. Dat houdt zijn eigen voorwaarden:
+
+| Materiaal | Waar | Voorwaarden |
+| --- | --- | --- |
+| Prenten, tekeningen en kaarten | `bron/beeldbank/` | Beeldbank Groningen, collectie Groninger Archieven; zie de [bronvermelding](bron/beeldbank/README.md) |
+| Kaart van Haubois in de app | `haubois.jpg` | Bewerking van beeld 2376_064 uit de Beeldbank; dezelfde voorwaarden |
+| Prent van Blaeu | `bron/groeninga-blaeu.jpg` | Afkomstig van Wikimedia Commons; voorwaarden van die pagina |
+| Moderne kleurbeelden | `bron/reconstructies/` | Zie de [toelichting](bron/reconstructies/README.md) |
+| Gevellijnen en straatassen | `bron/pdok-blokken.txt`, verwerkt in `js/kaart.js` en `js/stadkaart.js` | Open data van BAG en Nationaal Wegenbestand; voorwaarden van [PDOK](https://www.pdok.nl) en de bronhouders |
+| three.js | `js/three.module.min.js`, `js/three.core.min.js` | MIT, eigen makers; zie `js/three-LICENSE.txt` |

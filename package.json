@@ -2,6 +2,7 @@
   "name": "groningen-in-1650",
   "version": "0.8.2",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "start": "npx --yes http-server . -p 8080 -c-1 -o",
