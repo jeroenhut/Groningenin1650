@@ -1,5 +1,11 @@
 # Logboek
 
+## 0.7 (30 december 2026)
+Binnenterreinen gevuld naar de kaart van Haubois. In 0.6 stonden er alleen huizen langs de straat.
+- De kaart is rechtgetrokken over de huizenblokken. Daarvan zijn 83 tuinen, boomgaarden en hoven (samen 7,3 hectare) binnen de oude stad met het oog afgelezen; de lijst staat in `gereedschap/stad.py`.
+- De rest van de blokken in de oude stad staat nu vol: diepere voorhuizen, daarachter rijen achterhuizen, en kavelmuren. Van ongeveer 4.900 naar 8.100 panden.
+- In de stadsuitleg en langs de wal bepaalt de dichtheid van de arcering op de kaart waar huizen staan en waar tuin of boomgaard ligt.
+
 ## 0.6.2 (30 december 2026)
 - Scrollen zoomt in en uit: vliegend naar de aangewezen plek toe, te voet en te paard met de camera achter je. Tempo gaat nu met + en -.
 - Het indrukken van het muiswiel verandert de snelheid niet meer, en rondkijken gaat ook zonder die knop sneller.

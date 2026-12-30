@@ -1,10 +1,10 @@
 # Ontwikkelpad
 
 ## Waar zijn we gebleven
-Versie 0.6 heeft de hele stad binnen de wallen. Het centrum rond de Grote Markt is per blok nagelopen; de rest is uit straten en de kaart van Haubois afgeleid en daarna automatisch met huizen gevuld.
+Versie 0.7 heeft de hele stad binnen de wallen. Het centrum rond de Grote Markt is per blok nagelopen; de rest is uit straten en de kaart van Haubois afgeleid en daarna automatisch met huizen gevuld.
 
 ## Welke gegevens er nog bij kunnen
-1. **Haubois per huizenblok uitlezen.** De kaart tekent tuinen, boomgaarden, grote huizen en gangen apart. Nu volgt de app alleen de soort wijk.
+1. **Haubois verder uitlezen.** Tuinen en boomgaarden in de oude stad zijn afgelezen. Nog te doen: grote bijzondere huizen, gangen en stegen, en de tuinen in de stadsuitleg stuk voor stuk.
 2. **Tekeningen die al klaarliggen in `bron/beeldbank/`.** Gasthuizen (Pepergasthuis, Pelstergasthuis, Aduardergasthuis, Jacob en Anna), Academiegebouw, Provinciehuis, West-Indisch Huis, Kleinpoortje en Boteringeboog.
 3. **Panden die er nog staan.** De BAG kent 477 panden met bouwjaar tot en met 1700; bouwjaren zijn vaak schattingen. Gevelfoto's en het monumentenregister kunnen helpen.
 4. **Hoogte.** De Hondsrug loopt door de stad; nu is alles vlak. Bron: Actueel Hoogtebestand Nederland.

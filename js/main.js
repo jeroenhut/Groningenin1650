@@ -12,7 +12,7 @@ import { bouwMonumenten } from './monumenten.js';
 import { maakLeven, vulLeven, figuren, paardGeo, loperMateriaal } from './leven.js';
 import { startGeluid, zetGeluid, omgeving, stap, klok, geluid } from './geluid.js';
 
-export const VERSIE = 'versie 0.6.2';
+export const VERSIE = 'versie 0.7';
 const $ = id => document.getElementById(id), raak = matchMedia('(pointer: coarse)').matches;
 const bewaar = (k, v) => { try { localStorage.setItem('gro1650-' + k, v); } catch { } }, haal = (k, d) => { try { return localStorage.getItem('gro1650-' + k) ?? d; } catch { return d; } };
 
@@ -45,7 +45,7 @@ function maakGrond(info, mon, bots) {
   rand(STAD.water.flatMap(w => [w.p, ...w.g]), 'rgb(215,0,255)', 15); lijn(STAD.straten, 'rgb(215,0,255)', 2); x.fillStyle = 'rgb(255,0,255)'; vulVlakken(x, [STAD.vis]); x.fillStyle = 'rgb(130,60,255)'; vulVlakken(x, [STAD.osse]); x.fillStyle = 'rgb(20,190,255)'; vulVlakken(x, [STAD.nkerk]); x.filter = 'blur(2px)'; x.fillStyle = 'rgb(30,200,255)'; vulVlakken(x, [STAD.akerkhof]); x.filter = 'none'; lijn(STAD.straten.filter(q => /Akerkhof/.test(q.nu)), 'rgb(255,0,255)', -3);
   x.strokeStyle = x.fillStyle = 'rgb(255,0,255)'; x.lineJoin = x.lineCap = 'round'; x.lineWidth = 9; const hoekVan = q => { const [id, i] = q.split(':'); return KAART.blokken.find(b => b.id === id).p[+i]; }; vulVlakken(x, [['B28:1', 'B28:3', 'B1:5', 'B1:4', 'B9:0', 'B9:1', 'B14:7', 'B14:0', 'B16:5', 'B16:0', 'B21:1', 'B21:0', 'B22:6'].map(hoekVan)]); for (const b of KAART.blokken) { pad(x, [b.p]); x.stroke(); }
   lijn(KAART.straten, 'rgb(255,0,255)', 0, 10);
-  x.fillStyle = 'rgb(60,110,255)'; vulVlakken(x, KAART.blokken.map(b => b.p)); for (const b of STAD.blokken) { x.fillStyle = { tuin: 'rgb(20,165,255)', bleek: 'rgb(0,255,255)', leer: 'rgb(40,120,255)' }[b.s] || 'rgb(50,115,255)'; vulVlakken(x, [b.p]); } x.filter = 'blur(3px)'; x.fillStyle = 'rgb(0,255,255)'; vulVlakken(x, [KAART.kerkhof]); x.filter = 'none';
+  x.fillStyle = 'rgb(60,110,255)'; vulVlakken(x, KAART.blokken.map(b => b.p)); for (const b of STAD.blokken) { x.fillStyle = { tuin: 'rgb(20,165,255)', bleek: 'rgb(0,255,255)', leer: 'rgb(40,120,255)' }[b.s] || 'rgb(50,115,255)'; vulVlakken(x, [b.p]); } for (const q of STAD.groen) { x.fillStyle = { b: 'rgb(0,235,255)', o: 'rgb(150,60,255)', s: 'rgb(30,150,255)' }[q.t] || 'rgb(40,150,255)'; vulVlakken(x, [q.p]); } lijn(STAD.straten, 'rgb(215,0,255)', 0); lijn(KAART.straten, 'rgb(255,0,255)', 0, 7); x.filter = 'blur(3px)'; x.fillStyle = 'rgb(0,255,255)'; vulVlakken(x, [KAART.kerkhof]); x.filter = 'none';
   x.strokeStyle = 'rgb(90,30,255)'; x.lineWidth = 2.4; x.lineCap = 'round'; for (const st of KAART.straten) if (st.nu === 'Martinikerkhof') { x.beginPath(); st.p.forEach((q, i) => i ? x.lineTo(...q) : x.moveTo(...q)); x.stroke(); }
   x.globalCompositeOperation = 'multiply'; x.filter = 'blur(3px)'; x.fillStyle = 'rgb(255,255,70)'; const vol = [...info.bezet, ...info.muur, ...mon.bots]; vulVlakken(x, vol); x.filter = 'blur(7px)'; x.fillStyle = 'rgb(255,255,150)'; vulVlakken(x, vol); x.filter = 'blur(2px)'; x.fillStyle = 'rgb(255,255,150)'; vulVlakken(x, bots); x.filter = 'none'; x.globalCompositeOperation = 'source-over'; x.fillStyle = '#000';
   pad(x, [NAT.gracht, NAT.voet]); x.fill('evenodd'); for (const w of [...NAT.water, ...NAT.buiten]) { pad(x, [w.p, ...w.g]); x.fill('evenodd'); x.strokeStyle = '#000'; x.lineWidth = .7; x.stroke(); }

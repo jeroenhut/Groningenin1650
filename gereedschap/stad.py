@@ -251,7 +251,102 @@ for o,nn,P,b_ in NIEUW:
         if q.length>8: NW.append((o,nn,list(q.coords),b_))
 NIEUW=NW
 open_=[ring(zkerk.buffer(2))]+[R(list(Point(p).buffer(11,4).exterior.coords)[:-1]) for p in molen]+[ring(water['Artilleriehuis'].buffer(5).convex_hull),ring(water['Oude stadsgracht'].buffer(4).simplify(1)),ring(water['Werf'].buffer(12))]
-uit=dict(wal=[R(verstek(wal,d)) for d in (0,5,8,13,17,24,BREED)],gracht=ring(gracht),water=delen(bw.simplify(.4)),buitenwater=delen(unary_union(list(water.values())).difference(gracht.buffer(-2)).simplify(.5)),
+# ---------- hoe vol tekent Haubois het? inkt per vlak van 5 meter: daken zijn dicht gearceerd, tuinen niet ----------
+from scipy.interpolate import LinearNDInterpolator
+import scipy.ndimage as nd
+X,Y=np.meshgrid(np.arange(150,1850,12),np.arange(170,1530,12));Q=np.c_[X.ravel(),Y.ravel()];terug=LinearNDInterpolator(T(Q),Q)
+E0,E1,N0,N1=-580,1180,-340,1300;gx,gy=np.meshgrid(np.arange(E0,E1,8),np.arange(N1,N0,-8));z=np.nan_to_num(terug(np.c_[gx.ravel(),gy.ravel()])).reshape(gx.shape+(2,))
+mx,my=[nd.zoom(z[...,i],16,order=1,grid_mode=True,mode='nearest') for i in (0,1)];im=np.asarray(Image.open(KAART).convert('L'));sch=im.shape[1]/2000
+inkt=nd.gaussian_filter((nd.map_coordinates(im,[my*sch,mx*sch],order=1)<140).astype(np.float32),6.4);inkt=inkt[5::10,5::10];inkt=np.clip(np.round(inkt/.8*9),0,9).astype(int)
+VOL=dict(x=E0-4-395,z=385-N1-4,n=inkt.shape[1],s=5,d=''.join(map(str,inkt.ravel())))
+# ---------- tuinen, boomgaarden en hoven binnen de oude stad, met het oog afgelezen van de rechtgetrokken kaart ----------
+# s = siertuin, m = moestuin en gemengd, b = boomgaard, o = open hof; meters oost,noord ten opzichte van RD 233450,581600
+GROEN=[(l[0],[tuple(map(float,q.split(','))) for q in l[2:].split(';')]) for l in '''b|-98,412;-48,432;-34,410;-9,413;-104,383
+s|-47,428;-28,438;-16,418;-34,409
+b|-66,390;-12,408;0,388;-47,366
+s|-104,380;-68,390;-48,365;-90,352
+m|-165,392;-122,402;-108,385;-95,358;-118,352;-142,372
+m|-150,418;-100,432;-95,422;-145,405
+m|-97,441;-45,456;-40,445;-95,428
+m|-78,338;-55,350;-45,335;-65,322
+m|-185,448;-165,452;-160,438;-182,432
+o|-250,418;-232,425;-225,408;-243,402
+b|25,520;42,530;55,505;38,497
+s|42,548;60,560;85,540;80,525;48,526
+b|50,512;82,526;88,508;60,495
+s|82,530;118,545;120,535;100,505;88,508
+m|30,485;55,500;60,488;34,478
+b|78,490;110,500;118,468;95,455
+s|112,492;130,498;140,490;125,478
+m|38,464;55,471;60,458;40,452
+o|48,450;68,450;68,430;52,428
+b|-12,262;30,275;42,250;-5,235
+s|0,235;50,245;55,235;3,225
+s|78,260;100,270;100,245;75,242
+m|-95,245;-60,262;-40,250;-25,235;-50,205;-78,205;-98,225
+s|-48,30;-5,47;2,12;-42,2
+m|-68,22;-50,25;-48,0;-62,2
+m|-62,95;-52,98;-52,62;-62,62
+s|38,45;60,68;72,65;78,20;50,10;36,28
+m|72,52;85,55;105,22;78,20
+m|78,20;105,18;122,0;118,-8;75,-10;55,-8;52,8
+m|75,-12;148,-22;150,-45;78,-42
+m|150,115;170,108;165,90;150,95
+m|170,78;185,75;180,60;165,62
+s|175,50;195,55;190,38;170,38
+m|150,32;170,38;165,20;150,18
+b|205,148;245,150;245,140;205,128
+m|212,112;240,118;262,102;255,85;240,80;225,92
+m|270,55;290,62;290,42;272,38
+m|168,-8;195,8;215,-5;210,-25;172,-30
+s|310,92;350,100;350,72;312,66
+o|328,48;345,55;352,40;335,30
+m|170,-60;245,-52;300,-60;298,-88;170,-85
+s|350,20;375,22;378,-12;348,-22
+b|342,-28;395,-12;393,-25;345,-55
+s|330,-5;348,0;348,-22;335,-28
+m|398,-5;425,0;450,8;450,-15;400,-30
+b|255,180;290,190;290,165;268,158
+m|378,148;395,150;390,110;372,118
+s|325,238;345,245;350,215;332,210
+o|178,640;205,648;210,640;190,630
+m|180,614;198,620;200,605;182,600
+s|185,580;228,592;230,575;192,562
+b|192,560;230,574;235,532;210,525
+s|230,522;252,520;256,502;235,500
+m|200,510;225,500;215,480;200,490
+m|298,745;344,752;342,690;298,690;290,715
+b|346,745;420,730;425,690;346,690
+o|320,675;370,670;370,655;325,655
+o|374,665;425,670;425,652;378,644
+m|372,640;430,650;440,635;378,620
+s|458,682;478,705;522,692;505,655
+m|378,545;400,548;398,520;382,518
+s|398,505;418,508;415,480;400,482
+b|440,580;465,580;460,545;438,540
+s|425,515;455,522;450,500;425,500
+s|428,498;452,495;445,475;430,478
+s|600,582;620,590;625,565;602,562
+s|602,550;635,555;655,520;615,515
+b|560,620;585,615;610,585;595,580
+b|640,495;665,498;675,455;640,455
+s|650,448;680,452;682,415;652,412
+s|655,410;690,410;692,392;655,392
+s|550,420;580,418;580,385;552,382
+s|585,418;620,420;625,405;588,395
+o|508,405;520,408;525,392;508,390
+m|575,300;595,290;600,250;590,250;578,275
+m|560,310;575,312;578,295;562,298
+m|697,305;706,300;728,215;715,210;692,270
+s|477,297;489,297;487,280;477,280
+s|610,216;626,216;623,200;608,202
+s|615,241;631,245;632,230;615,228
+m|160,370;190,372;188,352;155,355
+o|92,380;112,386;108,364;95,360
+s|165,300;190,302;190,285;168,282'''.split('\n')]
+for t_,p_ in GROEN: assert Polygon(p_).is_valid,(t_,p_)
+print('groen: %d plekken, %.1f ha'%(len(GROEN),sum(Polygon(p_).area for t_,p_ in GROEN)/1e4))
+uit=dict(groen=[dict(t=t_,p=R(p_)) for t_,p_ in GROEN],vol=VOL,wal=[R(verstek(wal,d)) for d in (0,5,8,13,17,24,BREED)],gracht=ring(gracht),water=delen(bw.simplify(.4)),buitenwater=delen(unary_union(list(water.values())).difference(gracht.buffer(-2)).simplify(.5)),
  blokken=[dict(id=k,p=ring(q),s=s,c=int(b),e=rand(q)) for k,q,s,b in blok],open=open_,straten=[dict(oud=o,nu=nn,p=R(p),b=b) for o,nn,p,b in NIEUW],
  bruggen=[dict(n=q['n'],p=R([q['p']])[0],r=[round(q['r'][0],3),round(-q['r'][1],3)],b=q['b']) for q in brug],poorten=[dict(n=q['n'],p=R([q['p']])[0],r=[round(q['r'][0],3),round(-q['r'][1],3)]) for q in poorten],
  molens=R(molen),osse=ring(osse),nkerk=ring(nkerk),zkerk=ring(zkerk),vis=ring(vis),vaart=[dict(n=k,p=R(T(v[0])),b=v[1]) for k,v in WATER.items()],binnenA=R([(-176,149)])[0],akerkhof=ring(akerkhof),artil=R(T([(1230,486)]))[0],tolk=R(T([(1192,506),(1240,520)])),werf=R(T([(705,1118)]))[0],akerk=R([(33,127),(103,162)]),
