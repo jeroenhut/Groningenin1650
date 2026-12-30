@@ -1,5 +1,8 @@
 # Logboek
 
+## 0.10.1 (30 december 2026)
+- Het versienummer staat ook op de startpagina en onder Tijd en weer, zodat je het op de telefoon ziet.
+
 ## 0.10 (30 december 2026)
 Arm en rijk:
 - Lange rijen eenkamerwoningen ("kamers") waar Haubois ze tekent: Ooster Opslach, Nieuwe Opslach, Muurstraat en Nieuwe Vismarkt. Ook in andere arme straten staan nu rijtjes kamers.

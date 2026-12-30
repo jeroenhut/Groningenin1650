@@ -20,7 +20,7 @@ import { wijs, vulUitleg, PLEK } from './uitleg.js';
 import { maakTaferelen } from './taferelen.js';
 import { startGeluid, zetGeluid, omgeving, stap, klok, geluid, knal, piep } from './geluid.js';
 
-export const VERSIE = 'versie 0.10';
+export const VERSIE = 'versie 0.10.1'; for (const e of document.querySelectorAll('.versie')) e.textContent = VERSIE.replace(/^v/, 'V');
 const $ = id => document.getElementById(id), raak = matchMedia('(pointer: coarse)').matches;
 const bewaar = (k, v) => { try { localStorage.setItem('gro1650-' + k, v); } catch { } }, haal = (k, d) => { try { return localStorage.getItem('gro1650-' + k) ?? d; } catch { return d; } };
 
