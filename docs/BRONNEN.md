@@ -39,6 +39,23 @@ De tekeningen komen uit de Beeldbank Groningen, collectie Groninger Archieven. D
 
 De vorm van molens, bootjes en boerderijen, het linnen op de bleek en de vulling van de blokken zijn verzonnen.
 
+## Poorten, waterpoorten, buurten en land (0.8)
+| Onderdeel | Bron |
+| --- | --- |
+| Kranepoort, dammen langs het Reitdiep, tichelwerk, verkaveling | `kaarten/1536_6609.jpg` (Haubois, 1632) |
+| Alle waterpoorten: aantal bogen, dammen met torentjes | `kaarten/2376_064.jpg` (Haubois) |
+| Kranepijp gesloopt in 1633, Marwixpijpen en Visserspijpen dubbel, Steentilpijp enkel | [Lijst van stadspoorten van Groningen](https://nl.wikipedia.org/wiki/Lijst_van_stadspoorten_van_Groningen), [Marwixpijpen](https://nl.wikipedia.org/wiki/Marwixpijpen) |
+| Beer en monnik, waarom de dammen er lagen | [Badstratenbuurt](https://badstratenbuurt.nl/waar-komt-de-naam-marwix-vandaan/) |
+| Herepoort: maten en versiering | [Bulletin van het Rijksmuseum](https://bulletin.rijksmuseum.nl/article/download/18054/19652/38047) |
+| A-poort: tot 1657 alleen een gewelf | [J. van den Broek](https://www.vanlauwerstoteems.nl/uploads/1/1/7/1/117136146/apoort_versie_6__opmaak_.pdf) |
+| Achterhuizen: voorhuis, los achterhuis, werkplaats | [Hoge der A (HMDB)](https://www.hmdb.org/m.asp?m=214267) |
+| Gasthuizen, Academiegebouw, West-Indisch Huis, Hof van Justitie | tekeningen in `bron/beeldbank/`, nummers in `js/gebouwen.js` |
+| Uitleg bij aangeklikte plekken | links per plek in `js/uitleg.js` |
+
+Geschat of verzonnen: de plek van het Hof van Justitie binnen de Oude Boteringestraat, de vorm van Ebbingepoort en Steentilpoort, alle maten van de waterpoorten, welke buurt rijk of arm was op straatniveau, welke winkel waar zat, de indeling van de achterhuizen, de mensen, en welk stuk land akker of weide was.
+
+Niet gebouwd omdat de plek of vorm niet bekend is: Sint-Jacobs- en Annagasthuis, Zieken- en Dolhuis, Klein Poortje.
+
 ## Bewust weggelaten
 - De Waag: volgens de plattegrond uit 1664.
 - Achttiende-eeuwse lijstgevels en de pomp met uivorm op de markt: vervangen door gevels en putten van voor 1650.

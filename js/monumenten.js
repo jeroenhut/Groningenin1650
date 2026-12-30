@@ -2,6 +2,7 @@
 // Martinitoren en -kerk, Raadhuis en Wijnhuis, Goudkantoor, Hoofdwacht, Prinsenhof, Jacobijnerkerk, Poelepoort, A-kerk en Broerkerk.
 import { KAART } from './kaart.js';
 import { STAD } from './stadkaart.js';
+import { bouwGebouwen } from './gebouwen.js';
 import { toeval, kader, Bak, rgb, tint } from './hulp.js';
 import { nieuweBakken, plaat, deel, gevel, vorm, top, topgevel, kap, sier, zadel, dwars, pand, schoorsteen, dakkapel, zijkader, STEEN, DAK, ZAND, HOUT, STOEP, IJZER, DONKER, GOUD, LOOD, WIT } from './pand.js';
 
@@ -200,5 +201,6 @@ export function bouwMonumenten(info) {
     const [f] = langs([73.5 - 395, 385 - 398], [119 - 395, 385 - 418]), k = tint(KERK, .98), c = [24, 0], B = 6; for (const s of [-1, 1]) { kerkmuur(f, [0, s * B], [30, s * B], c, 8.4, 7, { w: 2, h: 4.6, y: 2.6, d: 1, k, cel: 'got2' }); kerkmuur(f, [30, s * B], [43, s * B], c, 13, 3, { w: 2.2, h: 8.4, y: 3, d: 1.2, k }); dakLei([f(-.2, 8.2, s * (B + .5)), f(30, 8.2, s * (B + .5)), f(30, 19.6, 0), f(-.2, 19.6, 0)]); dakLei([f(30, 12.8, s * (B + .4)), f(43, 12.8, s * (B + .4)), f(43, 19.6, 0), f(30, 19.6, 0)]); b.muur.vlak([f(30, 8, s * B), f(30, 13, s * B), f(30, 19.5, 0)], [[0, 0], [2.5, 0], [6, 3]], k, f.richting(-1, 0, 0)); }
     const E = [[43, -B], [48.4, -2.6], [48.4, 2.6], [43, B]]; for (let i = 0; i < 3; i++) { kerkmuur(f, E[i], E[i + 1], c, 13, 1, { w: 2.2, h: 8.4, y: 3, d: 1.1, k }); dakLei([f(E[i][0], 12.8, E[i][1] * 1.06), f(E[i + 1][0], 12.8, E[i + 1][1] * 1.06), f(43, 19.6, 0)]); } const [g] = wand(f, [0, -B], [0, B], c); topgevel(b, g, 12, 8.4, top('spits', 12, 8.4, 11.6, { bw: .9 }), [{ t: 'raam', n: 'got', u: 6, y: 5.4, w: 3.2, h: 7.4, vorm: 'spits', diep: .5 }, { t: 'deur', n: 'poort', u: 6, y: .13, w: 2.2, h: 3.4, kz: tint(ZAND, 1.2) }], { k, dik: .5 }); spitsje(f, 32, 0, 19.2, 1.1, 9); blokkeer(f, 0, 48.4, -7.2, 7.2);
   }
+  bouwGebouwen(b, info, blokkeer);
   return { b, bots };
 }

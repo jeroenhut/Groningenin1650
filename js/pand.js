@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { kader, Bak, rgb, tint } from './hulp.js';
 import { DEEL, LUIK } from './verf.js';
+import { BORDNR } from './wijken.js';
 
 export const WIT = [1, 1, 1], ZAND = rgb('#b4a88e'), HOUT = rgb('#4b3826'), STOEP = rgb('#7f7c70'), IJZER = rgb('#161412'), DONKER = rgb('#15120f'), GOUD = rgb('#e0a93a'), LOOD = rgb('#66777a');
 const steen = h => tint(rgb(h), 1.75); // de baksteentegel is licht grijs, dus de kleur komt van het huis
@@ -146,14 +147,27 @@ export function dwars(b, f, w, d, r, o, info) {
   straatkant(b, f, w, r, o, info, 0);
 }
 
+// werk en waar op de stoep
+function buiten(b, f, w, v0, vak, r, vrij, winkel) {
+  let u = null; for (let i = 0; i < 8; i++) { const q = r.tussen(.7, w - .7); if (vrij(q)) { u = q; break; } } const ton = (u, v, y = .13, s = 1) => { b.hout.kolom(f, u, v, y, y + .42 * s, .24 * s, .31 * s, 9, rgb('#7a5732')); b.hout.kolom(f, u, v, y + .42 * s, y + .84 * s, .31 * s, .24 * s, 9, rgb('#6a4a2c')); for (const q of [.16, .66]) b.hout.kolom(f, u, v, y + q * s, y + (q + .05) * s, .3 * s, .3 * s, 9, IJZER); };
+  if (vak === 'slager') { const y = 2.35, a = winkel[0]?.u ?? w / 2; b.hout.doos(f, a - 1.1, a + 1.1, y, y + .06, -.62, -.56, HOUT, { onder: true }); for (let i = 0; i < 3; i++) { const x = a - .7 + i * .7, kl = rgb(r.kies(['#a8483a', '#b86a54', '#c98a74'])); b.hout.kolom(f, x, -.59, y - 1.05, y - .5, .06, .17, 7, kl); b.hout.kolom(f, x, -.59, y - .5, y, .17, .05, 7, tint(kl, 1.2)); } }
+  if (u == null) return;
+  if (vak === 'kuiper' || vak === 'brouwer') { ton(u, -.6); ton(u + .6, -.45); if (r.kans(.6)) ton(u + .3, -.5, .97); if (vak === 'kuiper') for (let i = 0; i < 4; i++) b.hout.doos(f, u - .75 + i * .07, u - .7 + i * .07, .13, 1.4, -.3, -.18, tint(HOUT, 1.9)); }
+  else if (vak === 'smid' || vak === 'slotenmaker') { b.hout.kolom(f, u, -.7, .13, .6, .24, .22, 8, HOUT); b.hout.doos(f, u - .28, u + .28, .6, .8, -.8, -.6, IJZER); b.hout.doos(f, u + .28, u + .46, .68, .78, -.74, -.66, IJZER); for (let i = 0; i < 4; i++) b.hout.doos(f, u + .7 + i * .09, u + .74 + i * .09, .13, 1.7, -.16, -.12, tint(IJZER, 2)); }
+  else if (vak === 'herberg') { b.hout.doos(f, u - .8, u + .8, .52, .6, -.7, -.35, tint(HOUT, 1.5), { onder: true }); for (const q of [-.7, .6]) b.hout.doos(f, u + q, u + q + .1, .13, .52, -.66, -.4, HOUT); ton(u + 1.15, -.5, .13, .9); b.hout.kolom(f, u - .3, -.5, .6, .8, .07, .05, 7, rgb('#8f8a7a')); }
+  else if (vak === 'zeilmaker') { for (let i = 0; i < 3; i++) b.hout.kolom(f, u - .5 + i * .5, -.55, .13, .13 + .12 * (i + 1), .28, .28, 10, rgb('#9c8458')); b.hout.doos(f, u - .8, u - .55, .13, .5, -.5, -.1, rgb('#cfc4a6')); }
+  else if (vak === 'schoenmaker') for (let i = 0; i < 4; i++) b.hout.doos(f, u - .4 + i * .22, u - .28 + i * .22, .13, .4, -.4, -.14, rgb('#33200f'));
+  else if (vak === 'vis') for (let i = 0; i < 2; i++) { b.hout.kolom(f, u + i * .65, -.55, .13, .45, .24, .3, 9, rgb('#8a6a3a')); b.hout.kolom(f, u + i * .65, -.55, .42, .5, .25, .12, 9, rgb('#a4aeae')); }
+}
 function straatkant(b, f, w, r, o, info, v0) { // stoep, luifel, uithangbord, bank, ton
   if (o.straat === false) return; const winkel = o.items.filter(i => i.n && i.n.startsWith('win')), F = f.richting;
   b.hout.doos(f, .06, w - .06, 0, .13, -1 + v0 * 0, v0, tint(STOEP, r.tussen(.85, 1.1)));
   for (const i of winkel) { const y = i.y + i.h + .22, a = i.u - i.w / 2 - .15, c = i.u + i.w / 2 + .15, uit = r.tussen(.85, 1.15), kl = tint(HOUT, r.tussen(1.1, 1.8)); b.hout.vlak([f(a, y - .3, -uit), f(c, y - .3, -uit), f(c, y, v0), f(a, y, v0)], null, kl, [0, 1, 0]); b.hout.vlak([f(a, y - .36, -uit), f(c, y - .36, -uit), f(c, y - .06, v0), f(a, y - .06, v0)], null, tint(HOUT, .6), [0, -1, 0]); b.hout.vlak([f(a, y - .42, -uit), f(c, y - .42, -uit), f(c, y - .28, -uit), f(a, y - .28, -uit)], null, HOUT, F(0, 0, -1)); // toonbank voor het open raam
-    b.hout.doos(f, i.u - i.w / 2, i.u + i.w / 2, i.y - .07, i.y, -.5, v0, tint(HOUT, 1.5), { onder: true }); info.waar?.push([f(i.u, i.y, -.25), i.w, F(1, 0, 0)]); }
-  if (r.kans(winkel.length ? .75 : .1)) { const u = r.tussen(.6, w - .6), y = Math.min(o.H - 1.4, 4) + r.tussen(-.3, .3), q = r() * 8 | 0; b.hout.doos(f, u - .03, u + .03, y + .5, y + .56, -1.3, v0, IJZER); for (const s of [-1, 1]) b.bord.vlak([f(u + s * .02, y - .3, -1.2), f(u + s * .02, y - .3, -.42), f(u + s * .02, y + .46, -.42), f(u + s * .02, y + .46, -1.2)], [[q / 8, 0], [(q + 1) / 8, 0], [(q + 1) / 8, 1], [q / 8, 1]], WIT, F(s, 0, 0)); }
+    b.hout.doos(f, i.u - i.w / 2, i.u + i.w / 2, i.y - .07, i.y, -.5, v0, tint(HOUT, 1.5), { onder: true }); info.waar?.push([f(i.u, i.y, -.25), i.w, F(1, 0, 0), o.vak]); }
+  if (o.vak ? r.kans(.85) : false) { const u = r.tussen(.6, w - .6), y = Math.min(o.H - 1.4, 4) + r.tussen(-.3, .3), q = BORDNR[o.vak]; b.hout.doos(f, u - .03, u + .03, y + .5, y + .56, -1.3, v0, IJZER); for (const s of [-1, 1]) b.bord.vlak([f(u + s * .02, y - .3, -1.2), f(u + s * .02, y - .3, -.42), f(u + s * .02, y + .46, -.42), f(u + s * .02, y + .46, -1.2)], [[q / 16, 0], [(q + 1) / 16, 0], [(q + 1) / 16, 1], [q / 16, 1]], WIT, F(s, 0, 0)); }
   if (r.kans(.17)) info.lantaarn.push(f(r.tussen(.5, w - .5), 2.8, -.3));
   const vrij = u => !o.items.some(i => i.t === 'deur' && Math.abs(i.u - u) < 1.3) && !winkel.some(i => Math.abs(i.u - u) < 1.2);
+  if (o.vak) buiten(b, f, w, v0, o.vak, r, vrij, winkel);
   if (r.kans(.3)) { const u = r.tussen(.9, w - .9); if (vrij(u)) { b.hout.doos(f, u - .65, u + .65, .52, .6, -.6, -.22, tint(HOUT, 1.5), { onder: true }); for (const q of [-.55, .45]) b.hout.doos(f, u + q, u + q + .1, .13, .52, -.58, -.26, HOUT); } }
   else if (r.kans(.3)) { const u = r.tussen(.5, w - .5); if (vrij(u)) info.ton?.push(f(u, .13, -.5)); }
 }

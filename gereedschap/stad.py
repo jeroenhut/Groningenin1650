@@ -346,8 +346,17 @@ o|92,380;112,386;108,364;95,360
 s|165,300;190,302;190,285;168,282'''.split('\n')]
 for t_,p_ in GROEN: assert Polygon(p_).is_valid,(t_,p_)
 print('groen: %d plekken, %.1f ha'%(len(GROEN),sum(Polygon(p_).area for t_,p_ in GROEN)/1e4))
-uit=dict(groen=[dict(t=t_,p=R(p_)) for t_,p_ in GROEN],vol=VOL,wal=[R(verstek(wal,d)) for d in (0,5,8,13,17,24,BREED)],gracht=ring(gracht),water=delen(bw.simplify(.4)),buitenwater=delen(unary_union(list(water.values())).difference(gracht.buffer(-2)).simplify(.5)),
- blokken=[dict(id=k,p=ring(q),s=s,c=int(b),e=rand(q)) for k,q,s,b in blok],open=open_,straten=[dict(oud=o,nu=nn,p=R(p),b=b) for o,nn,p,b in NIEUW],
+# ---------- gebouwen naar een tekening: midden, lengte langs de straat en diepte; ze schuiven op de dichtstbijzijnde blokrand ----------
+GEB=[('academie',(90,427),62,16),('pepergasthuis',(640,238),62,30),('pelstergasthuis',(362,66),66,16),('aduardergasthuis',(5,36),44,14),('westindisch',(19,-3),24,12),('justitie',(195,433),30,14)]
+RND=[(q.exterior.coords[i],q.exterior.coords[i+1]) for q in list(oud.values())+[q for k,q,s_,b_ in blok] for i in range(len(q.exterior.coords)-1)]
+gebouw=[]
+for n_,m_,L_,d_ in GEB:
+    a,b=min((r_ for r_ in RND if np.hypot(r_[1][0]-r_[0][0],r_[1][1]-r_[0][1])>L_*.8),key=lambda r_:LineString(r_).distance(Point(m_)));a,b=np.array(a),np.array(b);e_=(b-a)/np.hypot(*(b-a));LL=np.hypot(*(b-a));L_=min(L_,LL-.4);t_=np.clip((np.array(m_)-a)@e_,L_/2+.2,LL-L_/2-.2);p0,p1=a+e_*(t_-L_/2),a+e_*(t_+L_/2);n2=np.array([-e_[1],e_[0]])
+    if not any(q.buffer(.1).contains(Point((p0+p1)/2+n2*3)) for q in list(oud.values())+[q for k,q,s_,b_ in blok]): n2=-n2
+    if e_[0]*n2[1]-e_[1]*n2[0]<0: p0,p1=p1,p0   # eerste punt is links, van de straat gezien
+    print('gebouw',n_,'%.0f m'%L_,p0.round(),p1.round());gebouw.append(dict(n=n_,a=R([p0])[0],b=R([p1])[0],d=d_,v=R([p0-n2*1.5,p1-n2*1.5,p1+n2*d_,p0+n2*d_])))
+uit=dict(gebouw=gebouw,groen=[dict(t=t_,p=R(p_)) for t_,p_ in GROEN],vol=VOL,wal=[R(verstek(wal,d)) for d in (0,5,8,13,17,24,BREED)],gracht=ring(gracht),water=delen(bw.simplify(.4)),buitenwater=delen(unary_union(list(water.values())).difference(gracht.buffer(-2)).simplify(.5)),
+ blokken=[dict(id=k,p=ring(q),s=s,c=int(b),e=rand(q)) for k,q,s,b in blok],open=open_+[g_['v'] for g_ in gebouw],straten=[dict(oud=o,nu=nn,p=R(p),b=b) for o,nn,p,b in NIEUW],
  bruggen=[dict(n=q['n'],p=R([q['p']])[0],r=[round(q['r'][0],3),round(-q['r'][1],3)],b=q['b']) for q in brug],poorten=[dict(n=q['n'],p=R([q['p']])[0],r=[round(q['r'][0],3),round(-q['r'][1],3)]) for q in poorten],
  molens=R(molen),osse=ring(osse),nkerk=ring(nkerk),zkerk=ring(zkerk),vis=ring(vis),vaart=[dict(n=k,p=R(T(v[0])),b=v[1]) for k,v in WATER.items()],binnenA=R([(-176,149)])[0],akerkhof=ring(akerkhof),artil=R(T([(1230,486)]))[0],tolk=R(T([(1192,506),(1240,520)])),werf=R(T([(705,1118)]))[0],akerk=R([(33,127),(103,162)]),
  wijk={k:R(T(v)) for k,v in WIJK.items()})

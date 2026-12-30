@@ -149,8 +149,8 @@ export function korrel() { const r = toeval(4), K = doek(256), x = ctxVan(K); x.
 
 export function blad() { const r = toeval(12), K = doek(256), x = ctxVan(K); for (let i = 0; i < 210; i++) { const a = r() * 6.3, d = Math.sqrt(r()) * 108; x.save(); x.translate(128 + Math.cos(a) * d, 128 + Math.sin(a) * d); x.rotate(r() * 6.3); const L = r.tussen(58, 96); x.fillStyle = hsl(40, 8, L); x.beginPath(); x.ellipse(0, 0, 11, 6.5, 0, 0, 7); x.fill(); x.strokeStyle = 'rgba(0,0,0,.25)'; x.beginPath(); x.moveTo(-10, 0); x.lineTo(10, 0); x.stroke(); x.restore(); } return plaat(K); }
 export function rook() { const K = doek(128), x = ctxVan(K), r = toeval(2); for (let i = 0; i < 26; i++) { const a = r() * 6.3, d = r() * 30, px = 64 + Math.cos(a) * d, py = 64 + Math.sin(a) * d, g = x.createRadialGradient(px, py, 0, px, py, 32); g.addColorStop(0, 'rgba(255,255,255,.13)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); } return plaat(K); }
-export function borden() { // uithangborden: 8 tekens
-  const K = doek(1024, 128), x = ctxVan(K), g = ['#1f3b3a', '#6b1f16', '#23405a', '#7a5a1c', '#2e4a2c', '#3a2a20', '#7a2a1a', '#1d2f45'];
+export function borden() { // uithangborden: 16 tekens
+  const K = doek(2048, 128), x = ctxVan(K), g = ['#1f3b3a', '#6b1f16', '#23405a', '#7a5a1c', '#2e4a2c', '#3a2a20', '#7a2a1a', '#1d2f45', '#5a1c16', '#26282a', '#2a3a2c', '#3a2f26', '#5a3c1c', '#24344a', '#1f4038', '#4a1f2a'];
   g.forEach((k, i) => { const o = i * 128; x.fillStyle = k; x.fillRect(o, 0, 128, 128); x.strokeStyle = x.fillStyle = '#d9b04e'; x.lineWidth = 6; x.strokeRect(o + 7, 7, 114, 114); x.save(); x.translate(o + 64, 64); x.lineWidth = 5; x.beginPath();
     if (i === 0) { x.moveTo(-34, 14); x.quadraticCurveTo(0, 40, 34, 14); x.closePath(); x.fill(); x.beginPath(); x.moveTo(0, 12); x.lineTo(0, -36); x.lineTo(26, 4); x.closePath(); x.fill(); }
     else if (i === 1) { x.ellipse(-6, 0, 28, 14, 0, 0, 7); x.fill(); x.beginPath(); x.moveTo(18, 0); x.lineTo(38, -14); x.lineTo(38, 14); x.closePath(); x.fill(); }
@@ -159,7 +159,15 @@ export function borden() { // uithangborden: 8 tekens
     else if (i === 4) { x.ellipse(0, 6, 18, 24, 0, 0, 7); x.fill(); x.beginPath(); x.arc(-24, -22, 16, 0, 1.8); x.stroke(); x.beginPath(); x.arc(24, -22, 16, 1.3, 3.1); x.stroke(); }
     else if (i === 5) { x.moveTo(-14, -34); x.lineTo(10, -34); x.lineTo(10, 8); x.lineTo(34, 18); x.lineTo(34, 30); x.lineTo(-14, 30); x.closePath(); x.fill(); }
     else if (i === 6) { x.moveTo(-28, 22); x.quadraticCurveTo(-16, 8, -16, -10); x.quadraticCurveTo(-14, -32, 0, -32); x.quadraticCurveTo(14, -32, 16, -10); x.quadraticCurveTo(16, 8, 28, 22); x.closePath(); x.fill(); x.beginPath(); x.arc(0, 28, 7, 0, 7); x.fill(); }
-    else { x.arc(0, 0, 16, 0, 7); x.fill(); for (let a = 0; a < 12; a++) { x.rotate(Math.PI / 6); x.fillRect(-2, 21, 5, 15); } }
+    else if (i === 7) { x.lineWidth = 9; x.arc(-14, -4, 16, .3, 5.2); x.stroke(); x.beginPath(); x.arc(14, -4, 16, 4.2, 9.1); x.stroke(); x.beginPath(); x.moveTo(-18, 26); x.lineTo(16, -2); x.moveTo(18, 26); x.lineTo(-16, -2); x.stroke(); } // krakeling
+    else if (i === 8) { x.ellipse(-2, 0, 30, 15, 0, 0, 7); x.fill(); x.fillRect(-26, 8, 8, 24); x.fillRect(-10, 8, 8, 24); x.fillRect(10, 8, 8, 24); x.fillRect(20, 4, 8, 28); x.beginPath(); x.arc(32, -12, 11, 0, 7); x.fill(); x.beginPath(); x.arc(32, -28, 9, .4, 2.7); x.stroke(); } // os
+    else if (i === 9) { x.lineWidth = 13; x.arc(0, -4, 24, 2.5, 7); x.stroke(); } // hoefijzer
+    else if (i === 10) { x.fillRect(-34, -22, 32, 44); x.fillRect(2, -22, 32, 44); x.fillStyle = k; for (let q = 0; q < 4; q++) { x.fillRect(-28, -14 + q * 9, 20, 3); x.fillRect(8, -14 + q * 9, 20, 3); } } // boek
+    else if (i === 11) { x.ellipse(0, 18, 38, 9, 0, 0, 7); x.fill(); x.fillRect(-18, -24, 36, 42); x.fillStyle = k; x.fillRect(-18, 4, 36, 6); } // hoed
+    else if (i === 12) { x.moveTo(-18, -32); x.quadraticCurveTo(-32, 0, -18, 32); x.lineTo(18, 32); x.quadraticCurveTo(32, 0, 18, -32); x.closePath(); x.fill(); x.fillStyle = k; x.fillRect(-32, -18, 64, 4); x.fillRect(-32, 14, 64, 4); } // vat
+    else if (i === 13) { x.lineWidth = 7; x.moveTo(-26, -32); x.lineTo(12, 14); x.moveTo(26, -32); x.lineTo(-12, 14); x.stroke(); x.beginPath(); x.arc(-16, 24, 10, 0, 7); x.stroke(); x.beginPath(); x.arc(16, 24, 10, 0, 7); x.stroke(); } // schaar
+    else if (i === 14) { x.moveTo(-26, -10); x.lineTo(26, -10); x.lineTo(16, 26); x.lineTo(-16, 26); x.closePath(); x.fill(); x.fillRect(-22, 26, 44, 7); x.lineWidth = 8; x.beginPath(); x.moveTo(4, -10); x.lineTo(22, -36); x.stroke(); } // vijzel
+    else { x.fillRect(-32, -24, 64, 14); x.fillRect(-32, -5, 64, 14); x.fillRect(-32, 14, 64, 14); } // rollen laken
     x.restore(); });
   return plaat(K);
 }

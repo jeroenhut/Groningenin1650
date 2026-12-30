@@ -1,7 +1,7 @@
 # Ontwikkelpad
 
 ## Waar zijn we gebleven
-Versie 0.7 heeft de hele stad binnen de wallen. Het centrum rond de Grote Markt is per blok nagelopen; de rest is uit straten en de kaart van Haubois afgeleid en daarna automatisch met huizen gevuld.
+Versie 0.8 heeft de hele stad binnen de wallen. Het centrum rond de Grote Markt is per blok nagelopen; de rest is uit straten en de kaart van Haubois afgeleid en daarna automatisch met huizen gevuld.
 
 ## Welke gegevens er nog bij kunnen
 1. **Haubois verder uitlezen.** Tuinen en boomgaarden in de oude stad zijn afgelezen. Nog te doen: grote bijzondere huizen, gangen en stegen, en de tuinen in de stadsuitleg stuk voor stuk.

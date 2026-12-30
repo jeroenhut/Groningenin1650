@@ -1,5 +1,16 @@
 # Logboek
 
+## 0.8 (30 december 2026)
+- Zeven stadspoorten met elk een eigen vorm. De Kranepoort is rood met een puntgevel, naast het open Reitdiep.
+- Waterpoorten: Marwixpijpen en Visserspijpen dubbel, Steentilpijp en Boterdiep enkel, met dammen en torentjes door de gracht. De Kranepijp was in 1633 gesloopt en staat er dus niet.
+- Academiegebouw, drie gasthuizen, West-Indisch Huis en Hof van Justitie.
+- Buurten verschillen: rijke gevels, pakhuizen langs het water, werkplaatsen, eenvoudige huisjes. Achter het voorhuis een binnenplaats en een los achterhuis, werkplaats, tuin of gang.
+- Negentien soorten mensen, wagens, sleden, koetsen en ruiters, laden en lossen aan de kade, graan bij de molens, vee op de Ossenmarkt.
+- Buiten de wallen weiden met vee, akkers, moestuinen, sloten, boerderijen en een tichelwerk.
+- Klik of tik op een markante plek voor uitleg met bronnen (54 plekken, waarvan 18 molens).
+- Bediening op de telefoon: stuurknop, rondkijken, knijpen, knoppen voor hoogte en snelheid, en een lichtere weergave.
+- Voorbeeldkaart voor sociale media, uitleg over het project en een deelknop.
+
 ## 0.7 (30 december 2026)
 Binnenterreinen gevuld naar de kaart van Haubois. In 0.6 stonden er alleen huizen langs de straat.
 - De kaart is rechtgetrokken over de huizenblokken. Daarvan zijn 83 tuinen, boomgaarden en hoven (samen 7,3 hectare) binnen de oude stad met het oog afgelezen; de lijst staat in `gereedschap/stad.py`.
