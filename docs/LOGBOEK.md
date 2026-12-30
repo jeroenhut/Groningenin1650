@@ -1,5 +1,11 @@
 # Logboek
 
+## 0.5 (30 december 2026)
+- Raadhuis en Wijnhuis herbouwd naar de opstanden die T. Beckeringh in 1774-1775 van alle vier de zijden tekende. Hoogtes, vensters, toppen, bordes, zuilengang en binnenplaats zijn van die tekeningen afgelezen.
+- Namen rechtgezet: het hoge oostelijke deel is het Wijnhuis, het westelijke deel met het bordes het Raadhuis. In 0.4 stonden ze omgewisseld.
+- Drie huizen aan de zuidkant toegevoegd, en de dakruiter van de kaart van Haubois.
+- 155 beelden uit de Beeldbank Groningen opgeslagen in `bron/beeldbank/`, met bronvermelding.
+
 ## 0.4 (30 december 2026)
 Gebouwen en markt verrijkt met dertien tekeningen uit de Beeldbank Groningen (zie `BRONNEN.md`).
 - Elk huis heeft nu een eigen gevel met echte diepte: kruisramen, luiken, boogdeuren met stoep, nissen, banden, ankers en negen soorten geveltoppen. De vijftien vaste gevelplaten zijn weg.

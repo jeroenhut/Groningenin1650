@@ -27,6 +27,8 @@ Er is geen bouwstap: wat in de map staat, is wat er draait.
 | `js/kaart.js` | Straten en blokken in meters. Niet met de hand wijzigen |
 | `gereedschap/kaart.py` | Maakt `js/kaart.js` en `prent.jpg`; hier pas je blokken en straten aan |
 | `bron/` | De oude prent en de bouwblokken van nu |
+| `bron/beeldbank/` | 155 prenten en kaarten uit de Beeldbank Groningen, met [bronvermelding](bron/beeldbank/README.md) |
+| `bron/reconstructies/` | Moderne kleurbeelden, alleen voor sfeer |
 | `gereedschap/controle.py` | Legt de app over de rechtgetrokken prent, voor verdwenen gebouwen |
 | `gereedschap/kijk.mjs` | Maakt schermafbeeldingen om wijzigingen te beoordelen |
 

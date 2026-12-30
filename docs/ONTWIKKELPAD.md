@@ -1,12 +1,16 @@
 # Ontwikkelpad
 
 ## Waar zijn we gebleven
-Versie 0.4 heeft gevels per huis en een markt naar tekeningen uit de Beeldbank. Straatplan, besturing en gevelsysteem kunnen blijven.
+Versie 0.5 heeft gevels per huis, een markt en een raadhuis naar tekeningen, en 155 bronbeelden in `bron/beeldbank/`. Straatplan, besturing en gevelsysteem kunnen blijven.
 
 ## Nu: het proefstuk goed krijgen
 1. **Straten met een eigen karakter.** De gevels verschillen nu per huis. Nog te doen: meer onderscheid tussen deftige straten, ambachtsstraten en arme stegen, scheefstand en uitbouwen, en meer straten naar een tekening.
 2. **Stad die leeft.** Er zijn nu kinderen, dieren, kruiwagens en een wagen. Nog te doen: herkenbare bezigheden (sjouwen, onderhandelen, water halen, vegen), pratende groepjes, betere figuren van dichtbij en een dagritme.
 3. **Sfeer.** Stro en sporen op straat, houtstapels, open deuren en werkplaatsen, nevel in de stegen, geluid dat van een plek komt.
+
+## Nieuw beschikbaar
+- De complete kaart van Haubois (rond 1635, `bron/beeldbank/kaarten/2376_064.jpg`) is veel scherper dan de prent van Blaeu waarop het plan nu rust. Hij kan de hele stad binnen de wallen dragen.
+- Tekeningen van poorten, gasthuizen, Provinciehuis en Vismarkt liggen klaar.
 
 ## Daarna
 4. De hele stad binnen de wallen: grachten, bruggen, dwingers, poorten en molens.
