@@ -78,39 +78,52 @@ export function bouwMonumenten(info) {
   }
 
   { // ---------- Jacobijnerkerk ----------
-    const [f] = langs(P.jac0, P.jac1), L = 82, c = [40, 0]; for (const z of [-7.5, 7.5]) { wand(b.kerk, f, [0, z], [L - 6, z], 0, 14, 12, c, { beer: 1.3 }); dakvlak(b.lei, [f(-.2, 13.8, z * 1.07), f(L - 6, 13.8, z * 1.07), f(L - 7, 25, 0), f(-.2, 25, 0)]); }
+    const [f] = langs(P.jac0, P.jac1), L = 76, c = [38, 0]; for (const z of [-7.5, 7.5]) { wand(b.kerk, f, [0, z], [L - 6, z], 0, 14, 12, c, { beer: 1.3 }); dakvlak(b.lei, [f(-.2, 13.8, z * 1.07), f(L - 6, 13.8, z * 1.07), f(L - 7, 25, 0), f(-.2, 25, 0)]); }
     wand(b.kerk, f, [0, -7.5], [0, 7.5], 0, 14, 2, c); const E = [[L - 6, -7.5], [L, -3], [L, 3], [L - 6, 7.5]]; for (let i = 0; i < 3; i++) { wand(b.kerk, f, E[i], E[i + 1], 0, 14, 1, c, { beer: 1.2 }); dakvlak(b.lei, [f(E[i][0], 13.8, E[i][1] * 1.07), f(E[i + 1][0], 13.8, E[i + 1][1] * 1.07), f(L - 7, 25, 0)]); }
     const g = kader(...plek(f(0, 0, 0)), ...as(f.richting(0, 0, 1)), ...as(f.richting(1, 0, 0))); trapgevel(b.muur, g, -7.7, 7.7, 14, 11.4, -.2, .6, -1, 8); b.hout.doos(g, -1.4, 1.4, 0, 3.6, -.12, 0, DONKER); b.lei.kolom(f, 30, 0, 24.6, 27, 1.2, 1, 8, [1, 1, 1], { uv: .4 }); b.lei.kolom(f, 30, 0, 27, 33, 1.3, .02, 8, [1, 1, 1], { uv: .4 }); blokkeer(f, 0, L, -8.8, 8.8);
+    // kloostergang aan de noordkant, om een hofje
+    const w = kader(...plek(f(20, 0, -22)), ...as(f.richting(1, 0, 0)), ...as(f.richting(0, 0, -1))); langHuis(b, w, 44, 8, r, 5.4, info, { n: 12, lei: true, kapellen: 0, straat: false }); blokkeer(w, 0, 44, 0, 8);
+    for (const u of [20, 63.6]) b.muur.doos(f, u, u + .4, 0, 3, -22, -7.5, [1, .92, .86], { uv: .55 });
   }
 
   { // ---------- Raadhuis en Wijnhuis ----------
     const c = P.raad, e = P.raadhoek; const dx = e[0] - c[0], dz = e[1] - c[1], L = Math.hypot(dx, dz), a = Math.atan2(dz, dx) + Math.PI / 4, ax = Math.cos(a), az = Math.sin(a), f = kader(c[0], c[1], ax, az, az, -ax);
-    for (const [u0, u1, v0, v1, H, G] of [[-15, -1, -13, 14, 12.5, 9.5], [0, 13, -10, 16, 11.5, 9]]) {
-      const m = (u0 + u1) / 2, mm = [m, (v0 + v1) / 2]; wand(b.raad, f, [u0, v0], [u1, v0], 0, H, 2, mm); wand(b.raad, f, [u0, v1], [u1, v1], 0, H, 2, mm); wand(b.raad, f, [u0, v0], [u0, v1], 0, H, 4, mm); wand(b.raad, f, [u1, v0], [u1, v1], 0, H, 4, mm);
-      for (const [v, s] of [[v0 - .15, -1], [v1 - .35, 1]]) trapgevel(b.raad, f, u0, u1, H, G, v, .5, s, 6);
-      for (const s of [-1, 1]) { const q = m + s * ((u1 - u0) / 2 + .35); dakvlak(b.lei, [f(q, H - .2, v0 + .2), f(q, H - .2, v1 - .2), f(m, H + G - .5, v1 - .2), f(m, H + G - .5, v0 + .2)]); for (let i = 0; i < 3; i++) { const v = v0 + 5 + i * 8, h = H + G * .32; b.hout.doos(f, m + s * 4.6 - .7, m + s * 4.6 + .7, h - 1, h + 1.3, v - .7, v + .7, HOUT); b.lei.kolom(f, m + s * 4.6, v, h + 1.3, h + 3.4, 1.15, .02, 4, [1, 1, 1], { uv: .4, draai: .785 }); } }
-      for (const u of [u0, u1]) for (const v of [v0, v1]) { b.raad.kolom(f, u, v, H - 3.4, H + 2.2, .95, .95, 8, [1, 1, 1], { uv: .12 }); b.lei.kolom(f, u, v, H + 2.2, H + 5.6, 1.15, .02, 8, [1, 1, 1], { uv: .4 }); }
-      info.rook.push(f(m, H + G, v0 + 9));
-    }
-    const s = [-8, 2]; b.lei.kolom(f, ...s, 21, 24, 1.6, 1.3, 8, [1, 1, 1], { uv: .4 }); for (let i = 0; i < 8; i++) b.hout.kolom(f, s[0] + Math.cos(i * .785) * 1.2, s[1] + Math.sin(i * .785) * 1.2, 24, 27, .13, .13, 4, ZAND); b.lei.kolom(f, ...s, 27, 36, 1.6, .02, 8, [1, 1, 1], { uv: .4 }); b.hout.kolom(f, ...s, 35.6, 38, .07, .04, 4, GOUD);
-    // bordes met trap aan de marktkant
-    b.hout.doos(f, -12, -4, 0, 1.5, -16.5, -13, STEEN); for (let i = 0; i < 6; i++) b.hout.doos(f, -10.5, -5.5, 0, 1.5 - i * .25, -16.5 - (i + 1) * .4, -16.5 - i * .4, STEEN); b.hout.doos(f, -9.3, -6.7, 1.5, 5, -13.15, -12.9, DONKER); b.hout.doos(f, -9.8, -6.2, 5, 5.5, -13.5, -12.9, ZAND);
-    for (const u of [-12, -4]) { b.hout.kolom(f, u, -16.3, 1.5, 3.2, .3, .26, 6, ZAND); info.lantaarn.push(f(u, 3.5, -16.3)); }
-    blokkeer(f, -16, 14, -14, 17); blokkeer(f, -12, -4, -16.5, -13);
-    b.hout.kolom(f, 6.5, -13.5, 0, 9, .12, .06, 5, HOUT); // vlag
-    b.hout.vlak([f(6.6, 8.8, -13.5), f(9.4, 8.6, -13.8), f(9.4, 7.9, -13.8), f(6.6, 8.1, -13.5)], null, [.75, .73, .66], [0, 0, 1]); b.hout.vlak([f(6.6, 8.8, -13.51), f(9.4, 8.6, -13.81), f(9.4, 7.9, -13.81), f(6.6, 8.1, -13.51)], null, [.05, .22, .1], [0, 0, -1]);
+    // volgens de prent: dwars voorhuis met poort, daarachter de hoge zaal met torentje en een lagere vleugel aan de zuidkant
+    const vleugel = (g, u0, u1, v0, v1, H, G, kapellen, torens) => {
+      const m = (u0 + u1) / 2, hb = (u1 - u0) / 2, loc = (u, v) => [u, v];
+      const mm = [m, (v0 + v1) / 2], vk = L2 => Math.max(1, Math.round(L2 / 6.5));
+      wand(b.raad, g, loc(u0, v0), loc(u1, v0), 0, H, vk(u1 - u0), mm); wand(b.raad, g, loc(u0, v1), loc(u1, v1), 0, H, vk(u1 - u0), mm); wand(b.raad, g, loc(u0, v0), loc(u0, v1), 0, H, vk(v1 - v0), mm); wand(b.raad, g, loc(u1, v0), loc(u1, v1), 0, H, vk(v1 - v0), mm);
+      for (const v of [v0 - .1, v1 - .4]) trapgevel(b.raad, g, u0, u1, H, G, v, .5, 1, 6);
+      for (const s of [-1, 1]) { const q = m + s * (hb + .35); dakvlak(b.lei, [g(q, H - .2, v0 + .2), g(q, H - .2, v1 - .2), g(m, H + G - .5, v1 - .2), g(m, H + G - .5, v0 + .2)]); for (let i = 0; i < kapellen; i++) { const v = v0 + (v1 - v0) * (i + .7) / (kapellen + .4), h = H + G * .32, u = m + s * hb * .66; b.hout.doos(g, u - .7, u + .7, h - 1, h + 1.3, v - .7, v + .7, HOUT); b.lei.kolom(g, u, v, h + 1.3, h + 3.2, 1.15, .02, 4, [1, 1, 1], { uv: .4, draai: .785 }); } }
+      if (torens) for (const u of [u0, u1]) for (const v of torens === 2 ? [v0, v1] : [v1]) { b.raad.kolom(g, u, v, H - 3.4, H + 2.2, .85, .85, 8, [1, 1, 1], { uv: .12 }); b.lei.kolom(g, u, v, H + 2.2, H + 5.4, 1.05, .02, 8, [1, 1, 1], { uv: .4 }); }
+      info.rook.push(g(m, H + G, (v0 + v1) / 2));
+    };
+    const dw = kader(c[0], c[1], az, -ax, ax, az); // zelfde plek, kwartslag gedraaid: u = diepte, v = langs de voorgevel
+    vleugel(dw, -17.5, -5, -11, 11, 10.5, 8, 2, 2); vleugel(f, -11, 2.5, -5, 17.5, 13, 10, 2, 1); vleugel(f, 3, 11, -4, 16, 8.5, 6.5, 2, 1);
+    const s = [-4.2, 3]; b.lei.kolom(f, ...s, 21.5, 24, 1.6, 1.3, 8, [1, 1, 1], { uv: .4 }); for (let i = 0; i < 8; i++) b.hout.kolom(f, s[0] + Math.cos(i * .785) * 1.2, s[1] + Math.sin(i * .785) * 1.2, 24, 27, .13, .13, 4, ZAND); b.lei.kolom(f, ...s, 27, 36, 1.6, .02, 8, [1, 1, 1], { uv: .4 }); b.hout.kolom(f, ...s, 35.6, 38, .07, .04, 4, GOUD);
+    // poort in de voorgevel
+    b.hout.doos(f, -1.7, 1.7, 0, 3.4, -17.75, -17.4, DONKER); for (let i = 0; i < 8; i++) { const p = i / 8 * Math.PI, q = (i + 1) / 8 * Math.PI, P2 = (t, R) => f(Math.cos(t) * R, 3.4 + Math.sin(t) * R, -17.76), n = f.richting(0, 0, -1); b.hout.vlak([P2(p, 1.7), P2(q, 1.7), f(0, 3.4, -17.76)], null, DONKER, n); b.hout.vlak([P2(p, 1.7), P2(q, 1.7), P2(q, 2.2), P2(p, 2.2)], null, ZAND, n); }
+    for (const u of [-3.4, 3.4]) info.lantaarn.push(f(u, 3.1, -17.9));
+    blokkeer(f, -11.8, 11.8, -18, 18);
+    // 't Plein: ommuurd voorplein aan de noordkant (nr. 35 op de prent)
+    const pl = [[-11, -16], [-31, -16], [-31, 11], [-11, 11]]; for (let i = 0; i < 3; i++) { const p = f(pl[i][0], 0, pl[i][1]), q = f(pl[i + 1][0], 0, pl[i + 1][1]), dx = q[0] - p[0], dz2 = q[2] - p[2], l = Math.hypot(dx, dz2), g = kader(p[0], p[2], dx / l, dz2 / l, -dz2 / l, dx / l), gat = i === 1 ? [l / 2 - 1.8, l / 2 + 1.8] : [l, l]; for (const [k0, k1] of [[0, gat[0]], [gat[1], l]]) if (k1 - k0 > .5) { b.raad.doos(g, k0, k1, 0, 1.05, -.2, .2, [1, 1, 1], { uv: .12 }); b.hout.doos(g, k0 - .05, k1 + .05, 1.05, 1.2, -.28, .28, ZAND); blokkeer(g, k0, k1, -.25, .25); } }
   }
 
   { // ---------- Provincie Collecthuis (Goudkantoor, 1635) ----------
-    const [f, L] = langs(P.goud0, P.goud1), g = f.richting(0, 0, 1)[0] * (P.raad[0] - P.goud0[0]) + f.richting(0, 0, 1)[2] * (P.raad[1] - P.goud0[1]) > 0 ? -1 : 1, W = 23, D = 9.5, u0 = (L - W) / 2, o = f(u0, 0, g > 0 ? -D / 2 : D / 2);
+    const [f, L] = langs(P.goud0, P.goud1), g = f.richting(0, 0, 1)[0] * (P.raad[0] - P.goud0[0]) + f.richting(0, 0, 1)[2] * (P.raad[1] - P.goud0[1]) > 0 ? -1 : 1, W = 16, D = 9.5, u0 = (L - W) / 2, o = f(u0, 0, g > 0 ? -D / 2 : D / 2);
     const w = kader(o[0], o[2], ...as(f.richting(1, 0, 0)), ...as(f.richting(0, 0, g))); langHuis(b, w, W, D, r, 8.2, info, { n: 3, alleDeuren: true, kapellen: 1, km: [1.02, .9, .82] });
-    for (let i = 0; i <= 6; i++) { b.hout.kolom(w, 1 + i * 3.5, -1.5, .16, 3.1, .23, .19, 8, ZAND); } b.hout.doos(w, .5, W - .5, 3.1, 3.6, -1.85, 0, ZAND, { onder: true }); blokkeer(w, -.4, W + .4, -.3, D);
+    for (let i = 0; i <= 4; i++) { b.hout.kolom(w, 1 + i * 3.5, -1.5, .16, 3.1, .23, .19, 8, ZAND); } b.hout.doos(w, .5, W - .5, 3.1, 3.6, -1.85, 0, ZAND, { onder: true }); blokkeer(w, -.4, W + .4, -.3, D);
   }
 
   { // ---------- Poelepoort ----------
-    const [f] = langs(P.poort, P.poortr); for (const z of [-1, 1]) { b.muur.kolom(f, 0, z * 5.4, 0, 13.5, 2.9, 2.8, 14, [1, .92, .85], { uv: .5 }); b.hout.kolom(f, 0, z * 5.4, 13.5, 14, 3.2, 3.2, 14, ZAND); b.lei.kolom(f, 0, z * 5.4, 14, 21.5, 3.4, .02, 14, [1, 1, 1], { uv: .4 }); blokkeer(f, -2.9, 2.9, z * 5.4 - 2.9, z * 5.4 + 2.9); }
-    b.muur.doos(f, -3.6, 3.6, 4.6, 14.6, -3.4, 3.4, [1, .92, .85], { onder: true, uv: .55 }); for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI, q = (i + 1) / 9 * Math.PI; for (const u of [-3.64, 3.64]) b.hout.vlak([f(u, 3.2 + Math.sin(a) * 2.2, Math.cos(a) * 2.5), f(u, 3.2 + Math.sin(q) * 2.2, Math.cos(q) * 2.5), f(u, 3.2 + Math.sin(q) * 2.7, Math.cos(q) * 3), f(u, 3.2 + Math.sin(a) * 2.7, Math.cos(a) * 3)], null, ZAND, f.richting(u, 0, 0)); }
-    for (const z of [-1, 1]) dakvlak(b.lei, [f(-3.9, 14.5, z * 3.8), f(3.9, 14.5, z * 3.8), f(3.9, 20, 0), f(-3.9, 20, 0)]); for (const u of [-3.6, 3.6]) b.muur.vlak([f(u, 14.5, -3.4), f(u, 14.5, 3.4), f(u, 19.8, 0)], null, [1, .92, .85], f.richting(u, 0, 0));
+    // één slanke poorttoren met blauw dak, links en rechts met muurwerk tussen de huizen gezet
+    const [f] = langs(P.poort, P.poortr), k = [1, .92, .85];
+    for (const z of [-1, 1]) { b.muur.doos(f, -3.4, 3.4, 0, 14, z > 0 ? 1.7 : -3.6, z > 0 ? 3.6 : -1.7, k, { uv: .55 }); b.muur.doos(f, -.8, .8, 0, 5.2, z > 0 ? 3.6 : -7.5, z > 0 ? 7.5 : -3.6, k, { uv: .55 }); b.hout.doos(f, -.95, .95, 5.2, 5.4, z > 0 ? 3.6 : -7.5, z > 0 ? 7.5 : -3.6, ZAND); blokkeer(f, -3.4, 3.4, z > 0 ? 1.7 : -3.6, z > 0 ? 3.6 : -1.7); blokkeer(f, -.8, .8, z > 0 ? 3.6 : -7.5, z > 0 ? 7.5 : -3.6); }
+    b.muur.doos(f, -3.4, 3.4, 4.6, 14, -1.75, 1.75, k, { onder: true, uv: .55 });
+    for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI, q = (i + 1) / 9 * Math.PI; for (const u of [-3.46, 3.46]) { const p = (t, R) => f(u, 2.9 + Math.sin(t) * R, Math.cos(t) * R); b.hout.vlak([p(a, 1.7), p(q, 1.7), p(q, 2.15), p(a, 2.15)], null, ZAND, f.richting(u, 0, 0)); } }
+    for (const y of [6, 13.8]) b.hout.doos(f, -3.6, 3.6, y, y + .3, -3.8, 3.8, ZAND);
+    for (const u of [-3.46, 3.46]) for (const z of [-1.5, 1.5]) { b.hout.vlak([f(u, 8, z - .55), f(u, 8, z + .55), f(u, 10.4, z + .55), f(u, 10.4, z - .55)], null, ZAND, f.richting(u, 0, 0)); b.hout.vlak([f(u * 1.004, 8.15, z - .4), f(u * 1.004, 8.15, z + .4), f(u * 1.004, 10.25, z + .4), f(u * 1.004, 10.25, z - .4)], null, DONKER, f.richting(u, 0, 0)); }
+    b.lei.kolom(f, 0, 0, 14.1, 16.6, 5.3, 3.9, 4, [1, 1.05, 1.1], { uv: .4, draai: .785 }); b.lei.kolom(f, 0, 0, 16.6, 20.5, 3.9, .05, 4, [1, 1.05, 1.1], { uv: .4, draai: .785 }); b.hout.kolom(f, 0, 0, 20.3, 22, .06, .04, 4, GOUD);
     info.lantaarn.push(f(-3.9, 4, 0));
   }
 

@@ -9,7 +9,7 @@ import { bouwMonumenten } from './monumenten.js';
 import { maakLeven, vulLeven, figuren, paardGeo, loperMateriaal } from './leven.js';
 import { startGeluid, zetGeluid, omgeving, stap, klok, geluid } from './geluid.js';
 
-export const VERSIE = 'proefstuk 0.2';
+export const VERSIE = 'proefstuk 0.3';
 const $ = id => document.getElementById(id), raak = matchMedia('(pointer: coarse)').matches;
 const bewaar = (k, v) => { try { localStorage.setItem('gro1650-' + k, v); } catch { } }, haal = (k, d) => { try { return localStorage.getItem('gro1650-' + k) ?? d; } catch { return d; } };
 
@@ -165,6 +165,7 @@ function lus(ms) {
   if (S.modus === 'titel') { const a = t * .035 + 2.35, R = 150; cam.position.set(Math.cos(a) * R + 10, 52 + Math.sin(t * .11) * 6, Math.sin(a) * R - 20); cam.lookAt(16, 24, -26); } else beweeg(dt, t); toonZelf(); teken(dt, t); if (echt < .5) pasAan(echt);
 }
 function teken(dt, t) {
+  const nabij = cam.position.y > 25 ? 1.5 : .15; if (cam.near !== nabij) { cam.near = nabij; cam.updateProjectionMatrix(); } // van hoog scherper dieptebeeld, anders schemert de prent door de grond
   L.leven.stap(dt, cam); if (Math.abs((stand.wolk ?? 0) - WEER[S.weer].wolk) + Math.abs((stand.nat ?? 0) - WEER[S.weer].nat) > .004) { zetTijd(false); }
   const a = U.uAvond.value; if (a > .05) { const d = lantaarnPlek.map((p, i) => [i, (p[0] - cam.position.x) ** 2 + (p[1] - cam.position.y) ** 2 + (p[2] - cam.position.z) ** 2]).sort((q, w) => q[1] - w[1]); lampen.forEach((l, i) => { const p = lantaarnPlek[d[i]?.[0]]; if (p) l.position.set(p[0], p[1] - .1, p[2]); l.intensity = a * a * (15 + Math.sin(t * 9 + i * 3) * 1.3) * klem(2 - d[i][1] / 900); }); } else lampen.forEach(l => l.intensity = 0);
   schaduw(); renderer.info.reset(); renderer.render(scene, cam); if (S.modus === 'titel') return; borden2();
