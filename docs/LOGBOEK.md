@@ -1,5 +1,9 @@
 # Logboek
 
+## 0.6.2 (30 december 2026)
+- Scrollen zoomt in en uit: vliegend naar de aangewezen plek toe, te voet en te paard met de camera achter je. Tempo gaat nu met + en -.
+- Het indrukken van het muiswiel verandert de snelheid niet meer, en rondkijken gaat ook zonder die knop sneller.
+
 ## 0.6.1 (30 december 2026)
 - Lopen, paardrijden en vliegen ruim twee keer zo snel; muiswiel regelt het tempo. Hoger in de lucht vlieg je vanzelf harder.
 - Volledige gevels tot 450 meter in plaats van 100. Op een vlotte computer groeit dat door tot de hele stad, op een trage krimpt het. Bomen en mensen zijn ook verder te zien, en de lucht is helderder.
