@@ -1,5 +1,13 @@
 # Logboek
 
+## 0.12.0 · De stad in door de poorten
+
+- Route **Zeven stadspoorten en de A** met acht kijkplekken in de stad en op de kaart. Direct openen kan met `?poorten` of `?aa`.
+- De doorgaande gewelven van de zeven landpoorten hebben zware houten deuren, beslag en een overgang naar het brugdek. Hieronder en boven op de wal kan afzonderlijk worden gelopen.
+- De Herepoort volgt de maten van het bewaarde front. De Steentilpoort heeft een verwante natuurstenen gevel. De latere Oosterpoort en de twee hoge torens op de Boteringepoort zijn vervallen. Toelichting per poort in [BRONNEN.md](BRONNEN.md).
+- De Drentsche Aa loopt via het Hoornsediep door de zuidelijke weiden. De oevers volgen de kaartknik, gaan verder door de achtergrond en hebben een natte rand en riet.
+- Het botsingsraster gebruikt zwart voor beloopbare bruggen. De tests controleren de waterstrook, doorgangen, kijkpunten en de walgang.
+
 ## 0.11.0 (31 december 2026)
 
 - Twee wandelingen met negen haltes. Volg Hendrik Munting van markt naar kruidentuin of ga via de Vismarkt naar de A en de scheepstimmerwerf. Beide routes werken ook op de kaart zonder WebGL 2. Iedere halte heeft een prent, bronnen en uitleg over de reconstructie.

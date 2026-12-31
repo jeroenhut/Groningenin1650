@@ -1,4 +1,4 @@
-import { ROUTES } from './routes.js';
+import { ROUTES, poortenroute } from './routes.js';
 import { naarPrent } from './kaartprojectie.js';
 
 const el = id => document.getElementById(id);
@@ -27,28 +27,32 @@ export function bekijkPrent(q) {
 // als ze elkaar op de huidige schaal bedekken, ook op een smal scherm.
 export function plaatsNummers(plekken, breedte) {
   const punten = plekken.map(p => p && p.map(v => v * breedte / 2000));
-  const nummers = [];
-  for (const p of punten) {
-    if (!p) { nummers.push(null); continue; }
-    const [x,y] = p;
-    const buren = punten.filter(q => q && q !== p);
-    const afstand = ([u,v]) => Math.hypot(u-x,v-y);
-    const buur = buren.sort((a,b) => afstand(a)-afstand(b))[0];
-    let plek = p;
-    if (buur && (afstand(buur) < 44 || nummers.some(q => q && afstand(q) < 44))) {
-      const weg = Math.atan2(y-buur[1],x-buur[0]);
-      // Kijk eerst van de buur af en draai zo nodig naar vrije ruimte.
-      zoek: for (const r of [34,48,64]) for (const k of [0,1,-1,2,-2,3,-3,4]) {
-        const hoek = weg + k*Math.PI/4;
-        const a = x + r*Math.cos(hoek), b = y + r*Math.sin(hoek);
-        if (a<20 || b<20 || a>breedte-20 || b>breedte*2608/3000-20) continue;
-        if (nummers.some(q => q && Math.hypot(a-q[0],b-q[1]) < 44)) continue;
-        if (buren.some(q => Math.hypot(a-q[0],b-q[1]) < 23)) continue;
-        plek = [a,b];
-        break zoek;
+  const nummers = punten.map(p => p && [...p]);
+  // Geef de twee nabije punten bij de Visserbrug ruimte voor hun lijnen.
+  const ruimte = breedte >= 550 ? 72 : 46;
+  // Tegengesteld verschuiven houdt ook een groep van drie of vier haltes
+  // bij de eigen kijkpunten. Na inzoomen staan de nummers weer op de bron.
+  const klem = (x,maat) => Math.max(20,Math.min(maat-20,x));
+  for (let ronde=0;ronde<40;ronde++) {
+    let verplaatst = false;
+    for (let i=0;i<nummers.length;i++) {
+      const p=nummers[i];
+      if (!p) continue;
+      for(let j=0;j<i;j++) {
+        const q=nummers[j];
+        if (!q) continue;
+        const x=p[0]-q[0], y=p[1]-q[1], d=Math.hypot(x,y);
+        if(d>=44) continue;
+        const stap=(ruimte-d)*.5;
+        const dx=d?x/d*stap:stap, dy=d?y/d*stap:0;
+        for(const [a,s] of [[p,1],[q,-1]]) {
+          a[0]=klem(a[0]+s*dx,breedte);
+          a[1]=klem(a[1]+s*dy,breedte*2608/3000);
+        }
+        verplaatst = true;
       }
     }
-    nummers.push(plek);
+    if (!verplaatst) break;
   }
   return nummers;
 }
@@ -56,7 +60,10 @@ export function plaatsNummers(plekken, breedte) {
 // Hetzelfde verhaal en dezelfde bronnen in de 3D-stad en op de losse kaart.
 export function maakGids(bezoek) {
   const atlas = !bezoek, paneel = el('verkenner'), keuze = el('routekeuze');
-  let nr = 0, stap = 0, zoom = 1;
+  const zoek = new URL(location.href).searchParams;
+  const aa = zoek.has('aa'), poorten = aa || zoek.has('poorten');
+  let nr = poorten ? ROUTES.indexOf(poortenroute) : 0;
+  let stap = aa ? poortenroute.haltes.length-1 : 0, zoom = 1;
   const huidig = () => ROUTES[nr].haltes;
   for (const [i, route] of ROUTES.entries()) {
     const optie = document.createElement('option');
@@ -64,6 +71,7 @@ export function maakGids(bezoek) {
     optie.value = String(i);
     keuze.append(optie);
   }
+  keuze.value = String(nr);
   paneel.classList.toggle('atlas', atlas);
   el('kaartblad').hidden = !atlas;
   el('vrij').hidden = atlas;
@@ -116,7 +124,10 @@ export function maakGids(bezoek) {
     el('vorige').disabled = i === 0;
     el('volgende').textContent = i+1 === haltes.length ? 'Andere route' : 'Volgende ›';
     el('gids').scrollTop = 0;
-    if (atlas) tekenKaart();
+    if (atlas) {
+      el('probeer').href = ROUTES[nr] === poortenroute ? (q.poort ? '?poorten' : '?aa') : './';
+      tekenKaart();
+    }
     else bezoek(q);
   }
   function wissel(i) {

@@ -70,3 +70,47 @@ export const ROUTES = [
       bron: [kaart], prent: prent('poorten/1173_0083_0094', '1750–1800', 'De Kranepoortenbrug met de beide kades. Deze prent toont de omgeving, niet het schip op de werf.', '7a87afa3-054a-54b6-dbb8-ecff771f7b66') }
   ] }
 ];
+
+// Kijk vanaf het vaste deel van de brug naar het buitenfront. De kaart werkt
+// ook zonder Three.js. De tests koppelen de standplaatsen aan de assen in stad.js.
+const knob = ['KNOB, Groningse bouwkunst, blz. 111 en noot 69', 'https://bulletin.knob.nl/index.php/knob/nl/issue/download/220/266#page=73'];
+const museum = ['Rijksmuseum, buitenfront van de Herenpoort','https://www.rijksmuseum.nl/en/collection/object/Facade-of-the-Herenpoort--63cb930a4b01ebfb38602d3c669c8ce2'];
+const noord = ['Gemeente Groningen, Hortusbuurt en Noorderplantsoen, blz. 16','https://gemeenteraad.groningen.nl/Documenten/Bijlage/Toelichting-en-regels-Vaststelling-Bestemmingsplan-Hortusbuurt-Noorderplantsoen.pdf#page=16'];
+const doorgang = ['De Verhalen van Groningen, de oude Herepoort','https://www.deverhalenvangroningen.nl/alle-verhalen/gedroomde-groninger-gebouwen-de-oude-herepoort'];
+const poort = (n,oog,p,h,sub,t,let2,bron,prent=haubois) =>
+  ({n,oog,p,h,sub,t,let2,bron,prent,k:.074,R:7,poort:true});
+export const poortenroute = { naam:'Zeven stadspoorten en de A', haltes:[
+  poort('Heerepoort',[116.45,572.28],[106.66,549.28],6.7,'de zuidelijke entree · 1621',
+    'Tel de vier halve zuilen en zoek de leeuwenkoppen op de boog. Boven de nissen zie je kanonnen in het zandsteen. Het buitenfront van de Herepoort staat tegenwoordig in de tuin van het Rijksmuseum.',
+    'Het bewaarde front meet 9 bij 6,70 meter. De verdeling en de reliëfs zijn vereenvoudigd. De achterkant in Amsterdam komt uit Deventer. Voor de stadskant in Groningen is hier een eenvoudig bakstenen front gekozen.',
+    [museum,knob,doorgang],prent('poorten/1173_0089_0028','1786','J. Bulthuis, de Herepoort. Let op de lage ligging van de doorgang ten opzichte van de wal.','402fc0de-6494-9a3a-3f1d-64c8093a38b5')),
+  poort('Oosterpoort',[362.09,421.5],[345.95,402.41],5.25,'de weg naar het zuidoosten',
+    'Bekijk eerst de lage doorgang door de wal. Open daarna de prent van Bulthuis. De schilder kende een andere Oosterpoort dan de reiziger van 1650.',
+    'De gevel op de latere afbeeldingen dateert van na het beleg van 1672. De oudere doorgang is hier in baksteen gereconstrueerd. De precieze afwerking blijft onbekend.',
+    [knob,kaart],prent('poorten/1173_0091_0123','1786 · na het beleg','J. Bulthuis tekende de latere Oosterpoort. De prent laat zien waarom de gevel in de reconstructie anders is.','27067cc2-963a-bf71-7511-cf3b70d5cd2e')),
+  poort('Steentilpoort',[712.87,50.98],[688.5,56.56],6.35,'natuursteen bij het Damsterdiep · rond 1620',
+    'Hier komen weg en water naast elkaar de stad in. De reiziger gaat door de poort, de schipper vaart onder de wal door de Steentilpijp. Kijk naar de verwantschap met de Herepoort.',
+    'De bouwgeschiedenis beschrijft voor beide poorten natuurstenen gevels. De zuilen en nissen zijn naar analogie ingevuld. Het jaartal en de leeuwenkoppen zijn alleen op de Herepoort aangebracht.',
+    [knob,kaart]),
+  poort('Ebbingepoort',[-410.1,-826.56],[-412.98,-801.72],5.45,'naast het Boterdiep · 1621',
+    'Aan deze kant van de stad verschoven de wallen naar het noorden. Door de poort bereik je de Nieuwe Ebbingestraat. De vaarweg ernaast verbond de stad met het Hogeland.',
+    'De gemeente dateert de nieuwe poort in 1621. De kaart laat de aansluiting op de brug en het water zien. De gemetselde omlijsting is een invulling.',[noord,kaart]),
+  poort('Boteringepoort',[-679.82,-769.22],[-662.6,-751.1],5.8,'de andere noordelijke uitgang · 1617',
+    'De Boteringepoort was van de twee noordelijke stadspoorten het eerst gereed. Kijk vanaf de brug hoe de weg tussen de dwingers de nieuwe stadswijk binnenloopt.',
+    'De gemeente noemt 1617. Uit de kleine vormen bij de brug op de kaart valt geen hoogte van torens af te lezen. Daarom blijft het silhouet hier laag. De gevelindeling is geschat.',[noord,kaart]),
+  poort('Kranepoort',[-776.24,20.23],[-753.12,10.72],8.75,'bij het Reitdiep',
+    'De havenkraan aan de A gaf deze poort haar naam. Aan de waterkant konden schepen de stad verlaten. De Kranepijp was in 1650 al verdwenen.',
+    'De rode steen en de puntgevel volgen de interpretatie van de kaarten van Haubois. De hoogte en de afwerking aan de stadskant zijn geschat.',
+    [kaart,['Haubois, landmeterskaart van 1632','https://github.com/jeroenhut/Groningenin1650/blob/main/bron/beeldbank/kaarten/1536_6609.jpg'],['Kranepoort','https://nl.wikipedia.org/wiki/Kranepoort']]),
+  poort('A-poort',[-682.89,268.79],[-658.88,261.8],5.1,'de westelijke uitgang · 1623',
+    'Voor je ligt de buitenste A-poort. Loop onder het gewelf door. Verder de stad in staat nog een oudere poort, de ronde toren van de Binnen A-poort.',
+    'De verdieping van de buitenste poort wordt rond 1656–1657 gedateerd. Hier zie je de eerdere doorgang. De prent toont de andere poort, verderop in de straat.',
+    [['J. van den Broek, de A-poort','https://www.vanlauwerstoteems.nl/uploads/1/1/7/1/117136146/apoort_versie_6__opmaak_.pdf'],kaart],
+    prent('poorten/1173_0100_0052','1754','Cornelis Pronk keek vanaf de buitenste poort naar de Binnen A-poort.','88ff09c0-c9e8-9a62-7733-68d28ee02cd4')),
+  {n:'Hoornsediep',sub:'de Drentsche Aa buiten de vesting',oog:[-662,687],p:[-630,776],k:-.11,R:15,h:2,
+    t:'Je kijkt stroomopwaarts. Achter je komt het water via de Marwixpijpen de stad binnen. De bijna rechte loop door het weiland is al op oude kaarten te zien. Op de prent van Haubois staat bij de knik een koe.',
+    let2:'De richting en de knik volgen de prent tot de kaartrand. Verder naar het zuiden is het verloop een landschappelijke schets. De oeverbreedte, het riet en de stroming zijn geschat.',
+    bron:[kaart,['Gemeente Groningen, Grunobuurt, blz. 4','https://erfgoed.groningen.nl/sites/default/files/documents/9.3.1-Grunobuurt.pdf#page=4'],['Gemeente Groningen, Landschapsbiografie','https://gemeente.groningen.nl/file/landschapsbiografie#page=172']],
+    prent:{...haubois,beschrijving:'Zoek onderaan de kaart, iets rechts van het midden, de knik in het water naast de grazende koe.'}}
+]};
+ROUTES.push(poortenroute);

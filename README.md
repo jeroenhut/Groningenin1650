@@ -12,6 +12,10 @@ Er is geen bouwstap: wat in de map staat, is wat er draait.
 
 Bij publicatie zet je voor gewijzigde scripts een nieuw versienummer achter `?v=` in de importmap onderaan `index.html`. Voeg ontbrekende scripts daar op dezelfde manier toe. De ingang `js/start.js` heeft een eigen scriptregel. Zo krijgen bezoekers met een oudere versie in hun browsercache de juiste combinatie van bestanden.
 
+## Zeven stadspoorten en de A
+
+[Begin op de brug voor de Herepoort](https://jeroenhut.github.io/Groningenin1650/?poorten) of [ga meteen naar het Hoornsediep](https://jeroenhut.github.io/Groningenin1650/?aa). Via **Vrij lopen** kun je het gewelf in of langs de oever lopen. Met **Vliegen** volg je het water verder naar het zuiden. De knik staat op de prent van Haubois. Het landschap voorbij de kaartrand is een interpretatie.
+
 ## Wandelen en vergelijken
 
 Kies **Stadswandelingen** op het beginscherm of onder **Tijd en weer**. Je springt per halte naar een beloopbare kijkplek. Kies **Bekijk de prent** om een archiefbeeld te vergelijken en **Hoe weten we dit?** voor de onderbouwing. Met **Vrij lopen** verlaat je de gids. Kies onder **Tijd en weer** een rustige of drukke handelsdag. Dit herlaadt de stad.
@@ -42,6 +46,7 @@ De volledige generator blijft `python gereedschap/stad.py` na `kaart.py`. Met `p
 | Bestand | Wat het doet |
 | --- | --- |
 | `index.html` | Titelscherm, knoppen en opmaak |
+| `js/poortbouw.js`, `js/hoornsediep.js` | Landpoorten, tongewelven en buitenloop van de A |
 | `js/start.js`, `js/gids.js`, `js/routes.js` | Opstarten, wandelingen, bronvergelijking en kaartmodus |
 | `js/erven.js`, `js/gebouwen.js` | Bijzondere gebouwen, de school en de tuin van Munting |
 | `js/handel.js`, `js/taferelen.js` | Handelsvakken en werk op de kade |

@@ -1,3 +1,5 @@
+import { raaktGewelf } from './poortbouw.js';
+import { omtrek } from './hoornsediep.js';
 import { maakGids, bekijkPrent } from './gids.js';
 import { bedrijvigheid } from './handel.js';
 import { peil, ophogen } from './peil.js';
@@ -25,7 +27,7 @@ import { wijs, vulUitleg, PLEK } from './uitleg.js';
 import { maakTaferelen } from './taferelen.js';
 import { startGeluid, zetGeluid, omgeving, stap, klok, geluid, knal, piep } from './geluid.js';
 
-export const VERSIE = 'versie 0.11.0'; for (const e of document.querySelectorAll('.versie')) e.textContent = VERSIE.replace(/^v/, 'V');
+export const VERSIE = 'versie 0.12.0'; for (const e of document.querySelectorAll('.versie')) e.textContent = VERSIE.replace(/^v/, 'V');
 const $ = id => document.getElementById(id), raak = matchMedia('(pointer: coarse)').matches;
 const bewaar = (k, v) => { try { localStorage.setItem('gro1650-' + k, v); } catch { } }, haal = (k, d) => { try { return localStorage.getItem('gro1650-' + k) ?? d; } catch { return d; } };
 
@@ -39,11 +41,13 @@ const meld = (t, p) => { $('stand').textContent = t; $('balk').style.width = p +
 // ---------- botsing: bezette plekken op een raster van een halve meter ----------
 const BX = -1120, BZ = -1080, BW = 2460, BH = 2080, BR = 2, BN = BW * BR, BT = BH * BR, raster = new Uint8Array(BN * BT);
 const bezet = (x, z) => { const i = (x - BX) * BR | 0, j = (z - BZ) * BR | 0; return i < 0 || j < 0 || i >= BN || j >= BT ? true : raster[j * BN + i] > 0; };
+// Lees het rode kanaal. Brugdekken overschrijven water met zwart, zonder
+// afhankelijkheid van samengestelde alpha bij een verschoven canvas.
 function maakRaster(teken) { // in vier delen, dat scheelt geheugen
   const w = BN / 2, h = BT / 2, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true });
-  for (let q = 0; q < 4; q++) { const ox = (q & 1) * w, oy = (q >> 1) * h; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w, h); x.setTransform(BR, 0, 0, BR, -BX * BR - ox, -BZ * BR - oy); x.fillStyle = '#fff'; teken(x); const d = x.getImageData(0, 0, w, h).data; for (let j = 0; j < h; j++) for (let i = 0, k = j * w * 4 + 3, m = (oy + j) * BN + ox; i < w; i++, k += 4, m++) if (d[k] > 100) raster[m] = 1; } }
+  for (let q = 0; q < 4; q++) { const ox = (q & 1) * w, oy = (q >> 1) * h; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w, h); x.setTransform(BR, 0, 0, BR, -BX * BR - ox, -BZ * BR - oy); x.fillStyle = '#fff'; teken(x); const d = x.getImageData(0, 0, w, h).data; for (let j = 0; j < h; j++) for (let i = 0, k = j * w * 4, m = (oy + j) * BN + ox; i < w; i++, k += 4, m++) if (d[k] > 100 && d[k+3] > 100) raster[m] = 1; } }
 const pad = (x, l) => { x.beginPath(); for (const p of l) { p.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.closePath(); } };
-const natTeken = x => { pad(x, [NAT.gracht, NAT.borst]); x.fill('evenodd'); for (const w of [...NAT.water, ...NAT.buiten]) { pad(x, [w.p, ...w.g]); x.fill('evenodd'); } x.globalCompositeOperation = 'destination-out'; vulVlakken(x, NAT.vrij); x.globalCompositeOperation = 'source-over'; };
+const natTeken = x => { pad(x, [NAT.gracht, NAT.borst]); x.fill('evenodd'); for (const w of [...NAT.water, ...NAT.buiten]) { pad(x, [w.p, ...w.g]); x.fill('evenodd'); } x.fillStyle = '#000'; vulVlakken(x, NAT.vrij); };
 const vulVlakken = (x, l) => { x.beginPath(); for (const p of l) { p.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.closePath(); } x.fill(); };
 const opKerkhof = (x, z) => binnen(KAART.kerkhof, x, z) && !bezet(x, z);
 const inProef = (x, z, m = 0) => x > BX + 25 + m && x < BX + BW - 25 - m && z > BZ + 25 + m && z < BZ + BH - 25 - m;
@@ -84,11 +88,13 @@ function maakGrond(info, mon, bots) {
   const v = new THREE.Mesh(g, m); v.receiveShadow = true; scene.add(v);
 }
 let tijVlak = null; // het water dat met eb en vloed meebeweegt
-function maakRand() { // water onder de gaten in de grond, en weiland tot aan de horizon
+function maakRand() {
+  const vorm = (h,marge) => omtrek(h,GM,marge).map(q=>new THREE.Vector2(...q));
+  const waterBodem = G => new THREE.ShapeGeometry(new THREE.Shape(vorm(G/2,1.5))); // water onder de gaten in de grond, en weiland tot aan de horizon
   const tk = document.createElement('canvas'); tk.width = tk.height = 2048; { const x = tk.getContext('2d'), s0 = 2048 / 2360; x.fillStyle = '#000'; x.fillRect(0, 0, 2048, 2048); x.setTransform(s0, 0, 0, s0, 1024 - GM[0] * s0, 1024 - GM[1] * s0); tijMasker(x); } const tijTex = new THREE.CanvasTexture(tk); tijTex.generateMipmaps = false; tijTex.minFilter = THREE.LinearFilter;
-  const maakWater = tij => { const G = 2360, w = new THREE.Mesh(new THREE.PlaneGeometry(G, G).rotateX(-Math.PI / 2).translate(GM[0], WATER, GM[1]), sfeer(new THREE.MeshLambertMaterial({ color: '#2c3a2c' }), { sleutel: 'water' + tij, uniforms: { uTij: { value: tijTex } }, fKaart: `if(${tij ? '' : '-'}(texture2D(uTij,vec2(vW.x-(${GM[0]}.),(${GM[1]}.)-vW.y)/${G}.+.5).r-.5)<0.) discard;`, vPars: 'varying vec2 vW;', vPlek: 'vW=position.xz;', fPars: `varying vec2 vW; uniform sampler2D uTij; float hw(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); } float rw(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hw(i),hw(i+vec2(1,0)),f.x),mix(hw(i+vec2(0,1)),hw(i+vec2(1,1)),f.x),f.y); }`,
-    fEind: `{ float af=length(vNW); vec3 zi=vNW/af; vec2 p=vW*.9; float e=.22, k=.14*(.5+.5*uWind.x)/(1.+af*.012); vec2 t1=vec2(uT*.35,uT*.22),t2=vec2(-uT*.28,uT*.31); float a=rw(p+t1)+rw(p*2.3+t2)*.6, bx=rw(p+vec2(e,0.)+t1)+rw((p+vec2(e,0.))*2.3+t2)*.6, bz=rw(p+vec2(0.,e)+t1)+rw((p+vec2(0.,e))*2.3+t2)*.6; vec3 n=normalize(vec3((a-bx)/e*k,1.,(a-bz)/e*k)); vec3 rv=reflect(zi,n); rv.y=abs(rv.y); float fr=.04+.96*pow(1.-max(dot(-zi,n),0.),4.); vec3 he=mix(uMistKleur*.95,uTop,clamp(rv.y*1.3,0.,1.)); outgoingLight=mix(outgoingLight,he*.8,clamp(fr,0.,.85))+uZonKleur*pow(max(dot(rv,uZon),0.),260.)*2.5*(1.-uNacht); }`.replace('uWind.x', 'uWnd') })); w.material.onBeforeCompile = (oud => s => { oud(s); s.fragmentShader = s.fragmentShader.replace('varying vec2 vW;', 'varying vec2 vW; uniform float uWind;').replace('uWnd', 'uWind'); })(w.material.onBeforeCompile); w.receiveShadow = true; scene.add(w); return w; }; const G = 2360; maakWater(0); tijVlak = maakWater(1); { const bodem = new THREE.Mesh(new THREE.PlaneGeometry(G, G).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#0d1719' })); bodem.position.set(GM[0], -2.75, GM[1]); scene.add(bodem); }
-  const v = new THREE.Shape([[-5000, -5000], [5000, -5000], [5000, 5000], [-5000, 5000]].map(q => new THREE.Vector2(...q))), h = G / 2 - 1; v.holes.push(new THREE.Path([[-h, -h], [-h, h], [h, h], [h, -h]].map(q => new THREE.Vector2(...q)))); const vm = new THREE.Mesh(new THREE.ShapeGeometry(v).rotateX(-Math.PI / 2).translate(GM[0], -.02, GM[1]), sfeer(new THREE.MeshLambertMaterial({ color: '#4d5a2e' }))); scene.add(vm);
+  const maakWater = tij => { const G = 2360, w = new THREE.Mesh(waterBodem(G).rotateX(-Math.PI / 2).translate(GM[0], WATER, GM[1]), sfeer(new THREE.MeshLambertMaterial({ color: '#2c3a2c' }), { sleutel: 'water' + tij, uniforms: { uTij: { value: tijTex } }, fKaart: `if(${tij ? '' : '-'}(texture2D(uTij,vec2(vW.x-(${GM[0]}.),(${GM[1]}.)-vW.y)/${G}.+.5).r-.5)<0.) discard;`, vPars: 'varying vec2 vW;', vPlek: 'vW=position.xz;', fPars: `varying vec2 vW; uniform sampler2D uTij; float hw(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); } float rw(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hw(i),hw(i+vec2(1,0)),f.x),mix(hw(i+vec2(0,1)),hw(i+vec2(1,1)),f.x),f.y); }`,
+    fEind: `{ float af=length(vNW); vec3 zi=vNW/af; vec2 p=vW*.9; if(vW.x < -535. && vW.y > 490.) p.y += .28*uT*smoothstep(490.,525.,vW.y); float e=.22, k=.14*(.5+.5*uWind.x)/(1.+af*.012); vec2 t1=vec2(uT*.35,uT*.22),t2=vec2(-uT*.28,uT*.31); float a=rw(p+t1)+rw(p*2.3+t2)*.6, bx=rw(p+vec2(e,0.)+t1)+rw((p+vec2(e,0.))*2.3+t2)*.6, bz=rw(p+vec2(0.,e)+t1)+rw((p+vec2(0.,e))*2.3+t2)*.6; vec3 n=normalize(vec3((a-bx)/e*k,1.,(a-bz)/e*k)); vec3 rv=reflect(zi,n); rv.y=abs(rv.y); float fr=.04+.96*pow(1.-max(dot(-zi,n),0.),4.); vec3 he=mix(uMistKleur*.95,uTop,clamp(rv.y*1.3,0.,1.)); outgoingLight=mix(outgoingLight,he*.8,clamp(fr,0.,.85))+uZonKleur*pow(max(dot(rv,uZon),0.),260.)*2.5*(1.-uNacht); }`.replace('uWind.x', 'uWnd') })); w.material.onBeforeCompile = (oud => s => { oud(s); s.fragmentShader = s.fragmentShader.replace('varying vec2 vW;', 'varying vec2 vW; uniform float uWind;').replace('uWnd', 'uWind'); })(w.material.onBeforeCompile); w.receiveShadow = true; scene.add(w); return w; }; const G = 2360; maakWater(0); tijVlak = maakWater(1); { const bodem = new THREE.Mesh(new THREE.PlaneGeometry(G, G).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#0d1719' })); bodem.position.set(GM[0], -2.75, GM[1]); scene.add(bodem); }
+  const v = new THREE.Shape([[-5000, -5000], [5000, -5000], [5000, 5000], [-5000, 5000]].map(q => new THREE.Vector2(...q))), h = G / 2 - 1; v.holes.push(new THREE.Path(vorm(h,0))); const vm = new THREE.Mesh(new THREE.ShapeGeometry(v).rotateX(-Math.PI / 2).translate(GM[0], -.02, GM[1]), sfeer(new THREE.MeshLambertMaterial({ color: '#4d5a2e' }))); scene.add(vm);
 }
 // ---------- detail dichtbij: van elke brok huizen staat ver weg een eenvoudige vorm, dichtbij de volledige gevels ----------
 let brokken = [], bezig = null, M = null; let bereik = STARTBEREIK, detailKlaar = false; // auto groeit mee met de snelheid van de computer
@@ -254,7 +260,7 @@ function beweeg(dt, t) {
   const l = Math.hypot(vx, vz); if (l > 1) { vx /= l; vz /= l; } const hard = T.has('ShiftLeft') || T.has('ShiftRight') || ren, si = Math.sin(speler.h), co = Math.cos(speler.h);
   if (S.modus === 'vlieg') { const v = S.snelheid * S.tempo * (hard ? 3 : 1) * klem(.8 + speler.y / 90, .8, 5), ck = Math.cos(speler.k), sk = Math.sin(speler.k), op = (T.has('KeyE') || T.has('Space') ? 1 : 0) - (T.has('KeyQ') || T.has('ControlLeft') ? 1 : 0), dx = (-si * ck * vz + co * vx) * v, dz = (-co * ck * vz - si * vx) * v, dy = (sk * vz + op * .8) * v, e = 1 - Math.exp(-dt * 4.5); speler.vx += (dx - speler.vx) * e; speler.vz += (dz - speler.vz) * e; speler.vy += (dy - speler.vy) * e; speler.x = klem(speler.x + speler.vx * dt, -1900, 2100); speler.z = klem(speler.z + speler.vz * dt, -1900, 1900); speler.y = klem(speler.y + speler.vy * dt, 1.2, 900); if (spil?.p) { spil.p.x += speler.vx * dt; spil.p.z += speler.vz * dt; } zoomStap(dt); speler.y = Math.max(speler.y, peil(speler.x, speler.z) + 1.2); cam.position.set(speler.x, speler.y, speler.z); cam.rotation.set(speler.k, speler.h, 0); speler.gang = 0; return; }
   const te = S.modus === 'paard', top = (te ? (hard ? 24 : 11) : hard ? 11 : 5) * S.tempo, e = 1 - Math.exp(-dt * (te ? 3 : 9)), wx = (-si * vz + co * vx * (te ? .5 : 1)) * top, wz = (-co * vz - si * vx * (te ? .5 : 1)) * top; speler.vx += (wx - speler.vx) * e; speler.vz += (wz - speler.vz) * e;
-  const R = te ? .75 : .36, mag = (x, z) => vrij(x, z, R) && !vest.sperrt(x, z) && inProef(x, z, 5), n = Math.max(1, Math.ceil(Math.hypot(speler.vx, speler.vz) * dt / .22)), ds = dt / n; let nx, nz; // kleine stapjes, anders schiet je bij galop door een tuinmuur
+  const R = te ? .75 : .36, mag = (x, z) => vrij(x, z, R) && !raaktGewelf(POORT,x,z,speler.g,R) && !vest.sperrt(x, z) && inProef(x, z, 5), n = Math.max(1, Math.ceil(Math.hypot(speler.vx, speler.vz) * dt / .22)), ds = dt / n; let nx, nz; // kleine stapjes, anders schiet je bij galop door een tuinmuur
   for (let i = 0; i < n; i++) { nx = speler.x + speler.vx * ds; nz = speler.z + speler.vz * ds; if (mag(nx, nz)) { speler.x = nx; speler.z = nz; } else if (mag(nx, speler.z)) { speler.x = nx; speler.vz *= .5; } else if (mag(speler.x, nz)) { speler.z = nz; speler.vx *= .5; } else { speler.vx *= .3; speler.vz *= .3; break; } } if (!inProef(nx, nz, 5) && t - randMeld > 7) { randMeld = t; hint('Hier houdt de wereld op. De stad ligt achter je.', 5000); }
   const v = Math.min(te ? 11 : 5.4, Math.hypot(speler.vx, speler.vz)); speler.gang = meng(speler.gang, klem(v / (te ? 5 : 2.2)), 1 - Math.exp(-dt * 8)); const oud = speler.fase; speler.fase += dt * (te ? 3 + v * 1.05 : 2 + v * 2.1) * (v > .15 ? 1 : 0); if (Math.floor(oud / Math.PI * (te ? 2 : 1)) !== Math.floor(speler.fase / Math.PI * (te ? 2 : 1))) stap(te, klem(v / 4, .35, 1));
   const bob = Math.abs(Math.sin(speler.fase)) * speler.gang * (te ? .045 + v * .009 : .035), oog = (te ? 2.66 : 1.66) + bob + (speler.g += (hoogte(speler.x, speler.z, speler.g) - speler.g) * (1 - Math.exp(-dt * 12))), rol = Math.sin(speler.fase) * speler.gang * (te ? .006 : .0025);
@@ -277,7 +283,7 @@ function straatnaam() { let n = null, m = S.modus === 'vlieg' ? (speler.y < 40 ?
 // Houd de exacte kijkrichting van een halte, ook als een kraam de beoogde
 // standplaats inneemt. Zoek eerst in de directe omgeving en dan op straat.
 function standplaats([x,z]) {
-  const kan = (x,z) => vrij(x,z,.65) && inProef(x,z,6) && !vest.sperrt(x,z);
+  const kan = (x,z) => vrij(x,z,.65) && !raaktGewelf(POORT,x,z,0,.65) && inProef(x,z,6) && !vest.sperrt(x,z);
   if (kan(x,z)) return [x,z];
   for (let d=.5; d<=8; d+=.5) for (let a=0; a<6.28; a+=.35) {
     const u = x + d*Math.cos(a), v = z + d*Math.sin(a);
@@ -343,3 +349,6 @@ function teken(dt, t) {
 }
 window.GRO = { gids, meting, THREE, bezet, get leven() { return L.leven; }, get vest() { return vest; }, SOORTEN, VAST, figuren, PLEK, toonUitleg, wijsAan, beweeg, stad: { POORT, BRUG }, detail, hoogte, STAD, STRATEN, brokken: () => brokken, telling: () => { const r = []; scene.traverse(m => { if (m.isMesh) { const g = m.geometry, n = (g.index ? g.index.count : g.attributes.position.count) / 3 * (m.count ?? g.instanceCount ?? 1); r.push([Math.round(n), m.count ?? 0, m.castShadow, m.material.customProgramCacheKey?.()]); } }); return r.sort((a, b) => b[0] - a[0]).slice(0, 14); }, S, speler, cam, scene, renderer, U, zetModus, zetTijd, kiesWeer, teken, tijdNaar, bezet, get L() { return L; }, get driehoeken() { return driehoeken; } };
 await bouw(); kiesWeer(S.weer); await meld('', 100); performance.mark('stad-klaar'); document.body.classList.add('klaar'); for (const b of document.querySelectorAll('#titel [data-m]')) b.disabled = false; $('startgids').disabled = false; requestAnimationFrame(lus);
+
+const bestemming = new URL(location.href).searchParams;
+if (bestemming.has('poorten') || bestemming.has('aa')) gids.open();

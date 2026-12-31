@@ -125,3 +125,68 @@ console.log('Samen',droog,'van',totaal,'buiten water.');
 assert.equal(totaal,6000);
 assert.equal(droog,0);
 assert.equal(paden[2].P.length,4,'Houd de A bevaarbaar tot aan de versmalling');
+
+// Het Hoornsediep moet ook buiten het loopgebied én in de verre grond doorlopen.
+const { diep, profiel, omtrek, knik, kaartrand } = await import(bestand('hoornsediep.js'));
+assert.ok(NAT.buiten.includes(diep));
+for(const [x,z] of [knik,kaartrand,STAD.vaart.find(v=>v.n==='A').p.at(-1)]) {
+  assert.ok(Math.abs(profiel(z)[0]-x)<.01);
+}
+const GM=[100,-50], water=omtrek(1180,GM,1.5), gat=omtrek(1179,GM);
+let doorsneden=0;
+for(let z=475;z<=4900;z++) {
+  const [x,r]=profiel(z);
+  assert.ok(r>7 && r<10);
+  for(const dx of [-5,0,5]) {
+    assert.ok(binnen(diep.p,x+dx,z),'Onderbreking van de A op '+z);
+    for(const rand of [water,gat]) assert.ok(binnen(rand,x+dx-GM[0],GM[1]-z));
+  }
+  for(const dx of [-14,14]) assert.ok(!binnen(diep.p,x+dx,z));
+  if(z===475) assert.ok(binnen(NAT.gracht,x,z),'Aansluiting op de gracht');
+  doorsneden++;
+}
+console.log(doorsneden,'dwarsprofielen van het Hoornsediep gecontroleerd.');
+
+// Gebruik de echte poortgeometrie. Alleen de letters op de jaarsteen komen uit
+// een canvas. Vul voor de test de vier textuurcoördinaten van dat vak in.
+const { POORT, hoogte } = await import(bestand('stad.js'));
+const { fronten, bouwPoort, raaktGewelf } = await import(bestand('poortbouw.js'));
+const { nieuweBakken } = await import(bestand('pand.js'));
+const { DEEL } = await import(bestand('verf.js'));
+const { poortenroute } = await import(bestand('routes.js'));
+DEEL.j1621={u0:0,v0:0,u1:1,v1:1};
+assert.equal(POORT.length,7);
+assert.equal(fronten.Heerepoort.b,9);
+assert.equal(fronten.Heerepoort.h,6.7);
+for (const p of POORT) {
+  const halte=poortenroute.haltes.find(h=>h.n===p.n);
+  for (const [pos,v] of [[halte.oog,-17],[halte.p,8]]) {
+    const [x,,z]=p.f(0,0,v);
+    assert.ok(Math.hypot(pos[0]-x,pos[1]-z)<.02,p.n+' kijkrichting');
+  }
+  const b=nieuweBakken(), bots=[];
+  bouwPoort(b,p,(_,a,c,u,v)=>bots.push([a,c,u,v]));
+  const meshes=Object.values(b).filter(bak=>bak.p.length).map(bak=>{
+    assert.ok(bak.p.every(Number.isFinite));
+    return new THREE.Mesh(bak.geometrie(),new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));
+  });
+  for (const u of [-.75,0,.75]) {
+    for(const y of [1.66,2.96]) {
+      const straal=new THREE.Raycaster(new THREE.Vector3(...p.f(u,y,0)),new THREE.Vector3(...p.f.richting(0,0,1)),0,33);
+      assert.equal(straal.intersectObjects(meshes,false).length,0,p.n+' onvrije doorgang');
+    }
+    for(let v=-p.len;v<=31;v+=.5) {
+      const [x,,z]=p.f(u,0,v);
+      assert.ok(NAT.vrij.some(poly=>binnen(poly,x,z)),p.n+' brug of tunnel');
+      assert.ok(!bots.some(([a,c,l,h])=>u>=a && u<=c && v>=l && v<=h));
+      assert.ok(!raaktGewelf(POORT,x,z,0,.75));
+      assert.ok(hoogte(x,z,0)<.31,p.n+' drempel');
+    }
+  }
+  const [x,,z]=p.f(2,0,19);
+  assert.ok(raaktGewelf(POORT,x,z,0,.36) && !raaktGewelf(POORT,x,z,4.6,.36));
+  const omhoog=new THREE.Raycaster(new THREE.Vector3(...p.f(.1,1,18)),new THREE.Vector3(0,1,0));
+  assert.ok(omhoog.intersectObjects(meshes,false)[0]?.distance>2.95,p.n+' gewelf');
+}
+delete DEEL.j1621;
+console.log('Zeven bruggen, poortdoorgangen en gewelven gecontroleerd.');
