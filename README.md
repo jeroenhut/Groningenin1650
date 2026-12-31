@@ -10,6 +10,8 @@ De pagina moet via een webserver openen; dubbelklikken op `index.html` werkt nie
 
 Er is geen bouwstap: wat in de map staat, is wat er draait.
 
+Bij publicatie zet je voor gewijzigde scripts een nieuw versienummer achter `?v=` in de importmap onderaan `index.html`. Voeg ontbrekende scripts daar op dezelfde manier toe. De ingang `js/start.js` heeft een eigen scriptregel. Zo krijgen bezoekers met een oudere versie in hun browsercache de juiste combinatie van bestanden.
+
 ## Wandelen en vergelijken
 
 Kies **Stadswandelingen** op het beginscherm of onder **Tijd en weer**. Je springt per halte naar een beloopbare kijkplek. Kies **Bekijk de prent** om een archiefbeeld te vergelijken en **Hoe weten we dit?** voor de onderbouwing. Met **Vrij lopen** verlaat je de gids. Kies onder **Tijd en weer** een rustige of drukke handelsdag. Dit herlaadt de stad.

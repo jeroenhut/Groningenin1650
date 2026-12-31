@@ -52,6 +52,11 @@ assert.ok(stand.bereik<140 && stand.dpr<1);
 for(let i=0;i<40;i++) stand=regelKwaliteit(stand,16.7,optie);
 assert.ok(stand.bereik>140 && stand.dpr===1);
 const index = readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const { imports } = JSON.parse(index.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]);
+for (const [naam,url] of Object.entries(imports)) {
+  if (naam !== 'three') assert.equal(url.split('?')[0],naam);
+  assert.ok(readFileSync(new URL('../'+url,import.meta.url)).length, url);
+}
 for (const naam of ['main.js','start.js','gids.js']) {
   const bron = readFileSync(new URL(bestand(naam)), 'utf8');
   for(const [,id] of bron.matchAll(/(?:el|\$)\('([a-z0-9-]+)'\)/g)) assert.ok(index.includes('id="'+id+'"'),id);
