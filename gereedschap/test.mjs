@@ -12,6 +12,7 @@ const { naarWereld, naarPrent } = await import(bestand('kaartprojectie.js'));
 const { peil } = await import(bestand('peil.js'));
 const { regelKwaliteit, STARTBEREIK, TITELMARGE, detailStraal } = await import(bestand('kwaliteit.js'));
 const { ROUTES } = await import(bestand('routes.js'));
+const { plaatsNummers } = await import(bestand('gids.js'));
 const { handelsvak, bedrijvigheid, vracht } = await import(bestand('handel.js'));
 assert.equal(STAD.ijking[2].length,47);
 let aantal = 0, max = 0;
@@ -63,7 +64,19 @@ for (const route of ROUTES) for (const q of route.haltes) {
     assert.ok(prenten.includes(q.prent.archief[1]),q.prent.archief[1]);
   }
 }
-console.log('Markt, peil, kwaliteitsherstel, bronnen en haltes in orde.');
+for (const route of ROUTES) {
+  const punten = route.haltes.map(q => naarPrent(...q.oog));
+  for (const breedte of [190,240,280,320,375,430,700,927,1200,1854,3708,7416]) {
+    const nummers = plaatsNummers(punten,breedte);
+    for (const [i,[x,y]] of nummers.entries()) {
+      for (const [u,v] of nummers.slice(0,i)) {
+        assert.ok(Math.hypot(x-u,y-v)>=44, 'Overlappende haltes bij '+breedte+' px');
+      }
+      if (breedte >= 3708) assert.deepEqual([x,y],punten[i].map(v=>v*breedte/2000));
+    }
+  }
+}
+console.log('Markt, peil, kwaliteitsherstel, bronnen en haltes op 12 kaartbreedtes in orde.');
 const THREE = await import('three');
 const { kadeRij } = await import(bestand('reeksen.js'));
 const blok = STAD.blokken.find(b => b.id==='N13');
