@@ -1,15 +1,29 @@
 // Al het geluid wordt ter plekke gemaakt: wind, marktgeroezemoes, stappen, hoeven en de klok.
-let ac, uit, wind, volk, regen;
+let ac, uit, wind, volk, regen, water, volgendeSlag = 0;
 export const geluid = { aan: true };
 function ruis(sec = 3) { const b = ac.createBuffer(1, ac.sampleRate * sec, ac.sampleRate), d = b.getChannelData(0); let l = 0; for (let i = 0; i < d.length; i++) { l = l * .97 + (Math.random() * 2 - 1) * .03; d[i] = l * 9; } return b; }
-function laag(buf, type, f, q, v) { const s = ac.createBufferSource(), fi = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = buf; s.loop = true; fi.type = type; fi.frequency.value = f; fi.Q.value = q; g.gain.value = v; s.connect(fi).connect(g).connect(uit); s.start(); return { g, fi }; }
+function laag(buf, type, f, q, v) { const s = ac.createBufferSource(), fi = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = buf; s.loop = true; fi.type = type; fi.frequency.value = f; fi.Q.value = q; g.gain.value = v; s.connect(fi).connect(g).connect(uit); s.start(); return { g, fi, s }; }
 export function startGeluid() {
   if (ac) { ac.resume(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); uit = ac.createGain(); uit.gain.value = geluid.aan ? .8 : 0; uit.connect(ac.destination);
-  const b = ruis(); wind = laag(b, 'lowpass', 420, .6, .0); regen = laag(b, 'highpass', 1800, .3, 0); volk = [laag(ruis(2.3), 'bandpass', 480, 3, 0), laag(ruis(3.7), 'bandpass', 760, 4, 0), laag(ruis(4.1), 'bandpass', 1150, 5, 0)];
+  const b = ruis(); water = laag(b, 'bandpass', 970, 1.8, 0); wind = laag(b, 'lowpass', 420, .6, .0); regen = laag(b, 'highpass', 1800, .3, 0); volk = [laag(ruis(2.3), 'bandpass', 480, 3, 0), laag(ruis(3.7), 'bandpass', 760, 4, 0), laag(ruis(4.1), 'bandpass', 1150, 5, 0)];
 }
 export function zetGeluid(aan) { geluid.aan = aan; if (ac) uit.gain.setTargetAtTime(aan ? .8 : 0, ac.currentTime, .1); }
-export function omgeving(hoogte, drukte, kracht, nat, dag) {
+export function omgeving(hoogte, drukte, kracht, nat, dag, kade = 100, werf = 100) {
   if (!ac) return; const t = ac.currentTime; wind.g.gain.setTargetAtTime(.05 + kracht * .05 + Math.min(.35, hoogte * .004), t, .6); wind.fi.frequency.setTargetAtTime(300 + kracht * 160 + Math.sin(t * .37) * 120 + hoogte * 2, t, .8); regen.g.gain.setTargetAtTime(nat > .7 ? .22 * (nat - .6) : 0, t, .8);
+  const nabij = Math.max(0, 1-kade/43);
+  water.g.gain.setTargetAtTime(nabij * (.085 + .042*Math.sin(t*1.7)), t, .45);
+  if (geluid.aan && dag > .25 && werf < 58 && t > volgendeSlag) {
+    volgendeSlag = t + (Math.random() < .18 ? 2.8 : .56 + Math.random()*.17);
+    const bron = ac.createBufferSource(), filter = ac.createBiquadFilter(), g = ac.createGain();
+    bron.buffer = water.s.buffer;
+    filter.type = 'bandpass';
+    filter.frequency.value = 650 + Math.random()*90;
+    filter.Q.value = 4;
+    g.gain.setValueAtTime(.8 * (1-werf/58), t);
+    g.gain.exponentialRampToValueAtTime(.0001, t+.14);
+    bron.connect(filter).connect(g).connect(uit);
+    bron.start(t, .2, .15);
+  }
   volk.forEach((l, i) => l.g.gain.setTargetAtTime(drukte * dag * (.16 + .1 * Math.sin(t * (2.1 + i * 1.3) + i * 2)) * Math.max(0, 1 - hoogte / 45), t, .18));
 }
 export function stap(hoef, hard = 1) {

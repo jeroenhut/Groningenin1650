@@ -10,11 +10,40 @@ De pagina moet via een webserver openen; dubbelklikken op `index.html` werkt nie
 
 Er is geen bouwstap: wat in de map staat, is wat er draait.
 
+## Wandelen en vergelijken
+
+Kies **Stadswandelingen** op het beginscherm of onder **Tijd en weer**. Je springt per halte naar een beloopbare kijkplek. Kies **Bekijk de prent** om een archiefbeeld te vergelijken en **Hoe weten we dit?** voor de onderbouwing. Met **Vrij lopen** verlaat je de gids. Kies onder **Tijd en weer** een rustige of drukke handelsdag. Dit herlaadt de stad.
+
+- [De wandelingen op de kaart](https://jeroenhut.github.io/Groningenin1650/?kaart) werken zonder WebGL 2. De kaart opent ook automatisch als 3D niet kan starten.
+- [Een rustige handelsdag in 3D](https://jeroenhut.github.io/Groningenin1650/?rustig) heeft minder kramen en minder marktgeluid.
+
+## Controleren
+
+Met Node.js 24 werkt `npm test` zonder extra pakketten. Dit controleert kaartprojectie, vaardoelen, hoogte bij het water, herstel van de automatische kwaliteit en de bronverwijzingen van de wandelingen. De proef gebruikt de meegeleverde Three.js. De 6.000 vaardoelen zijn verdeeld over drie binnenroutes en beide richtingen. De test omvat geen rompbreedte of doorvaarthoogte.
+
+Voor de uitgebreidere proef met de echte gevelgeometrie is ook een canvas nodig.
+
+    npm install --no-save --package-lock=false @napi-rs/canvas@0.1.100
+    npm run meting
+
+| Volledig opgebouwde selectie in automatisch titelbeeld | Fijne groepen | Geometriebuffers |
+| --- | ---: | ---: |
+| 0.10.1 op desktop, effectief 485 m | 248 | 203,95 MiB |
+| 0.11.0 op desktop, effectief 175 m | 45 | 45,87 MiB |
+
+De berekening telt attributen en indices van de geselecteerde fijne huizen. Overig geheugen, videochip en beeldsnelheid vallen erbuiten. Tijdens het laden geldt ook een tijdslimiet. De resterende details verschijnen tijdens het kijken. In de browser geeft `GRO.meting()` de tijd vanaf navigatie tot het vrijgeven van de knoppen, het aantal geladen detailgroepen en het 95e percentiel van maximaal 180 recente beeldtijden in milliseconden. Metingen worden lokaal bijgehouden.
+
+De volledige generator blijft `python gereedschap/stad.py` na `kaart.py`. Met `python gereedschap/stad.py --projectie` kun je uitsluitend de ijking en afgeleide lijnen verversen op een bestaande ondergrond met dezelfde wal. Bij een gewijzigde bronprent of waterloop moet de volledige generator draaien.
+
 ## Wegwijzer
 
 | Bestand | Wat het doet |
 | --- | --- |
 | `index.html` | Titelscherm, knoppen en opmaak |
+| `js/start.js`, `js/gids.js`, `js/routes.js` | Opstarten, wandelingen, bronvergelijking en kaartmodus |
+| `js/erven.js`, `js/gebouwen.js` | Bijzondere gebouwen, de school en de tuin van Munting |
+| `js/handel.js`, `js/taferelen.js` | Handelsvakken en werk op de kade |
+| `js/kaartprojectie.js`, `js/peil.js`, `js/kwaliteit.js` | Kaarttransformatie, proefprofiel en beeldkwaliteit |
 | `js/main.js` | Opbouw van de wereld, grond, besturing, kaartje, beeldkwaliteit |
 | `js/huizen.js` | Zet huizen, tuinmuren en erven langs de straatranden en verzint gewone panden |
 | `js/reeksen.js` | Huizenrijen die naar een tekening zijn gemaakt, zoals de oostkant van de markt in 1643 |
@@ -42,7 +71,7 @@ Waar we staan en wat er komt: [docs/ONTWIKKELPAD.md](docs/ONTWIKKELPAD.md). Per 
 
 ## Echt en verzonnen
 
-Gevellijnen komen uit de BAG en straatassen uit het Nationaal Wegenbestand (open data via PDOK, opgehaald op 30 december 2026). Waar de oude prent afwijkt, volgt de app de prent, zoals bij de noordkant van de Grote Markt. Waar beide gelijk horen te zijn, ligt de helft van de gevellijnen binnen een meter van nu. De Grote Markt volgt een oude opmeting. De tien huizen aan de oostkant, het raadhuis, het Goudkantoor, de Hoofdwacht, de Martinikerk en -toren en het Prinsenhof zijn naar tekeningen gemaakt (zie `docs/BRONNEN.md`). De andere huizen, de kleuren, de kramen en de mensen zijn verzonnen in de stijl van de tijd.
+Gevellijnen komen uit de BAG en straatassen uit het Nationaal Wegenbestand (open data via PDOK, opgehaald op 30 december 2026). Waar de oude prent afwijkt, volgt de app de prent, zoals bij de noordkant van de Grote Markt. Waar beide gelijk horen te zijn, ligt de helft van de gevellijnen binnen een meter van nu. De Grote Markt volgt een oude opmeting. De tien huizen aan de oostkant, het raadhuis, het Goudkantoor, de Hoofdwacht, de Martinikerk en -toren en het Prinsenhof zijn naar tekeningen gemaakt (zie `docs/BRONNEN.md`). Veel andere huizen, kleuren, kramen en mensen zijn verbeeld. Bij de nieuwe haltes staat welke delen de bronnen ondersteunen en welke zijn geschat.
 
 3D-bibliotheek: [three.js](https://threejs.org) 0.180.0 (MIT, zie `js/three-LICENSE.txt`), meegeleverd in `js/`.
 

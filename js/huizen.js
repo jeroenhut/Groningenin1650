@@ -1,10 +1,12 @@
+import { peil, ophogen } from './peil.js';
 // Huizenblokken: langs elke straatrand komen panden, tuinmuren en daarachter erven.
 import { KAART } from './kaart.js';
 import { STAD } from './stadkaart.js';
 import { wijkVan, VAKKEN } from './wijken.js';
 import { toeval, binnen, kader, rgb, tint, klem, Bak } from './hulp.js';
 import { nieuweBakken, pand, dwars, STEEN, DAK, ZAND, HOUT } from './pand.js';
-import { REEKS } from './reeksen.js';
+import { ERVEN } from './erven.js';
+import { REEKS, kadeRij } from './reeksen.js';
 import { KAMERRIJ, VRIJ } from './oudestad.js';
 
 const S = .5;
@@ -23,7 +25,7 @@ const KLEUR = [['rood', 24], ['bruin', 17], ['donker', 13], ['oranje', 11], ['kl
 const zweem = (k, r) => { const f = r.tussen(.86, 1.12); return [k[0] * f * r.tussen(.97, 1.04), k[1] * f, k[2] * f * r.tussen(.95, 1.05)]; };
 export function ontwerp(r, w, aard, o = {}) { // aard: 0 steeg, 1 straat, 2 markt
   const kn = o.kleur || kiesUit(r, KLEUR), k = zweem(STEEN[kn], r), licht = kn === 'wit' || kn === 'room' || kn === 'oker', it = [], luik = r() * 5 | 0, boog = r.kans(.42);
-  const lagen = o.lagen ?? (aard === 2 ? r.kies([2, 3, 3, 3]) : aard === 1 ? r.kies([1, 2, 2, 2, 3]) : r.kies([1, 1, 1, 2])), kelder = aard === 2 && lagen > 1 ? r.kans(.45) : aard === 1 && r.kans(.12), y0 = kelder ? r.tussen(.6, .95) : r.kans(.5) ? .13 : .3;
+  const lagen = o.lagen ?? (aard === 2 ? r.kies([2, 3, 3, 3]) : aard === 1 ? r.kies([1, 2, 2, 2, 3]) : r.kies([1, 1, 1, 2])), kelder = o.kelder ?? (aard === 2 && lagen > 1 ? r.kans(.45) : aard === 1 && r.kans(.12)), y0 = kelder ? r.tussen(.6, .95) : r.kans(.5) ? .13 : .3;
   const h0 = aard === 2 ? r.tussen(3.2, 3.9) : aard === 1 ? r.tussen(2.9, 3.5) : r.tussen(2.5, 2.9), hv = Array.from({ length: lagen - 1 }, (_, i) => (aard === 2 ? r.tussen(2.8, 3.4) : r.tussen(2.5, 2.9)) * (i === 1 ? .88 : 1)), H = y0 + h0 + hv.reduce((a, q) => a + q, 0) + (lagen === 1 ? r.tussen(.1, .9) : r.tussen(0, .4));
   const assen = n => Array.from({ length: n }, (_, i) => w * (i + .5) / n + (n > 1 ? (i - (n - 1) / 2) * -.08 : 0));
   // begane grond
@@ -115,8 +117,10 @@ const straatPunt = new Map(); for (const s of [...KAART.straten, ...STAD.straten
 const opStraat = R => { const X = R.map(q => q[0]), Z = R.map(q => q[1]); for (let u = Math.floor(Math.min(...X) / 12); u <= Math.floor(Math.max(...X) / 12); u++) for (let v = Math.floor(Math.min(...Z) / 12); v <= Math.floor(Math.max(...Z) / 12); v++) for (const q of straatPunt.get(u * 4096 + v) || []) if (binnen(R, q[0], q[1])) return true; return false; };
 const PER = 34; // panden per brok
 export function bouwBlokken() {
-  const brokken = [], info = { rook: [], lantaarn: [], ton: [], waar: [], muur: [], boom: [], heg: [], bleek: [], aantal: 0 }, r = toeval(1650), rk = info.bezet = [], leegtes = [...STAD.open, ...VRIJ];
+  const brokken = [], info = { rook: [], lantaarn: [], ton: [], waar: [], muur: [], boom: [], heg: [], bleek: [], aantal: 0 }, rk = info.bezet = [], leegtes = [...STAD.open, ...VRIJ, ...ERVEN];
   for (const blok of [...KAART.blokken, ...STAD.blokken]) {
+    // Elke straatwand blijft reproduceerbaar wanneer elders een kavel wijzigt.
+    const r = toeval([...blok.id].reduce((n, c) => Math.imul(n, 31) + c.charCodeAt(0), 1650));
     const nieuw = !!blok.s, p = blok.p, lots = [], taken = [], voor = [], dun = nieuw ? { stad: 0, voor: .1, tuin: .6, bleek: .72, leer: .5 }[blok.s] ?? .3 : 0, drempel = nieuw ? (blok.s === 'stad' ? .22 : blok.s === 'voor' ? .34 : .46) : 0;
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of p) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); }
     for (const q of blok.vrij || []) lots.push(q); const vrijhouden = leegtes.filter(q => q.some(e => e[0] > x0 - 40 && e[0] < x1 + 40 && e[1] > z0 - 40 && e[1] < z1 + 40));
@@ -141,8 +145,9 @@ export function bouwBlokken() {
       if (e.t === 'm') { let u0 = 0; for (let u = 0; u < e.L; u += 3) { const w = Math.min(3, e.L - u), R = voetafdruk(plek(u), w, 1); if (kamR.some(q => overlap(q, R, 0))) { if (u > u0) muren.push([plek(u0), u - u0]); u0 = u + w; } } if (e.L > u0 + .3) muren.push([plek(u0), e.L - u0]); continue; }
       const lang = e.t === 'l'; let s = .05, gat = null;
       const sluit = tot => { if (gat != null && tot - gat > .4) muren.push([plek(gat), tot - gat]); gat = null; };
-      if (REEKS[e.t]) { // panden die naar een tekening zijn gemaakt, op volgorde en op maat
-        const R0 = REEKS[e.t](r), tot = R0.reduce((q, o) => q + (o.vast ? o.w : 0), 0), los = R0.reduce((q, o) => q + (o.vast ? 0 : o.w), 0), sch = Math.min(1.12, (e.L - .1 - tot) / los);
+      const rij = REEKS[e.t] || kadeRij(blok.id, e.a, e.c);
+      if (rij) {
+        const R0 = rij(r), tot = R0.reduce((q, o) => q + (o.vast ? o.w : 0), 0), los = R0.reduce((q, o) => q + (o.vast ? 0 : o.w), 0), sch = Math.min(1.12, (e.L - .1 - tot) / los);
         for (const o of R0) { const w = o.vast ? o.w : o.w * sch, f = plek(s), diepte = o.d || r.tussen(11, 14); let d = diepte; for (const q of [diepte, diepte * .8, 8, 6]) { d = q; if (past(voetafdruk(f, w, q), 1.4)) break; } zet(f, w, d, r2 => [o.dwars, o.maak(w, r2)], true); s += w; }
       }
       while (e.L - s > 3) {
@@ -186,9 +191,45 @@ export function bouwBlokken() {
     voor.forEach(([f, w, d], i) => { if (i % 2) return; const vrijV = v => { const R = voetafdruk(schuif(f, w - .2, v), .4, 1); return heel(R) && vrijR(R, .05) && groenOp(...R[0]) !== 'b'; }; let v = d + .4; for (let stuk = 0; stuk < 3 && v < 55; stuk++) { while (v < 55 && !vrijV(v)) v += 1; let e = v; while (e < 58 && vrijV(e)) e += 1; if (e - v > 3) { const L = e - v, g0 = schuif(f, w - .2, v), a = g0.richting(0, 0, 1), c = g0.richting(-1, 0, 0), o = g0(0, 0, 0), g = kader(o[0], o[2], a[0], a[2], c[0], c[2]), R = voetafdruk(g, L, .3); lots.push(R); info.muur.push(R); if (r.kans(.6)) { const h = r.tussen(1.6, 2.2); los(o[0], o[2], (b, i2, r2) => { const k = zweem(STEEN[r2.kies(['rood', 'donker', 'bruin', 'klooster'])], r2); b.muur.doos(g, 0, L, 0, h, 0, .3, k, { uv: S }); b.hout.doos(g, 0, L, h, h + .1, -.05, .35, ZAND); }); taken.at(-1).muur = [g, L, h]; } else info.heg.push([g, L]); } v = e + 1; } });
     // verdelen in brokken die dicht bij elkaar liggen
     const over = taken.slice(); while (over.length) { const k = over[0]; over.sort((a, b) => Math.hypot(a.x - k.x, a.z - k.z) - Math.hypot(b.x - k.x, b.z - k.z)); const t = over.splice(0, PER * (dun > .4 ? 1.6 : 1) | 0); let mx = 0, mz = 0; for (const q of t) { mx += q.x / t.length; mz += q.z / t.length; } const R = Math.max(...t.map(q => Math.hypot(q.x - mx, q.z - mz))) + 6, laag = new Bak();
-      for (const q of t) { const r2 = toeval(q.zaad); if (q.laag) { const [f, w, d] = q.laag; eenvoudig(laag, f, w, d, { H: 2.8, G: w * .6, k: STEEN.bruin, dak: DAK.oud, sv: 1, top: 'spits' }, false); continue; } if (q.muur) { const [g, L, h] = q.muur; laag.doos(g, 0, L, 0, h, 0, .3, tint(STEEN.bruin, TEGEL * 1.7)); } if (!q.plan) continue; const [dw, o] = q.plan(r2); o.sv = q.d * .45; const u = eenvoudig(laag, q.f, q.w, q.d, o, dw); if (o.schoorsteen !== false && r.kans(.14)) info.rook.push(u.schoorsteen); if (o.straat !== false && r.kans(.12)) info.lantaarn.push(q.f(r.tussen(.5, q.w - .5), 2.8, -.3)); }
-      brokken.push({ x: mx, z: mz, R, laag, teken: function* () { const b = nieuweBakken(), i2 = { rook: [], lantaarn: [], ton: [], waar: [] }; for (const q of t) { yield; const r2 = toeval(q.zaad); if (q.teken) { q.teken(b, i2, r2); continue; } const [dw, o] = q.plan(r2); o.sv = q.d * .45; (dw ? dwars : pand)(b, q.f, q.w, q.d, r2, o, i2); if (!dw && o.balk) balk(b, q.f, q.w / 2, o.balk); }
-        const nul = kader(0, 0, 1, 0, 0, 1), rr = toeval(t[0].zaad + 1); for (const q of i2.ton) { const f = kader(q[0], q[2], 1, 0, 0, 1, q[1]); for (const [y0, y1, a, c] of [[0, .4, .25, .33], [.4, .84, .33, .25]]) b.hout.kolom(f, 0, 0, y0, y1, a, c, 9, rgb('#6a4a30')); } for (const [q, w, d, vk] of i2.waar) uitstal(b, nul, q, w, d, rr, vk); return b; } }); }
+      for (const q of t) {
+        const begin = laag.p.length, r2 = toeval(q.zaad);
+        if (q.laag) {
+          const [f, w, d] = q.laag;
+          eenvoudig(laag, f, w, d, { H: 2.8, G: w * .6, k: STEEN.bruin, dak: DAK.oud, sv: 1, top: 'spits' }, false);
+        } else if (q.muur) {
+          const [g, L, h] = q.muur;
+          laag.doos(g, 0, L, 0, h, 0, .3, tint(STEEN.bruin, TEGEL * 1.7));
+        } else if (q.plan) {
+          const [dw, o] = q.plan(r2), [x,,z] = q.f(q.w / 2, 0, 0);
+          q.peil = peil(x, z);
+          o.sv = q.d * .45;
+          const u = eenvoudig(laag, q.f, q.w, q.d, o, dw);
+          if (o.schoorsteen !== false && r.kans(.14)) info.rook.push(u.schoorsteen);
+          // Een enkele particuliere lamp. Een eigen zaad houdt gevels en erven stabiel.
+          const licht = toeval(q.zaad ^ 1681);
+          if (o.straat !== false && licht.kans(.004)) info.lantaarn.push(q.f(licht.tussen(.5, q.w - .5), 2.8, -.3));
+        }
+        ophogen(laag.p, begin, q.peil);
+      }
+      brokken.push({ x: mx, z: mz, R, laag, teken: function* () {
+        const b = nieuweBakken(), i2 = { rook: [], lantaarn: [], ton: [], waar: [] };
+        const bakken = Object.values(b);
+        for (const q of t) {
+          yield;
+          const r2 = toeval(q.zaad), begin = bakken.map(bak => bak.p.length);
+          if (q.teken) q.teken(b, i2, r2);
+          else {
+            const [dw, o] = q.plan(r2);
+            o.sv = q.d * .45;
+            (dw ? dwars : pand)(b, q.f, q.w, q.d, r2, o, i2);
+            if (!dw && o.balk) balk(b, q.f, q.w / 2, o.balk);
+          }
+          bakken.forEach((bak, i) => ophogen(bak.p, begin[i], q.peil));
+        }
+        const begin = bakken.map(bak => bak.p.length);
+        const nul = kader(0, 0, 1, 0, 0, 1), rr = toeval(t[0].zaad + 1); for (const q of i2.ton) { const f = kader(q[0], q[2], 1, 0, 0, 1, q[1]); for (const [y0, y1, a, c] of [[0, .4, .25, .33], [.4, .84, .33, .25]]) b.hout.kolom(f, 0, 0, y0, y1, a, c, 9, rgb('#6a4a30')); } for (const [q, w, d, vk] of i2.waar) uitstal(b, nul, q, w, d, rr, vk);
+        bakken.forEach((bak, i) => ophogen(bak.p, begin[i]));
+        return b; } }); }
   }
   return { brokken, info };
 }

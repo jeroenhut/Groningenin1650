@@ -53,3 +53,40 @@ const poortgebouw = { w: 14.4, vast: true, dwars: true, d: 10.5, maak: (w, r) =>
 const reeksPoort = () => [poortgebouw];
 const reeksHof = () => [{ ...verzin(8.4, null, { dwars: true, lagen: 2 }), dwars: true, d: 7.5 }, verzin(5.2, 'klok', { lagen: 1 }), verzin(5, 'trap', { lagen: 1 })];
 export const REEKS = { O: reeksOost, N: reeksNoord, K: reeksKreupel, P: reeksPrins, Q: reeksPoort, H: reeksHof };
+
+// Proefwand Hoge der A. Tien *modelkavels* vanaf de A-brug in noordelijke
+// richting. Geen huisnummers of veronderstelde breedtes uit het kadaster.
+// De twee randen buigen met de kade mee. Een breed huis heeft een dwarskap.
+const KADE = [
+  [[9,2,'trap','rood',true],[8,2,'spits','bruin',false,'opslag'],[11,2,'punt','klooster',true],
+   [9,2,'tand','vaal',false,'opslag'],[11.8,2,'spits','donker',true,'dwars']],
+  [[10.5,2,'spits','bruin',true],[8,1,'punt','oranje',false],[10,2,'trap','rood',false,'opslag'],
+   [12,2,'spits','klooster',true,'dwars'],[12.2,2,'trap','bruin',true]]
+];
+export function kadeRij(id, a, b) {
+  if (id !== 'N13' || Math.max(a[0], b[0]) > -530 || Math.abs(a[1]-b[1]) < 45) return null;
+  const rij = KADE[Math.min(a[1],b[1]) > 180 ? 0 : 1];
+  return () => rij.map(([w, lagen, top, kleur, kelder, type]) => ({
+    w, d: type === 'dwars' ? 8 : 13.5, dwars: type === 'dwars',
+    maak(breedte, r) {
+      const o = ontwerp(r, breedte, 1, { lagen, top, kleur, kelder });
+      if (type === 'dwars') {
+        o.items = o.items.filter(i => (i.y ?? 0) < o.H);
+        o.G = 4.3;
+        o.eind = 'spits';
+        delete o.balk;
+      }
+      if (type === 'opslag') {
+        o.items = [{ t:'deur', n:'poort', u:breedte/2, y:.08, w:2.5, h:2.62 }];
+        for (const y of [1.1, 3.8, o.H+.35]) {
+          const hoog = y > o.H;
+          if (y > 2) o.items.push({t:'raam', n:'hat_1', u:breedte/2, y, w:1.55, h:1.6});
+          if (!hoog) for (const u of [breedte*.19, breedte*.81]) o.items.push({t:'raam',n:'hat_2',u,y,w:1.03,h:1.3});
+        }
+        o.balk = o.H + 2.15;
+        o.schoorsteen = false;
+      }
+      return o;
+    }
+  }));
+}

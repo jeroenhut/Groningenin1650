@@ -6,8 +6,8 @@ import { STAD } from './stadkaart.js';
 const HOUT = rgb('#5b452f'), DH = rgb('#3a2b1e'), TEER = rgb('#33241a'), LICHT = rgb('#86704e'), TOUW = rgb('#8a7654'), BRUIN = rgb('#7a4630'), DOEK = rgb('#b3a27f'), F = kader(0, 0, 1, 0, 0, 1);
 
 // ---------- getij ----------
-const vaart = n => STAD.vaart.find(q => q.n === n).p;
-export const VERLAAT = [{ n: 'A', a: [-586.18, 128.7], b: [-580.49, 177.74], t: .56, half: 9.4 }, { n: 'Damsterdiep', a: [459.65, 213.52], b: [498.38, 183.9], t: .37, half: 7.9 }].map(q => { const L = Math.hypot(q.b[0] - q.a[0], q.b[1] - q.a[1]), d = [(q.b[0] - q.a[0]) / L, (q.b[1] - q.a[1]) / L], p = [q.a[0] + d[0] * L * q.t, q.a[1] + d[1] * L * q.t]; return { ...q, d, p }; });
+import { vaart, VERLAAT } from './vaarten.js';
+export { VERLAAT };
 const V0 = VERLAAT[0], V1 = VERLAAT[1], TIJLIJN = [[[V1.a, [V1.p[0] - V1.d[0] * 5.7, V1.p[1] - V1.d[1] * 5.7]], 17], [vaart('Schuitendiep'), 38], [vaart('Loopende Diep'), 40], [vaart('Haven'), 46], [[...vaart('A').slice(0, 5), [V0.p[0] - V0.d[0] * 5.6, V0.p[1] - V0.d[1] * 5.6]], 34]];
 // achter de sluisdeuren staat het water stil
 const STIL = [V0, V1].map(q => [[q.p[0] - q.d[0] * 5.7, q.p[1] - q.d[1] * 5.7], [q.p[0] + q.d[0] * 34, q.p[1] + q.d[1] * 34]]);
@@ -67,7 +67,7 @@ export function maakVloot({ groep, vlakM, mat, figuren, maakMan, maakVrouw, lijs
   const punt = (q, p) => Q.set(...p).applyMatrix4(q.mx); let tel = 0;
   return { schip, stap(dt, cam, tij) { const T = U.uT.value, W = U.uWind.value; tel++;
     for (const q of schip) { if (q.pad) { q.t += q.v * q.z1 * dt; if (q.t < 3) { q.t = 3; q.z1 = 1; } if (q.t > q.pad.L - 3) { q.t = q.pad.L - 3; q.z1 = -1; } const [x, z, dx, dz] = opPad(q.pad, q.t), o = q.soort === 'zeil' ? 3.4 : 1.7, h = Math.atan2(dx * q.z1, dz * q.z1); const X = x - dz * o * q.z1, Z = z + dx * o * q.z1; if (q.h == null) { q.h = h; q.x = X; q.z = Z; } const e = Math.min(1, dt * .8); q.x += (X - q.x) * e; q.z += (Z - q.z) * e; let d = h - q.h; d = Math.atan2(Math.sin(d), Math.cos(d)); q.h += d * Math.min(1, dt * .5); }
-      const ver = (q.x - cam.position.x) ** 2 + (q.z - cam.position.z) ** 2; if (ver > 9e4 && (tel + q.i) % 15 && q.mx) { q.nieuw = false; continue; } q.nieuw = true; const g = q.pad ? 1.4 : 1; O.position.set(q.x, WATER + (q.tij ? tij : 0) + Math.sin(T * .9 + q.ph) * .035 * g, q.z); O.rotation.set(Math.sin(T * .7 + q.ph * 2) * .006 * g, q.h, Math.sin(T * 1.1 + q.ph) * .014 * g * (.5 + W * .5) + (q.soort === 'zeil' ? .05 : 0), 'YXZ'); O.scale.setScalar(q.s); O.updateMatrix(); q.m.setMatrixAt(q.i, O.matrix); (q.mx ??= new THREE.Matrix4()).copy(O.matrix); q.hy = O.position.y; }
+      const ver = (q.x - cam.position.x) ** 2 + (q.z - cam.position.z) ** 2; if (ver > 9e4 && (tel + q.i) % 15 && q.mx) { q.nieuw = false; continue; } q.nieuw = true; const g = q.pad ? 1.4 : 1; O.position.set(q.x, WATER + (q.tij ? tij : 0) + (q.lossing?.stap ?? 0) * .018 + Math.sin(T * .9 + q.ph) * .035 * g, q.z); O.rotation.set(Math.sin(T * .7 + q.ph * 2) * .006 * g, q.h, Math.sin(T * 1.1 + q.ph) * .014 * g * (.5 + W * .5) + (q.soort === 'zeil' ? .05 : 0), 'YXZ'); O.scale.setScalar(q.s); O.updateMatrix(); q.m.setMatrixAt(q.i, O.matrix); (q.mx ??= new THREE.Matrix4()).copy(O.matrix); q.hy = O.position.y; }
     O.rotation.order = 'XYZ'; for (const q of mens) { if (!q.q.nieuw) continue; punt(q.q, q.p); O.position.copy(Q); O.rotation.set(0, q.q.h + q.p[3] + q.h, 0); O.scale.setScalar(q.s); O.updateMatrix(); q.m.setMatrixAt(q.i, O.matrix); }
     trossen.forEach((q, i) => { if (!q.q.nieuw) return; punt(q.q, q.a); const [x, y, z] = q.p, L = Math.hypot(x - Q.x, y - Q.y, z - Q.z); O.position.set((x + Q.x) / 2, (y + Q.y) / 2, (z + Q.z) / 2); O.lookAt(x, y, z); O.scale.set(q.plank ? .5 : .045, q.plank ? .06 : .045, L); O.updateMatrix(); tm.setMatrixAt(i, O.matrix); });
     for (const k in MS) MS[k].instanceMatrix.needsUpdate = true; for (const m of MM) m.instanceMatrix.needsUpdate = true; tm.instanceMatrix.needsUpdate = true; } };

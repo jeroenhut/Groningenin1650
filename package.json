@@ -1,12 +1,14 @@
 {
   "name": "groningen-in-1650",
-  "version": "0.10.1",
+  "version": "0.11.0",
   "private": true,
   "license": "PolyForm-Noncommercial-1.0.0",
   "type": "module",
   "scripts": {
     "start": "npx --yes http-server . -p 8080 -c-1 -o",
-    "kijk": "node gereedschap/kijk.mjs"
+    "kijk": "node gereedschap/kijk.mjs",
+    "test": "node gereedschap/test.mjs",
+    "meting": "node --max-old-space-size=4400 gereedschap/meet-detail.mjs"
   },
   "devDependencies": { "puppeteer-core": "^24.0.0" }
 }

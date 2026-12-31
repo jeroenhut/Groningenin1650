@@ -1,22 +1,19 @@
 # Ontwikkelpad
 
-## Waar zijn we gebleven
-Versie 0.8 heeft de hele stad binnen de wallen. Het centrum rond de Grote Markt is per blok nagelopen; de rest is uit straten en de kaart van Haubois afgeleid en daarna automatisch met huizen gevuld.
+## Huidige versie 0.11.0
 
-## Welke gegevens er nog bij kunnen
-1. **Haubois verder uitlezen.** Tuinen en boomgaarden in de oude stad zijn afgelezen. Nog te doen: grote bijzondere huizen, gangen en stegen, en de tuinen in de stadsuitleg stuk voor stuk.
-2. **Tekeningen die al klaarliggen in `bron/beeldbank/`.** Gasthuizen (Pepergasthuis, Pelstergasthuis, Aduardergasthuis, Jacob en Anna), Academiegebouw, Provinciehuis, West-Indisch Huis, Kleinpoortje en Boteringeboog.
-3. **Panden die er nog staan.** De BAG kent 477 panden met bouwjaar tot en met 1700; bouwjaren zijn vaak schattingen. Gevelfoto's en het monumentenregister kunnen helpen.
-4. **Hoogte.** De Hondsrug loopt door de stad; nu is alles vlak. Bron: Actueel Hoogtebestand Nederland.
-5. **Verdwenen straten en gangen** in het zuiden en oosten, die niet meer in het stratennet van nu zitten.
+De stad binnen de wallen is begaanbaar. Zeven stadspoorten, bruggen, molens, handelsplaatsen, eenkamerwoningen, gasthuizen, Academie, schoolvleugel van de Statenzaal en de tuin van Munting hebben eigen modellen. Voor veel achtererven, tuinen en gewone huizen vult de generator de kaart in. Lees het [logboek](LOGBOEK.md) en de [onderbouwing](BRONNEN.md).
 
-## Leven en sfeer
-- Herkenbare bezigheden, pratende groepjes, betere figuren van dichtbij en een dagritme.
-- Bedrijvigheid op zijn plek: lossen aan de Haven en de A, werk op de scheepswerf en in de leerlooierijen.
-- Stro en sporen op straat, open werkplaatsen, geluid dat van een plek komt.
+## Eerst toetsen
 
-## Bekende punten
-- De buitenste vestingwerken (ravelijnen) ontbreken. De poorten in de wal zijn alle zeven gelijk, naar de tekeningen van Heere- en Oosterpoort uit 1786.
-- Breedte van grachten en hoogte van de wal zijn geschat.
-- Snelheid op een laptop is voor 0.6 nog niet gemeten.
-- Later: 1650 vergelijken met nu.
+1. Maak bij vast weer vergelijkingsbeelden van de negen haltes, de A-poort, de Visserbrug, de Marwixpijpen en de mond van het Damsterdiep. Controleer vanaf de straat én van boven. Bekijk de kades bij hoog- en laagwater.
+2. Meet de eerste bestuurbare stap en de frametijden op een laptop met geïntegreerde grafische chip en op een telefoon. Gebruik dezelfde camerabeweging en resolutie. Controleer de overgang van eenvoudige naar volledige huizen.
+3. Breid het testen van de scheepsdoelen uit naar de hele bewegende romp, de buitenroute en doorvaarthoogte. De huidige test toetst de doelpunten van drie binnenroutes.
+4. Toets het proefprofiel aan actueel maaiveld, archeologische straatlagen, funderingen en kades. Controleer vooral onderdorpels, zijgevels, tuinmuren en schaduw bij overgangen.
+
+## Verder historisch onderzoek
+
+- Controleer de kaartdruk van Haubois en de datering van de oostwand. Een latere kopie van dezelfde prent is geen tweede onafhankelijke waarneming.
+- Zoek bouwhistorische rapporten en perceelgegevens voor de Hoge der A. Geef de modelpanden pas adressen na controle van ligging en bouwfase. Toets ook de percelen van de school en de tuin.
+- Breid de tuin uit met soorten uit Muntings gedrukte catalogus. Onderzoek stegen, verdwenen huizen, buitenste vestingwerken, Sint-Jacobs- en Annagasthuis, Zieken- en Dolhuis en het Klein Poortje.
+- Laat de stand van een loopplank afhangen van het water. Laat de vracht aan boord zichtbaar afnemen en modelleer meer ambachten binnenshuis. Vergelijk op termijn dezelfde haltes met de huidige stad.

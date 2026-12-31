@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Groningen rond 1650</title>
 <meta name="description" content="Loop, rijd paard of vlieg door de hele stad binnen de wallen, met de Martinitoren, de haven, zeven poorten, molens en markt. Opgebouwd uit oude kaarten en tekeningen.">
+<link rel="preload" as="image" href="haubois.jpg">
 <link rel="canonical" href="https://jeroenhut.github.io/Groningenin1650/">
 <meta name="theme-color" content="#0f2b28">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Groningen rond 1650"><meta property="og:locale" content="nl_NL">
@@ -49,7 +50,7 @@ dialog{border:0;border-radius:4px;background:var(--papier);color:#1f2a27;max-wid
   <p>Een herfstdag in de hele stad binnen de wallen. Kies hoe je begint op de Brede Merckt.</p>
   <div class="gebaren"><div><h2>Vliegen</h2><span><svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="5"/><path d="M19 10V3m-3 3 3-3 3 3M19 28v7m-3-3 3 3 3-3M10 19H3m3-3-3 3 3 3M28 19h7m-3-3 3 3-3 3"/></svg>Een vinger: over de stad schuiven</span><span><svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="14" cy="24" r="5"/><circle cx="24" cy="14" r="5"/><path d="M8 30l-5 5m0-5v5h5M30 8l5-5m-5 0h5v5"/></svg>Knijpen: in- en uitzoomen</span><span><svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="12" cy="19" r="5"/><circle cx="26" cy="19" r="5"/><path d="M8 9a15 15 0 0 1 21-1m1-5v6h-6M30 29a15 15 0 0 1-21 1m-1 5v-6h6"/></svg>Met twee vingers: ronddraaien</span><span><svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="12" cy="24" r="5"/><circle cx="26" cy="24" r="5"/><path d="M12 14V4m-4 4 4-4 4 4M26 14V4m-4 4 4-4 4 4"/></svg>Twee vingers op en neer: kantelen</span></div><div><h2>Te voet, te paard</h2><span><svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="5"/><path d="M10 19H3m4-4-4 4 4 4M28 19h7m-4-4 4 4-4 4"/></svg>Een vinger: rondkijken</span><span><svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="12" cy="24" r="5"/><circle cx="26" cy="24" r="5"/><path d="M12 14V4m-4 4 4-4 4 4M26 14V4m-4 4 4-4 4 4"/></svg>Twee vingers omhoog: lopen</span><span><svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="5"/><path d="M8 19a11 11 0 0 1 22 0M3 19a16 16 0 0 1 32 0"/></svg>Tik op de straat: loop erheen</span><span><svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="5"/><path d="M8 19a11 11 0 0 1 22 0M3 19a16 16 0 0 1 32 0"/></svg>Tik op een gebouw: uitleg</span></div></div>
   <div class="keus"><button data-m="loop" disabled>Te voet</button><button data-m="paard" disabled>Te paard</button><button data-m="vlieg" disabled>Vliegend</button></div>
-  <div class="meer"><button data-over>Over deze stad</button><button id="deel">Deel deze stad</button></div>
+  <div class="meer"><button id="startgids" disabled>Stadswandelingen</button><a href="?kaart">Op de kaart</a><button data-over>Over deze stad</button><button id="deel">Deel deze stad</button></div>
   <div class="versie"></div>
   <div id="laad"><i><b id="balk"></b></i><span id="stand">De stad wordt opgebouwd</span></div>
 </main>
@@ -61,6 +62,8 @@ dialog{border:0;border-radius:4px;background:var(--papier);color:#1f2a27;max-wid
   <p>Wallen, grachten, poorten, bruggen, molens en tuinen volgen de stadsplattegrond van Egbert Haubois. Straten en gevellijnen volgen het Groningen van nu, bijgesteld met die kaart. De grote gebouwen zijn getekend naar oude prenten en opmetingen uit de Beeldbank Groningen.</p>
   <h3>Wat verzonnen is</h3>
   <p>De gewone huizen, hun kleuren en winkels, de mensen, het vee en de akkers. Ze passen bij die tijd, maar niemand weet hoe elk huis eruitzag.</p>
+  <h3>Wandelingen</h3>
+  <p>Volg de apotheker naar zijn tuin of daal vanaf de markt af naar de A. Kies per halte de prent en lees welke onderdelen geschat zijn. Het reliëf is een proefprofiel. De kleuren, hoogtes en veel geveldetails zijn een interpretatie.</p>
   <h3>Uitleg in de stad</h3>
   <p>Klik of tik op een markant gebouw. Je leest dan wat het was, waar dat vandaan komt en wat er geschat is.</p>
   <p><a href="https://github.com/jeroenhut/Groningenin1650/blob/main/docs/BRONNEN.md" target="_blank" rel="noopener">Alle bronnen met nummers</a></p>
@@ -97,6 +100,54 @@ input[type=range]{width:100%;height:28px;accent-color:var(--oker);margin:0}selec
 @media (max-height:480px){.raak #hint{bottom:76px}#uitleg{top:12px;max-height:calc(100vh - 24px)}#titel h1{font-size:44px}#titel p{margin-bottom:12px}}
 .slot #modi,.slot #paneel{opacity:.55}
 @media (max-width:760px){#modi button{padding:8px 12px}}
+#titel{overflow-y:auto;justify-content:flex-start}#titel h1{margin-top:auto}
+#titel>*{flex-shrink:0}#titel .meer a,#inh a{align-self:center;color:var(--papier);padding:8px 10px}
+#titel .meer{align-items:center}#titel .meer button:disabled{opacity:.55;cursor:progress}
+#verkenner{position:fixed;right:16px;top:80px;width:min(370px,95vw);max-height:calc(100dvh - 170px);display:grid;z-index:4}
+#verkenner.atlas{inset:0;width:100%;height:100%;max-height:none;grid-template-columns:1fr clamp(335px,32vw,475px);background:var(--diep)}
+#kaartblad{min-height:0;display:grid;grid-template-rows:1fr auto}
+#prentvlak{position:relative;overflow:hidden;min-height:0}
+#prentkaart{position:absolute;aspect-ratio:3000/2608;box-shadow:0 6px 35px #061915}
+#prentfoto{display:block;width:100%;height:100%}
+#spelden button{position:absolute;width:34px;height:34px;min-height:0;padding:0;transform:translate(-50%,-50%);border-radius:50%;border:2px solid var(--papier);box-shadow:0 1px 5px #172a22;font:bold 17px Georgia}
+#spelden [aria-pressed=true]{border:2px solid var(--diep);z-index:1;outline:3px solid var(--papier)}
+#prentvlak .zoom{position:absolute;bottom:10px;left:12px;display:flex;gap:3px;z-index:2}
+.zoom button{width:44px;font-size:22px;border:1px solid #fff9}
+#kaartreden{text-align:center;padding:9px 16px;font-size:16px}
+#gids{background:var(--papier);color:#182f2b;border-radius:5px;max-height:inherit;min-height:0;overflow:auto;overscroll-behavior:contain;padding:16px 21px 0;box-shadow:0 3px 22px #101e2055}
+.atlas #gids{padding:clamp(20px,3vw,44px);border-radius:0;align-content:safe center;font-size:clamp(17px,1.35vw,21px)}
+.gidshoofd,#gids nav{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.gidshoofd{font:italic 20px var(--kop);margin-bottom:10px}
+#gids a,#vergelijk a{color:var(--groen);text-underline-offset:3px}
+#gids button,#gids select,#vergelijk button{color:var(--papier);background:var(--groen)}
+#gids button:hover,#vergelijk button:hover{background:#275c50}
+#gids select{width:100%;font-size:18px}
+#gids #vrij,#gids #bronknop{font:17px var(--schrift);color:var(--groen);background:none;border:1px solid #978d72;padding:6px 11px}
+#gids #bronknop:hover,#gids #vrij:hover{background:#e8ddbe}
+#gids h2{margin:0 0 8px;font:400 clamp(27px,2.4vw,36px)/1.07 var(--kop)}
+#gids p{margin:0 0 12px}#gids #stap,#datering{margin:16px 0 6px;color:#625033;font-style:italic}
+#gids details{border-top:1px solid #cbbf9d;margin-top:12px;padding-top:10px;font-size:16px}
+#gids summary{cursor:pointer;margin-bottom:8px;font-size:18px}
+#gidsbronnen{display:grid;gap:6px}
+#gids nav{border-top:1px solid #cbbf9d;position:sticky;bottom:0;background:var(--papier);padding:11px 0;margin-top:12px}
+#gids button:disabled,.zoom button:disabled{opacity:.55;cursor:default}
+#gids #volgende{background:var(--oker);color:#231f10}
+#vergelijk{max-width:min(920px,94vw);width:100%}#vergelijk form{float:right;margin:0 0 8px 10px}
+#vergelijkbeeld{display:block;width:100%;max-height:55dvh;object-fit:contain}
+#vergelijk #grootbeeld{display:block;clear:both;cursor:zoom-in}
+#paneel.open{z-index:5}
+@media(max-width:760px){
+  #verkenner{top:auto;bottom:0;right:0;width:100%;max-height:48dvh}
+  #verkenner.atlas{grid-template-columns:auto;grid-template-rows:43% 57%}
+  #gids,.atlas #gids{padding:12px 17px 0;align-content:start}
+  #gids nav{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+  #kaartreden{font-size:14px;padding:4px 12px}
+  .gidshoofd{margin-bottom:5px}#gids #stap{margin-top:9px}
+}
+@media(max-height:490px) and (orientation:landscape){
+  #verkenner{top:6px;right:6px;width:325px;max-height:calc(100dvh - 12px)}
+  #verkenner.atlas{inset:0;grid-template-columns:1fr 320px;grid-template-rows:100%}
+}
 </style>
 <div id="scherm" hidden>
   <div id="borden"></div>
@@ -111,6 +162,8 @@ input[type=range]{width:100%;height:28px;accent-color:var(--oker);margin:0}selec
       <label for="tijd"><span class="rij"><span>Tijd van de dag</span><span id="tijdtekst">14:30</span></span><input type="range" id="tijd" min="0" max="23.75" step="0.25" value="14.5"></label>
       <div class="r"><span>Weer</span><div class="vier"><button data-w="helder">Helder</button><button data-w="wolken">Wolken</button><button data-w="mist">Mist</button><button data-w="regen">Regen</button></div></div>
       <label for="beeld">Beeld<select id="beeld"><option value="auto">Automatisch</option><option value="mooi">Zo mooi mogelijk</option><option value="vlot">Zo vlot mogelijk</option></select></label>
+      <button id="vervolggids">Stadswandelingen</button>
+      <a id="marktdag" href="?rustig">Rustige handelsdag (herlaad)</a>
       <button id="saluut">Saluut van de wallen</button>
       <button id="klank" aria-pressed="true">Geluid aan</button>
       <button id="hulpknop" data-hulp>Bediening</button>
@@ -120,7 +173,37 @@ input[type=range]{width:100%;height:28px;accent-color:var(--oker);margin:0}selec
     </div></div>
   <div id="meter"></div>
 </div>
+<div id="verkenner" hidden>
+  <section id="kaartblad" hidden aria-label="Historische plattegrond">
+    <div id="prentvlak">
+      <div id="prentkaart">
+        <img id="prentfoto" alt="Groningen op de stadsprent van Egbert Haubois">
+        <div id="spelden"></div>
+      </div>
+      <div class="zoom"><button id="verderaf" aria-label="Uitzoomen">−</button><button id="dichterbij" aria-label="Inzoomen">+</button></div>
+    </div>
+    <div id="kaartreden" role="status"></div>
+  </section>
+  <section id="gids" aria-label="Stadswandelingen">
+    <div class="gidshoofd"><span>Groningen · 1650</span><button id="vrij">Vrij lopen</button><a id="probeer" hidden href="./">Naar 3D</a></div>
+    <select id="routekeuze" aria-label="Kies een wandeling"></select>
+    <div aria-live="polite" aria-atomic="true">
+      <p id="stap"></p><h2 id="halte"></h2><p id="verhaal"></p>
+    </div>
+    <button id="bronknop">Bekijk de prent</button>
+    <details id="bewijs"><summary>Hoe weten we dit?</summary>
+      <p id="duiding"></p><div id="gidsbronnen"></div>
+    </details>
+    <nav aria-label="Wandeling"><button id="vorige">‹ Terug</button><button id="volgende">Volgende ›</button></nav>
+  </section>
+</div>
+<dialog id="vergelijk" aria-labelledby="prentkop">
+  <form method="dialog"><button>Sluiten</button></form>
+  <h2 id="prentkop"></h2><div id="datering"></div>
+  <a id="grootbeeld" target="_blank" rel="noopener" title="Open de volledige prent"><img id="vergelijkbeeld" alt=""></a>
+  <p id="bijschrift"></p><div id="maker"></div>
+</dialog>
 <script type="importmap">{"imports":{"three":"./js/three.module.min.js"}}</script>
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/start.js"></script>
 </body>
 </html>

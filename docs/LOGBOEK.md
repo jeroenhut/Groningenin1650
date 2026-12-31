@@ -1,5 +1,14 @@
 # Logboek
 
+## 0.11.0 (31 december 2026)
+
+- Twee wandelingen met negen haltes. Volg Hendrik Munting van markt naar kruidentuin of ga via de Vismarkt naar de A en de scheepstimmerwerf. Beide routes werken ook op de kaart zonder WebGL 2. Iedere halte heeft een prent, bronnen en uitleg over de reconstructie.
+- Oude schoolvleugel van de Statenzaal, kruidentuin aan de Rosen straet en tien modelpanden aan de Hoge der A. De buitenste A-poort heeft alleen een gewelf. De latere rechtbank is een woonhuis. De palenrij bij de markt is weg en particuliere lampen zijn schaars.
+- Handelsvakken voor koren, vlees en boter. Via Tijd en weer wissel je tussen een rustige en een drukke handelsdag. De pagina herlaadt om kramen, mensen en botsingen samen te plaatsen. Langs de kade lossen dragers de vracht van hun schip. Overdag hoor je de werf.
+- De vaarroutes, verlaten, wijken en minikaart gebruiken de vaste ijking met 47 punten. De A is bij de Marwixpijpen weer aangesloten op de vaarlijn. Een proefprofiel laat het straatpeil van de binnenstad naar de kades aflopen.
+- De automatische stand begint met 140 m geveldetail. De kaart laadt parallel. Detail en resolutie kunnen herstellen na een trage periode. De zichtafstand van bomen en personen wisselt mee met de gekozen stand.
+- Nieuwe controles met Node 24 via `npm test` en een afzonderlijke geometrieproef via `npm run meting`. Uitleg staat in de [README](../README.md).
+
 ## 0.10.1 (30 december 2026)
 - Het versienummer staat ook op de startpagina en onder Tijd en weer, zodat je het op de telefoon ziet.
 

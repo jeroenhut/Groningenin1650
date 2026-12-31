@@ -11,12 +11,12 @@ De tekeningen komen uit de Beeldbank Groningen, collectie Groninger Archieven. D
 | 0817_10443_0001 | Opstand en plattegrond van Raadhuis en Wijnhuis | Diepte, binnenplaats en indeling |
 | 1173_0067_0066 | Voorgevel met namen eronder | Welk deel het Raadhuis en welk het Wijnhuis was |
 | 1986_20954 | Raadhuis en Wijnhuis van de noordwestkant | Twee topgevels met kogels, borstwering, zuilengang, zijgevel met bordes en leeuwen |
-| 1173_0068_0075 | Markt naar het oosten, 18e eeuw | Westkant van het Wijnhuis, schelpen en lelie-ankers van het Goudkantoor, palen en lage kramen |
+| 1173_0068_0075 | Markt naar het oosten, 18e eeuw | Westkant van het Wijnhuis, schelpen en lelie-ankers van het Goudkantoor en lage kramen |
 | 0817_10127_0001 | Raadhuis van de oostkant, in kleur (Numan) | Lange gevel met zeven vensters, blauw dak, smal renaissancehuis op de hoek |
 | 1173_0068_0083 | Noordkant van de markt en Martinitoren, 18e eeuw | Hoofdwacht met schildwachthuisje en veldstukken, torennissen, gevelrij aan de noordkant |
 | 1173_0130_0048 | Martinikerk en toren van het noorden | Hoogtes van de toren, open kroon, koor met omgang, sacristie, grafdelver |
 | 1986_07383 | Prinsenhof in 1754 | Kapel met spits, poortje in de hofmuur, poortgebouw en huizen ernaast |
-| 1173_0067_0072 | Markt met het latere stadhuis, 19e eeuw | Stoeppalen, tentkramen, honden en kinderen |
+| 1173_0067_0072 | Markt met het latere stadhuis, 19e eeuw | Tentkramen, honden en kinderen |
 | 1785_06061 | Vrijheidsboom, rond 1795 | Silhouet van de noord- en oostkant |
 | (schilderij) | Paardenkeuring op de Grote Markt, rond 1900 | Kleur van de toren, rij paarden met handelaren |
 | (reconstructies van Jeroen) | De tien huizen en het raadhuis in kleur | Alleen kleur en sfeer. Dit is geen historische bron: welke kleur een huis in 1650 had, weten we niet |
@@ -49,10 +49,10 @@ De vorm van molens, bootjes en boerderijen, het linnen op de bleek en de vulling
 | Herepoort: maten en versiering | [Bulletin van het Rijksmuseum](https://bulletin.rijksmuseum.nl/article/download/18054/19652/38047) |
 | A-poort: tot 1657 alleen een gewelf | [J. van den Broek](https://www.vanlauwerstoteems.nl/uploads/1/1/7/1/117136146/apoort_versie_6__opmaak_.pdf) |
 | Achterhuizen: voorhuis, los achterhuis, werkplaats | [Hoge der A (HMDB)](https://www.hmdb.org/m.asp?m=214267) |
-| Gasthuizen, Academiegebouw, West-Indisch Huis, Hof van Justitie | tekeningen in `bron/beeldbank/`, nummers in `js/gebouwen.js` |
+| Gasthuizen, Academiegebouw, West-Indisch Huis, woonhuis aan de Oude Boteringestraat | tekeningen in `bron/beeldbank/`, nummers in `js/gebouwen.js` |
 | Uitleg bij aangeklikte plekken | links per plek in `js/uitleg.js` |
 
-Geschat of verzonnen: de plek van het Hof van Justitie binnen de Oude Boteringestraat, de vorm van Ebbingepoort en Steentilpoort, alle maten van de waterpoorten, welke buurt rijk of arm was op straatniveau, welke winkel waar zat, de indeling van de achterhuizen, de mensen, en welk stuk land akker of weide was.
+Geschat of verzonnen: de plek van het woonhuis binnen de Oude Boteringestraat, de vorm van Ebbingepoort en Steentilpoort, alle maten van de waterpoorten, welke buurt rijk of arm was op straatniveau, welke winkel waar zat, de indeling van de achterhuizen, de mensen, en welk stuk land akker of weide was.
 
 Niet gebouwd omdat de plek of vorm niet bekend is: Sint-Jacobs- en Annagasthuis, Zieken- en Dolhuis, Klein Poortje.
 
@@ -89,3 +89,43 @@ Geschat of verzonnen: hoeveel stadsmuur er in 1650 nog stond, de precieze plek e
 
 ## Overige gegevens
 Zie `README.md`: gevellijnen en straten van nu via PDOK, en de stadsplattegronden van Egbert Haubois en Joan Blaeu.
+
+## De stad omstreeks 1650 in versie 0.11.0
+
+De projectkaart [2376_064](https://hdl.handle.net/21.12105/7adf95bb-7afb-2925-76cd-b9c2a943536d) staat in het eigen beeldoverzicht op circa 1635. De eerdere projectnaam “rond 1643” is geen zekere datering van dit exemplaar. Het [overzicht van de kaartlaag](https://tiles.arcgis.com/tiles/chCSiGO4ORzXeSGk/arcgis/rest/services/Haubois/MapServer?f=html) onderscheidt graveren, uitgeven en latere wijzigingen. De kaart is een vertrekpunt voor de ligging. Ze bewijst niet dat alle getekende gebouwen in 1650 precies zo bestonden.
+
+### Handel, tijd en licht
+
+| Onderdeel | Wat de bron ondersteunt | Keuze voor de reconstructie |
+| --- | --- | --- |
+| [Marktgeschiedenis](https://www.deverhalenvangroningen.nl/alle-verhalen/350-jaar-groninger-markt) | Handel in aparte vakken, formele regeling van de weekmarkt in 1666 | Koren aan de oostwand, vlees tussen Ooster- en Gelkingestraat, boter tot de Herestraat. De diepte van de vakken en het aantal kramen per dag zijn geschat. |
+| [Gemeentelijke tijdlijn, p. 11](https://ruimtevoorjou.groningen.nl/media/1/VLA-RP-L-3032-GroteMarktVOBoek_Rev-3.pdf?v=1721286586#page=11) | Doorlopende natuurstenen afscheiding vanaf 1669, eerste straatlantaarns in 1681 | Geen regelmatige palenrij langs de marktgevels. Enkele particuliere gevellichten en warm licht achter de ramen zijn verbeeld. |
+| [De Rechtspraak](https://www.rechtspraak.nl/organisatie-en-contact/organisatie/rechtbanken/rechtbank-noord-nederland/over-de-rechtbank/gebouwen) en [RUG](https://www.rug.nl/news/2024/11/rug-gebouwen-de-faculteit-rcm-de-oude-rechtbank) | Rechtspraak in het pand aan de Oude Boteringestraat vanaf 1755 | Voornaam woonhuis. De geveltekening 1173_0071_0018 is uit 1774. De bouwfase en de precieze positie aan de straat zijn onzeker. |
+| [KNOB, p. 73](https://bulletin.knob.nl/index.php/knob/nl/issue/download/220/266#page=73) en de studie van Van den Broek hierboven | Verdieping van de buitenste A-poort in 1656 of 1657 | Het gewelf krijgt voorrang boven de schijnbare opbouw op de prent. De oudere Binnen A-poort blijft een aparte toren. |
+
+### De tuin van de apotheker
+
+- [Universiteit van het Noorden, deel 1, p. 145–146](https://pure.rug.nl/ws/portalfiles/portal/626424628/Universiteit_van_het_Noorden1.pdf#page=147) beschrijft Muntings apotheek, zijn aankoop in de Rozenstraat in 1626, openstelling voor studenten in 1642, de gedrukte plantenlijst van 1646 en het geld voor een verwarmde kas in 1656. De apotheek krijgt geen vast huisnummer. De tuin in 1650 krijgt geen verwarmde kas.
+- De [Oude Hortus](https://www.rug.nl/gmw/organisation/addresses-and-opening-hours/building--information/oudehortus) geeft houvast voor de buurt. Het stuk grond in bouwblok N1, de paden, beplanting en het droogrek zijn illustratief. Ook de twee studenten bij het [Academiegebouw](https://www.rug.nl/museum/history/articles/1600-1700) zijn verzonnen.
+- De [provincie](https://www.provinciegroningen.nl/over-groningen/provinciehuis/) dateert de eerste Statenvergadering in de verbouwde school op 16 juni 1602. [Rijksmonument 18559](https://monumentenregister.cultureelerfgoed.nl/monumenten/18559) onderbouwt de lange achtervleugel met verdieping en zadeldak aan de Singelstraat. De plaats in blok B7, breedte, gevelopeningen en inrichting zijn geschat. De prent van Pronk toont het complex ruim een eeuw later.
+
+### Hoge der A
+
+[Geopark De Hondsrug](https://www.dehondsrug.nl/oertoer/rijk-aan-prehistorische-monumenten/) beschrijft het hoogteverschil in de Brugstraat en de hoge en lage kade. De hoogte van 2,4 m in het model is een **proefwaarde** ten opzichte van de kade. Hieruit zijn geen hoogtes ten opzichte van NAP af te leiden. De getijcyclus is versneld. De ladingen, dragers en hun werktijden zijn een verbeelde werkdag.
+
+De volgende tien registerbeschrijvingen dienden als vergelijking voor de straatwand. Ze documenteren verschillende bouwfasen. Huisnummers van nu zijn geen perceelnummers van 1650. Aan de twee westelijke randen van blok N13 staan daarom tien **modelkavels** zonder adreskoppeling. Breedtes, de verdeling tussen pakhuizen en woonhuizen, hijsluiken, kelders en kaprichtingen blijven hypotheses.
+
+| Adres en register | Bruikbare aanwijzing en beperking |
+| --- | --- |
+| [5](https://monumentenregister.cultureelerfgoed.nl/monumenten/18513) | Pakhuis met hijsluiken en zadeldak. De beschrijving dateert deze gevel niet in 1650. |
+| [6](https://monumentenregister.cultureelerfgoed.nl/monumenten/18514) | Hijsluiken en gewijzigde begane grond. De kantoorindeling is buiten beschouwing gelaten. |
+| [7](https://monumentenregister.cultureelerfgoed.nl/monumenten/18515) | Zeventiende-eeuwse schouw en latere details. De schouw dateert de buitenkant niet. |
+| [8](https://monumentenregister.cultureelerfgoed.nl/monumenten/18516) | Kelder onder een pand met negentiende-eeuwse gevel. |
+| [9](https://monumentenregister.cultureelerfgoed.nl/monumenten/18517) | Ook hier een kelder en een jongere gevel. |
+| [12](https://monumentenregister.cultureelerfgoed.nl/monumenten/18518) | Dwarskap en stucwerk van omstreeks 1870. Alleen de variatie in kaprichting inspireerde het model. |
+| [13](https://monumentenregister.cultureelerfgoed.nl/monumenten/18519) | Hijshuisje en pleisterwerk dat oudere onderdelen kan verbergen. |
+| [14](https://monumentenregister.cultureelerfgoed.nl/monumenten/18520) | Kelder, zolder en een gevel van rond 1800. |
+| [16](https://monumentenregister.cultureelerfgoed.nl/monumenten/18521) | Breedte van vijf raamassen. De huidige dakvorm is geen bewijs voor 1650. |
+| [17](https://monumentenregister.cultureelerfgoed.nl/monumenten/18522) | Kelder en negentiende-eeuwse gevelbewerking. |
+
+De afbeeldingen bij de haltes zijn lokale bestanden van de Groninger Archieven. In de app staan datering en archieflink naast de prent. Zie ook het [beeldoverzicht met voorwaarden](../bron/beeldbank/README.md).
