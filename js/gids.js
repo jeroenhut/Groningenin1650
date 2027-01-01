@@ -1,3 +1,4 @@
+import { fronten, gangen } from './zuidfront.js';
 import { ROUTES, poortenroute } from './routes.js';
 import { naarPrent } from './kaartprojectie.js';
 
@@ -16,6 +17,14 @@ export function bekijkPrent(q) {
   el('bijschrift').textContent = p.beschrijving;
   el('datering').textContent = p.datum;
   el('maker').replaceChildren(link(p.archief));
+  const punt=q.speld && naarPrent(...q.speld);
+  el('grootbeeld').classList.toggle('uitsnede',!!punt);
+  if(punt){
+    const focus=punt[0]/20+'% '+punt[1]*150/2608+'%';
+    im.style.objectPosition=focus;
+    im.style.transformOrigin=focus;
+    im.style.transform='translate('+(50-punt[0]/20)+'%,'+(50-punt[1]*150/2608)+'%) scale(4)';
+  } else { im.style.objectPosition=''; im.style.transform=''; }
   im.alt = p.beschrijving;
   im.src = p.beeld;
   el('grootbeeld').href = p.beeld;
@@ -25,6 +34,16 @@ export function bekijkPrent(q) {
 
 // Houd de kijkpunten op hun exacte plaats. Schuif alleen de nummers opzij
 // als ze elkaar op de huidige schaal bedekken, ook op een smal scherm.
+// Op kleine schermen volgt de uitsnede de gekozen halte.
+export const kaartMinimum = route => ({dwingers:390,beren:220,'1672':250})[route.id] || 190;
+function tekenFront(){
+  const lijn=punten=>'M'+punten.map(([x,z])=>naarPrent(x,z).join(',')).join(' L');
+  const pad=gangen.map(lijn).join(' ');
+  for(const id of ['grondwerk','loopgraven'])el(id).setAttribute('d',pad);
+  el('batterijen').setAttribute('d',fronten.map(({x,z,dx,dz})=>lijn(
+    [[-16,-9],[16,-9],[16,9],[-16,9]].map(([u,v])=>[x+dz*u+dx*v,z-dx*u+dz*v])
+  )+'Z').join(' '));
+}
 export function plaatsNummers(plekken, breedte) {
   const punten = plekken.map(p => p && p.map(v => v * breedte / 2000));
   const nummers = punten.map(p => p && [...p]);
@@ -62,8 +81,10 @@ export function maakGids(bezoek) {
   const atlas = !bezoek, paneel = el('verkenner'), keuze = el('routekeuze');
   const zoek = new URL(location.href).searchParams;
   const aa = zoek.has('aa'), poorten = aa || zoek.has('poorten');
-  let nr = poorten ? ROUTES.indexOf(poortenroute) : 0;
-  let stap = aa ? poortenroute.haltes.length-1 : 0, zoom = 1;
+  const speciaal=ROUTES.findIndex(r=>r.id && zoek.has(r.id));
+  let nr = speciaal>=0 ? speciaal : poorten ? ROUTES.indexOf(poortenroute) : 0;
+  let stap = speciaal>=0 ? Math.max(0,Math.min(ROUTES[nr].haltes.length-1,(Number(zoek.get('halte'))|0)-1)) : aa ? poortenroute.haltes.length-1 : 0, zoom = 1;
+  if(atlas && ROUTES[nr].id==='1672')zoom=2;
   const huidig = () => ROUTES[nr].haltes;
   for (const [i, route] of ROUTES.entries()) {
     const optie = document.createElement('option');
@@ -79,13 +100,16 @@ export function maakGids(bezoek) {
   function tekenKaart() {
     const vak = el('prentvlak'), map = el('prentkaart');
     const B = vak.clientWidth, H = vak.clientHeight;
-    const w = Math.max(190, Math.min(B, H * 3000/2608)) * zoom;
-    const plekken = huidig().map(q => naarPrent(...q.oog));
+    const w = Math.max(kaartMinimum(ROUTES[nr]), Math.min(B, H * 3000/2608)) * zoom;
+    const plekken = huidig().map(q => naarPrent(...(q.speld || q.oog)));
     const [x,y] = plekken[stap] ?? [1000,870];
     const plaats = (v, s, q) => s <= v ? (v-s)/2 : Math.max(v-s, Math.min(0,v/2-q*w/2000));
     map.style.width = w + 'px';
     map.style.left = plaats(B,w,x) + 'px';
     map.style.top = plaats(H,w*2608/3000,y) + 'px';
+    const beleg=huidig()[stap].beleg;
+    el('werken').style.display=beleg?'block':'none';
+    if(beleg)tekenFront();
     el('spelden').replaceChildren();
     plaatsNummers(plekken,w).forEach((plek,i) => {
       if (!plek) return;
@@ -114,24 +138,43 @@ export function maakGids(bezoek) {
   function ga(i) {
     const haltes = huidig(), q = haltes[i];
     stap = i;
+    const kies=el('haltekeuze');
+    kies.hidden=ROUTES[nr].id!=='dwingers';
+    if(!kies.hidden){
+      kies.replaceChildren(...haltes.map((h,j)=>{
+        const optie=document.createElement('option');
+        optie.value=String(j);
+        optie.textContent=(j+1)+' · '+h.n;
+        return optie;
+      }));
+      kies.value=String(i);
+      kies.onchange=()=>ga(+kies.value);
+    }
+    el('tijdvak').textContent=q.beleg ? (atlas?'1672 · kaart van vóór het beleg':'1672 · beleg op de stad van 1650') : 'Groningen · 1650';
+    el('front').hidden=!q.beleg;
+    el('salvo').hidden=atlas || !!q.ontzet;
+    if(atlas)el('terug1650').onclick=()=>wissel(ROUTES.indexOf(poortenroute));
+    el('vrij').textContent=q.lucht?'Vrij vliegen':'Vrij lopen';
+    el('bronknop').textContent=q.speld?'Bekijk op de prent':q.beleg?'Bekijk de stad vóór het beleg':'Bekijk de prent';
     paneel.hidden = false;
     el('stap').textContent = 'Halte ' + (i+1) + ' van ' + haltes.length + ' · ' + q.sub;
     el('halte').textContent = q.n;
     el('verhaal').textContent = q.t;
-    el('duiding').textContent = q.let2;
+    el('duiding').textContent = (atlas && q.beleg?'De rode lijnen en blokjes zijn een moderne schets van de loopgraven en batterijen op de oudere kaart. ':'')+q.let2;
     el('bewijs').open = atlas;
     el('gidsbronnen').replaceChildren(...q.bron.map(link));
     el('vorige').disabled = i === 0;
     el('volgende').textContent = i+1 === haltes.length ? 'Andere route' : 'Volgende ›';
     el('gids').scrollTop = 0;
     if (atlas) {
-      el('probeer').href = ROUTES[nr] === poortenroute ? (q.poort ? '?poorten' : '?aa') : './';
+      el('probeer').href = ROUTES[nr].id ? '?'+ROUTES[nr].id+'&halte='+(i+1) : ROUTES[nr] === poortenroute ? (q.poort ? '?poorten' : '?aa') : './';
       tekenKaart();
     }
     else bezoek(q);
   }
   function wissel(i) {
     nr = i;
+    zoom=ROUTES[nr].id==='1672'?2:1;
     keuze.value = String(nr);
     ga(0);
   }
@@ -148,5 +191,5 @@ export function maakGids(bezoek) {
   keuze.onchange = () => wissel(+keuze.value);
   const sluit = () => { paneel.hidden = true; el('doek').focus(); };
   el('vrij').onclick = sluit;
-  return { open: () => ga(stap), sluit, ga, wissel };
+  return { start:speciaal>=0 || poorten, terug:()=>wissel(ROUTES.findIndex(q=>q.id==='dwingers')), open: () => ga(stap), sluit, ga, wissel };
 }

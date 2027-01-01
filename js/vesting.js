@@ -1,5 +1,7 @@
 // De vesting: bedekte weg, ophaalbruggen, kanonnen, kruithuizen, schildwachthuisjes, uitvalspoort en de wacht op de wal.
 // Naar Egbert Haubois (2376_064): zijn "Profyl van de wal, faucebray, graft, brugge, bedeckte wech" bovenaan de kaart en de losse kanonnen op de dwingers.
+import { maakBeleg, batterijvolk } from './beleg.js';
+import { walflora, zetWalflora } from './walflora.js';
 import * as THREE from 'three';
 import { toeval, kader, Bak, rgb, tint, binnen, klem } from './hulp.js';
 import { dwars, deel, STEEN, DAK, ZAND, HOUT, IJZER, STOEP, DONKER } from './pand.js';
@@ -11,8 +13,8 @@ export const ring = d => STAD.wal[0].map((p, i) => { const q = STAD.wal[6][i]; r
 const PRENT = { 2: [323, 687], 3: [301, 597], 4: [401, 584], 12: [733, 413], 13: [776, 339], 14: [851.5, 383], 85: [322, 924], 86: [241, 874], 87: [301.6, 804] };
 const vanPrent = (i, j, k) => { const [A, B, C] = [i, j, k].map(q => PRENT[q]), [a, b, c] = [i, j, k].map(q => STAD.wal[0][q]), D = (B[0] - A[0]) * (C[1] - A[1]) - (C[0] - A[0]) * (B[1] - A[1]); return (x, y) => { const s = ((x - A[0]) * (C[1] - A[1]) - (C[0] - A[0]) * (y - A[1])) / D, t = ((B[0] - A[0]) * (y - A[1]) - (x - A[0]) * (B[1] - A[1])) / D; return [a[0] + (b[0] - a[0]) * s + (c[0] - a[0]) * t, a[1] + (b[1] - a[1]) * s + (c[1] - a[1]) * t]; }; };
 // punt van elke dwinger (hoek van de wal) met zijn naam, en de hoeken waar Haubois een kanon tekent
-export const DWINGER = [[3, 'Boteringedwinger'], [8, 'Ebbingedwinger'], [13, 'Jacobijnerdwinger'], [18, 'Sint-Walburgsdwinger'], [23, 'Sint-Jansdwinger'], [28, 'Poeldwinger'], [33, 'Steentildwinger'], [39, 'Drenckelaarsdwinger'], [44, 'Oosterdwinger'], [49, 'Heredwinger'], [54, 'Oude Rondeelsdwinger'], [59, 'Marwixdwinger'], [64, 'A-dwinger'], [70, 'Kranendwinger'], [76, 'Reitdiepsdwinger'], [81, 'Kruitdwinger'], [86, 'Jatsdwinger']];
-const KANON = [3, 8, 13, 18, 23, 24, 29, 33, 34, 38, 39, 43, 44, 45, 49, 54, 59, 64, 65, 69, 70, 71, 75, 76, 77, 81, 82, 85];
+import { DWINGER, HOEKEN as KANON, naamVan } from './walverhalen.js';
+export { DWINGER };
 
 // ---------- bedekte weg: een pad langs de gracht, een borstwering van aarde en een flauwe helling naar het veld ----------
 const BW_D = [0, .9, 5.6, 6.9, 7.9, 19], BW_Y = [-1.7, .06, .06, 1.35, 1.4, .02];
@@ -33,21 +35,47 @@ export function bouwVesting({ b, info, blokkeer, gras, POORT, ZIJ, open }) {
     if (i % 2 === 0 && MAX[i] > 8 && r.kans(.9)) { const p = opRand(i, 4.9); if (!open(p[0], p[1], 4)) V.boom.push([[p[0], .05, p[1]], r.tussen(3.8, 5.4)]); } }
   // ----- bomen op de voorwal en langs de borstwering, zoals op de doorsnede -----
   const vrijWal = (z, s, d, m) => !z.open.some(o => Math.abs(s - o.s - o.k * d) < o.hw + m), wb = (z, s, d) => [z.a[0] + z.e[0] * s + z.n[0] * d, z.a[1] + z.e[1] * s + z.n[1] * d], bij = (x, z, l, m) => l.some(q => Math.hypot(q[0] - x, q[1] - z) < m);
-  const r17 = ring(17.2), hoek = KANON.map(i => ring(16)[i]); for (const z of ZIJ) for (const [d, y, stap, h0, h1] of [[7.3, .9, 10.5, 3.2, 4.4], [17.6, 4.6, 17, 4.6, 6]]) { const A = ring(d)[z.i], sA = (A[0] - z.a[0]) * z.e[0] + (A[1] - z.a[1]) * z.e[1], B = ring(d)[(z.i + 1) % nW], sB = (B[0] - z.a[0]) * z.e[0] + (B[1] - z.a[1]) * z.e[1]; for (let s = sA + 4; s < sB - 3; s += stap) { const p = wb(z, s, d); if (!vrijWal(z, s, d, 2.5) || (d > 10 && bij(...p, hoek, 9))) continue; V.boom.push([[p[0], y - .1, p[1]], r.tussen(h0, h1)]); } }
+  const beplant=toeval(1617), stukken=ring(16), hoek = KANON.map(i => stukken[i]); for (const z of ZIJ) for (const [d, y, stap, h0, h1] of [[7.3, .9, 10.5, 3.2, 4.4], [17.6, 4.6, 17, 4.6, 6]]) { const A = ring(d)[z.i], sA = (A[0] - z.a[0]) * z.e[0] + (A[1] - z.a[1]) * z.e[1], B = ring(d)[(z.i + 1) % nW], sB = (B[0] - z.a[0]) * z.e[0] + (B[1] - z.a[1]) * z.e[1]; for (let s = sA + 4; s < sB - 3; s += stap * beplant.tussen(.82,1.21)) { const p = wb(z, s, d); if (!vrijWal(z, s, d, 2.5) || bij(...p, hoek, d>10?10:17)) continue; V.boom.push([[p[0], y - .1, p[1]], r.tussen(h0, h1)]); } }
   // ----- kanonnen op een beddinkje van planken, op de hoeken waar Haubois ze tekent -----
-  const c14 = ring(14.2), c30 = ring(30), naamVan = i => DWINGER.reduce((m, q) => { const d = Math.min(Math.abs(q[0] - i), nW - Math.abs(q[0] - i)); return d < m[0] ? [d, q[1]] : m; }, [99, ''])[1];
-  for (const i of KANON) { let n = [c14[i][0] - c30[i][0], c14[i][1] - c30[i][1]]; const L = Math.hypot(...n); n = [n[0] / L, n[1] / L]; const o = [c14[i][0] - n[0] * 3.1, c14[i][1] - n[1] * 3.1], f = kader(o[0], o[1], -n[1], n[0], -n[0], -n[1]); // u opzij, v de stad in
+  const c14 = ring(14.2), c30 = ring(30);
+  const onderhoud=new Set([8,24,44,59,76]);
+  const zuid=new Set([38,39,43,44,45,49,54]);
+  for (const i of KANON) { let n = [c14[i][0] - c30[i][0], c14[i][1] - c30[i][1]]; const L = Math.hypot(...n); n = [n[0] / L, n[1] / L]; const o = [c14[i][0] - n[0] * 3.1, c14[i][1] - n[1] * 3.1];
+    // Op de schouders kijkt het stuk meer langs de aangrenzende wal.
+    const punt=DWINGER.find(([j])=>Math.abs(i-j)===1);
+    if(punt){
+      const flank=ZIJ[i<punt[0]?i-1:i], uit=flank.n;
+      const x=n[0]-.92*uit[0],z=n[1]-.92*uit[1],l=Math.hypot(x,z);
+      n=[x/l,z/l];
+    }
+    const f = kader(o[0], o[1], -n[1], n[0], -n[0], -n[1]); // u opzij, v de stad in
     b.hout.doos(f, -1.9, 1.9, 4.2, 5.2, -1.7, 3.3, tint(HOUT, .95)); for (let v = -1.7; v < 3.2; v += .42) b.hout.doos(f, -1.95, 1.95, 5.2, 5.3, v, v + .39, tint(BALK, r.tussen(.9, 1.35)), { onder: true });
+    if(onderhoud.has(i)){
     for (let a = 0; a < 3; a++) for (let c = 0; c < 3 - a; c++) for (let e = 0; e < 3 - a; e++) { const u = 2.5 + (c + a / 2) * .27, v = .3 + (e + a / 2) * .27, y = 4.62 + a * .2; b.hout.kolom(f, u, v, y, y + .13, .07, .135, 6, IJZER); b.hout.kolom(f, u, v, y + .13, y + .26, .135, .05, 6, IJZER); }
     b.hout.kolom(f, -2.6, 2, 4.6, 5.02, .25, .32, 9, rgb('#75522e')); b.hout.kolom(f, -2.6, 2, 5.02, 5.44, .32, .25, 9, rgb('#664728')); for (const y of [4.72, 5.24]) b.hout.kolom(f, -2.6, 2, y, y + .05, .31, .31, 9, IJZER);
     b.hout.doos(f, -2.35, -2.29, 4.6, 6.9, -.4, -.34, tint(HOUT, 1.5)); b.hout.kolom(f, -2.32, -.37, 6.75, 7.05, .1, .1, 7, rgb('#8a7a60')); b.hout.doos(f, -2.7, -2.65, 4.6, 6.7, -.2, -.15, tint(HOUT, 1.3)); // wisser en aanzetter
-    blokkeer(f, -2, 3.2, -1.8, 3.4); V.kanon.push({ p: [o[0], 5.3, o[1]], h: Math.atan2(n[0], n[1]), n, dw: naamVan(i), i, t: 99 }); const g = f(2.4, 0, 2.6); V.vast.push({ s: 'busschieter', x: g[0], y: 4.6, z: g[2], h: Math.atan2(n[0], n[1]) + r.tussen(-.5, .5) }); }
+    }
+    blokkeer(f, -2, 2, -1.8, 3.4); V.kanon.push({ p: [o[0], 5.3, o[1]], h: Math.atan2(n[0], n[1]), n, dw: naamVan(i), i, t: 99 }); const h=Math.atan2(n[0],n[1]);
+    const man=(u,v,s,beleg,draai)=>{
+      const [x,,z]=f(u,0,v);
+      V.vast.push({s,x,y:4.6,z,h:h+draai,beleg});
+    };
+    if(onderhoud.has(i)||zuid.has(i))man(2.25,3.35,'busschieter',!onderhoud.has(i),1.06);
+    if(zuid.has(i)){
+      man(-2.2,3.6,'busschieter',true,-1.15);
+      man(.66,4.52,'musketier',true,.15);
+      man(-1.3,5.25,'schildwacht',true,-.32);
+    }
+  }
   // ----- schildwachthuisje op de punt van elke dwinger -----
   const c16 = ring(15.6); for (const [i] of DWINGER) { let n = [c14[i][0] - c30[i][0], c14[i][1] - c30[i][1]]; const L = Math.hypot(...n); n = [n[0] / L, n[1] / L]; const m = STAD.wal[0][(i + 1) % nW], a = STAD.wal[0][i], w = [m[0] - a[0], m[1] - a[1]], K = Math.hypot(...w), o = [c16[i][0] + w[0] / K * 5.4, c16[i][1] + w[1] / K * 5.4], z = ZIJ[i], f = kader(o[0], o[1], -z.n[1], z.n[0], z.n[0], z.n[1]);
     b.hout.doos(f, -.62, .62, 4.5, 6.75, -.6, .55, tint(rgb('#4a5a4c'), r.tussen(.85, 1.1))); b.hout.doos(f, -.4, .4, 4.7, 6.5, .54, .57, DONKER); for (const s of [-1, 1]) b.hout.doos(f, s * .62 - .03, s * .62 + .03, 5.8, 6.15, -.25, .1, DONKER); b.hout.kolom(f, 0, 0, 6.75, 7.65, 1.02, .04, 4, tint(HOUT, 1.2), { draai: .785 }); b.hout.kolom(f, 0, 0, 7.6, 7.9, .07, .05, 6, ZAND); blokkeer(f, -.7, .7, -.7, .65);
     const q = f(1.2, 0, .7); V.vast.push({ s: 'schildwacht', x: q[0], y: 4.6, z: q[2], h: Math.atan2(n[0], n[1]) + r.tussen(-.4, .4) }); }
   // ----- patrouilles en wandelaars op de wal: op de doorsnede van Haubois loopt er een man met zijn hond -----
-  const c20 = ring(20.2); for (const [k, z] of ZIJ.entries()) { const a = c20[z.i], c = c20[(z.i + 1) % nW], L = Math.hypot(c[0] - a[0], c[1] - a[1]); if (L < 70 || z.open.some(o => o.n === 'Haven')) continue; const d = STAD.wal[0], p = [a, c]; V.paden.push({ p, y: 4.6, soort: k % 3 ? 'soldaat' : r.kies(['burger', 'heer', 'student', 'dame']), n: k % 3 ? 2 : 1 }); }
+  const c20 = ring(20.2); for (const [k, z] of ZIJ.entries()) { const a = c20[z.i], c = c20[(z.i + 1) % nW], L = Math.hypot(c[0] - a[0], c[1] - a[1]); if (L < 70 || z.open.some(o => o.n === 'Haven')) continue; // Houd beide uiteinden met geschut en schildwachthuisjes vrij.
+    const punt=t=>a.map((v,i)=>v+(c[i]-v)*t/L);
+    const wandelaar=k>5 && k<30 && k%2===0;
+    V.paden.push({p:[punt(10),punt(L-10)],y:4.6,soort:wandelaar?r.kies(['burger','heer','student','dame']):'soldaat',n:wandelaar?1:2}); }
   // ----- kruithuizen: Jatsdwinger 1637, Boteringedwinger 1641 -----
   const huis = (P, A, B, w, d, o, hek) => { const [cx, cz] = P(...A), q = P(...B); let a = [q[0] - cx, q[1] - cz]; const L = Math.hypot(...a); a = [a[0] / L, a[1] / L]; const s = 1, f = kader(cx - a[0] * w / 2 + a[1] * d / 2, cz - a[1] * w / 2 - a[0] * d / 2, a[0], a[1], -a[1], a[0]); const it = []; for (let i = 0; i < o.n; i++) { const u = w * (i + .5) / o.n; it.push(i === (o.n >> 1) ? { t: 'deur', n: 'db_1', u, y: .1, w: 1.3, h: 2.4, laag: true } : { t: 'raam', n: 'bl1', u, y: 1.7, w: .75, h: .95 }, { t: 'raam', n: 'hat_4', u, y: 4.5, w: .85, h: 1.15 }); } it.push({ t: 'band', y: 3.7, h: .16, uit: .06 }, { t: 'tand', y: 6.3 }); dwars(b, f, w, d, r, { H: 6.6, G: 4.6, k: o.k, items: it, dak: DAK.rood, eind: 'trap', straat: false, vrij: true, schoorstenen: [] }, info); blokkeer(f, 0, w, 0, d);
     if (hek) { const l = hek.map(p => P(...p)); l.forEach((p, i) => { const e = l[(i + 1) % l.length], K = Math.hypot(e[0] - p[0], e[1] - p[1]), g = kader(p[0], p[1], (e[0] - p[0]) / K, (e[1] - p[1]) / K, -(e[1] - p[1]) / K, (e[0] - p[0]) / K), gat = i === 1 ? K / 2 : -9; for (let u = 0; u < K; u += .3) { if (Math.abs(u - gat) < 1.5) continue; b.hout.doos(g, u, u + .24, 0, 2.5 + r.tussen(-.08, .08), -.05, .05, tint(HOUT, r.tussen(1, 1.5))); } for (const y of [.7, 1.9]) for (const [u0, u1] of gat < 0 ? [[0, K]] : [[0, gat - 1.5], [gat + 1.5, K]]) { b.hout.doos(g, u0, u1, y, y + .12, .05, .12, HOUT, { onder: true }); blokkeer(g, u0, u1, -.15, .15); } if (gat > 0) for (const s2 of [-1, 1]) { b.hout.doos(g, gat + s2 * 1.6 - .12, gat + s2 * 1.6 + .12, 0, 3, -.12, .12, BALK); const q2 = g(gat + s2 * 2.4, 0, -1); V.vast.push({ s: 'musketier', x: q2[0], z: q2[2], h: r() * 6 }); } }); } return [cx, cz]; };
@@ -60,6 +88,13 @@ export function bouwVesting({ b, info, blokkeer, gras, POORT, ZIJ, open }) {
   { const z = ZIJ[20], s = z.L * .56, f = kader(...wb(z, s, 28.4), z.n[1], -z.n[0], -z.n[0], -z.n[1]); b.muur.doos(f, -2.6, 2.6, 0, 3.5, 0, 5, tint(STEEN.klooster, .95), { uv: S }); b.hout.doos(f, -2.75, 2.75, 3.5, 3.75, -.12, 5, ZAND, { onder: true }); b.hout.doos(f, -1.35, 1.35, 0, 2.75, -.07, .02, ZAND); deel(b, f, 'poort', 0, .02, -.1, { w: 2.2, h: 2.5 }); blokkeer(f, -2.7, 2.7, -.1, 5); V.sortie = wb(z, s, 28); const g = kader(...wb(z, s, 8.4), -z.n[1], z.n[0], z.n[0], z.n[1]); b.muur.doos(g, -2, 2, .8, 3.7, 0, 3, tint(STEEN.klooster, .95), { uv: S }); b.hout.doos(g, -2.1, 2.1, 3.7, 3.9, -.1, 3, ZAND, { onder: true }); deel(b, g, 'poort', 0, .9, -.05, { w: 2, h: 2.4 }); V.vast.push({ s: 'schildwacht', x: f(2, 0, -1.2)[0], z: f(2, 0, -1.2)[2], h: Math.atan2(z.n[0], z.n[1]) }); }
   // ----- wachten buiten de poorten -----
   for (const p of POORT) for (const [u, v, h] of [[3.3, -p.len - 3.4, 1], [-3.2, -p.len - 4.6, 1], [-1.9, 3.6, 1]]) { const q = p.f(u, 0, v), d = p.f.richting(0, 0, -1); V.vast.push({ s: r.kies(['musketier', 'schildwacht']), x: q[0], y: v > 0 ? .3 : 0, z: q[2], h: Math.atan2(d[0], d[2]) + r.tussen(-.3, .3) }); }
+  V.vast.push(...batterijvolk());
+  // Ook op de lage wal blijven de smalle stroken voor het geschut vrij.
+  V.boom=V.boom.filter(([[x,,z]])=>!V.kanon.some(({p,n})=>{
+    const a=x-p[0],b=z-p[2],d=a*n[0]+b*n[1];
+    return d>-3 && d<40 && Math.abs(a*n[1]-b*n[0])<4;
+  }));
+  V.flora=walflora(ZIJ,rand,NORM,open,V.kanon);
   return V;
 }
 
@@ -79,6 +114,7 @@ const R0 = .67;
 
 // ---------- alles wat beweegt ----------
 export function maakVesting({ scene, V, POORT, mat, U, knal, piep, meld, volk, dicht }) {
+  const begroeiing=zetWalflora(scene,mat,V.flora);
   const O = new THREE.Object3D(), kg = kanonVorm(), km = new THREE.InstancedMesh(kg, mat, V.kanon.length); km.castShadow = true; km.receiveShadow = true; km.frustumCulled = false; scene.add(km);
   const zetK = (q, i) => { const terug = q.t < .12 ? q.t / .12 : q.t < 2 ? 1 : klem(1 - (q.t - 2) / 5), d = 1.15 * terug; O.position.set(q.p[0] - q.n[0] * d, q.p[1], q.p[2] - q.n[1] * d); O.rotation.set(0, q.h, 0); O.updateMatrix(); km.setMatrixAt(i, O.matrix); }; V.kanon.forEach(zetK);
   // kruitdamp: wolken die op de rekenkern uitdijen, stijgen en met de wind wegdrijven
@@ -87,18 +123,38 @@ export function maakVesting({ scene, V, POORT, mat, U, knal, piep, meld, volk, d
     fragmentShader: `uniform vec3 uMistKleur; uniform float uNacht; varying vec2 vQ; varying float vA, vF, vZ; float h(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5); } float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y); } void main(){ float r=length(vQ); if(r>1.) discard; if(vZ<0.){ gl_FragColor=vec4(mix(vec3(1.,.36,.05),vec3(1.,.8,.4),pow(1.-r,2.))*1.5,vF*pow(1.-r,.9)); } else { float k=n(vQ*2.3+vZ*31.)*.6+n(vQ*5.+vZ*17.)*.4; float a=vA*smoothstep(1.,.25,r+k*.45-.12)*.62; vec3 c=mix(vec3(.62,.61,.58),uMistKleur*1.5+.08,.55)*(.82+.3*(vQ.y*.5+.5))*(.8+.35*k); gl_FragColor=vec4(c*mix(1.,.35,uNacht),a); }\n #include <tonemapping_fragment>\n #include <colorspace_fragment>\n }` });
   const damp = new THREE.Mesh(dg, dm); damp.frustumCulled = false; damp.renderOrder = 22; scene.add(damp); let nr = 0; const wolk = (p, v, z) => { aP.setXYZW(nr, ...p, U.uT.value); aV.setXYZW(nr, ...v, z); nr = (nr + 1) % N; aP.needsUpdate = aV.needsUpdate = true; };
   const LAAD = 14; const vuur = (q, cam) => { if (q.t < LAAD) return false; q.t = 0; const m = [q.p[0] + q.n[0] * 2, q.p[1] + 1.27, q.p[2] + q.n[1] * 2], w = (a, b) => a + Math.random() * (b - a); wolk(m, [q.n[0] * 5, 0, q.n[1] * 5], -1); for (let i = 0; i < 15; i++) { const s = w(3, 17), z = w(-2, 2) * (.35 + s / 14); wolk(m, [q.n[0] * s - q.n[1] * z, w(-.4, 1.4), q.n[1] * s + q.n[0] * z], w(.35, 1)); } wolk([q.p[0] - q.n[0] * .8, q.p[1] + 1.4, q.p[2] - q.n[1] * .8], [0, 2.2, 0], .22); knal(Math.hypot(m[0] - cam.position.x, m[1] - cam.position.y, m[2] - cam.position.z)); return true; };
+  const beleg=maakBeleg(scene,mat,V.kanon,wolk,vuur,knal);
+  function wisselBeleg(aan,ontzet=false){
+    if(aan===beleg.actief && ontzet===beleg.ontzet)return;
+    // Geef de twee zuidpoorten tijdens het beleg een opgetrokken brug.
+    // Herstel bij vertrek de eerder door de bezoeker gekozen stand.
+    if(aan!==beleg.actief)for(const q of BR)if(['Heerepoort','Oosterpoort'].includes(q.poort)){
+      if(aan)q.oud=q.doel;
+      q.hoek=q.doel=aan?1.3:q.oud;
+      zetB(q);
+      const idx=dicht.indexOf(q);
+      if(q.doel && idx<0)dicht.push(q);
+      if(!q.doel && idx>=0)dicht.splice(idx,1);
+    }
+    ronde=null;
+    beleg.wissel(aan,ontzet);
+    aP.array.fill(-999);
+    aP.needsUpdate=true;
+    V.kanon.forEach((q,i)=>{q.t=99;zetK(q,i);});
+    km.instanceMatrix.needsUpdate=true;
+  }
   // saluut rondom: het ene kanon na het andere, tegen de klok van de wal in
-  let ronde = null; const saluut = () => { if (ronde) return; ronde = { i: 0, t: 0 }; meld('Saluut: alle kanonnen, een voor een rondom de stad', 5000); };
+  let ronde = null; const saluut = () => { if(beleg.actief){meld('Het saluut is beschikbaar in 1650',2600);return;} if (ronde) return; ronde = { i: 0, t: 0 }; meld('Saluut: alle kanonnen, een voor een rondom de stad', 5000); };
   // ophaalbruggen
   const [gk, gh, gc] = klepDelen(), BR = []; for (const p of POORT) for (const v of klepPlek(p)) { const g = new THREE.Group(), o = p.f(0, 0, v), d = p.f.richting(0, 0, 1), k = new THREE.Mesh(gk, mat), h = new THREE.Mesh(gh, mat), c = new THREE.Mesh(gc, mat); g.position.set(o[0], 0, o[2]); g.rotation.y = Math.atan2(d[0], d[2]); k.position.y = .24; h.position.y = 6.04; for (const m of [k, h, c]) { m.castShadow = m.receiveShadow = true; g.add(m); } scene.add(g); const mid = p.f(0, 0, v - KLEP / 2); BR.push({ poort: p.n, g, k, h, c, x: mid[0], z: mid[2], d: [d[0], d[2]], f: p.f, v, hoek: 0, doel: 0 }); }
   const zetB = q => { const a = q.hoek; q.k.rotation.x = q.h.rotation.x = a; q.c.position.set(0, 6.04 + Math.sin(a) * KLEP, -Math.cos(a) * KLEP); }; BR.forEach(zetB);
   const vanPoort = n => BR.filter(q => q.poort === n), opKlep = (q, x, z, m) => { const dx = x - q.x, dz = z - q.z, v = dx * q.d[0] + dz * q.d[1], u = dx * q.d[1] - dz * q.d[0]; return Math.abs(v) < KLEP / 2 + m && Math.abs(u) < 3.4; };
   const brug = (n, speler) => { const l = vanPoort(n), op = l[0].doel === 0; if (op && speler && l.some(q => opKlep(q, speler.x, speler.z, .6))) { meld('Loop eerst van de klep af, dan gaat de brug omhoog', 3500); return; } for (const q of l) { q.doel = op ? 1.3 : 0; const i = dicht.indexOf(q); if (op && i < 0) dicht.push(q); } meld(op ? `${n}: de ophaalbruggen gaan omhoog` : `${n}: de ophaalbruggen gaan neer`, 3500); };
   const staatOp = n => vanPoort(n)[0].doel > 0;
-  const sperrt = (x, z) => dicht.some(q => q.hoek > .02 && opKlep(q, x, z, .4));
+  const sperrt = (x, z) => beleg.blokkeert(x,z) || dicht.some(q => q.hoek > .02 && opKlep(q, x, z, .4));
   let geknars = 0;
-  const stap = (dt, cam) => { let w = false; V.kanon.forEach((q, i) => { if (q.t < 60) { q.t += dt; if (q.t < 8) { zetK(q, i); w = true; } } }); if (w) km.instanceMatrix.needsUpdate = true;
+  const stap = (dt, cam) => { begroeiing(cam.position); beleg.stap(dt,cam); let w = false; V.kanon.forEach((q, i) => { if (q.t < 60) { q.t += dt; if (q.t < 8) { zetK(q, i); w = true; } } }); if (w) km.instanceMatrix.needsUpdate = true;
     if (ronde) { ronde.t -= dt; if (ronde.t <= 0) { vuur(V.kanon[ronde.i], cam); ronde.t = .75; if (++ronde.i >= V.kanon.length) ronde = null; } }
     geknars -= dt; for (const q of BR) { if (q.hoek === q.doel) continue; if (q.doel > 0 && q.hoek === 0 && volk().some(p => p.x != null && opKlep(q, p.x, p.z, p.k ? 5.5 : 1))) continue; const s = dt * .24; q.hoek = q.doel > q.hoek ? Math.min(q.doel, q.hoek + s) : Math.max(q.doel, q.hoek - s); zetB(q); if (geknars <= 0) { geknars = .55; piep(Math.hypot(q.x - cam.position.x, cam.position.y, q.z - cam.position.z)); } if (q.hoek === 0) { const i = dicht.indexOf(q); if (i >= 0) dicht.splice(i, 1); } } };
-  return { vuur, saluut, brug, staatOp, sperrt, stap, BR, LAAD, kanon: V.kanon };
+  return { beleg, wisselBeleg, vuur, saluut, brug, staatOp, sperrt, stap, BR, LAAD, kanon: V.kanon };
 }

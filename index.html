@@ -50,7 +50,7 @@ dialog{border:0;border-radius:4px;background:var(--papier);color:#1f2a27;max-wid
   <p>Een herfstdag in de hele stad binnen de wallen. Kies hoe je begint op de Brede Merckt.</p>
   <div class="gebaren"><div><h2>Vliegen</h2><span><svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="5"/><path d="M19 10V3m-3 3 3-3 3 3M19 28v7m-3-3 3 3 3-3M10 19H3m3-3-3 3 3 3M28 19h7m-3-3 3 3-3 3"/></svg>Een vinger: over de stad schuiven</span><span><svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="14" cy="24" r="5"/><circle cx="24" cy="14" r="5"/><path d="M8 30l-5 5m0-5v5h5M30 8l5-5m-5 0h5v5"/></svg>Knijpen: in- en uitzoomen</span><span><svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="12" cy="19" r="5"/><circle cx="26" cy="19" r="5"/><path d="M8 9a15 15 0 0 1 21-1m1-5v6h-6M30 29a15 15 0 0 1-21 1m-1 5v-6h6"/></svg>Met twee vingers: ronddraaien</span><span><svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="12" cy="24" r="5"/><circle cx="26" cy="24" r="5"/><path d="M12 14V4m-4 4 4-4 4 4M26 14V4m-4 4 4-4 4 4"/></svg>Twee vingers op en neer: kantelen</span></div><div><h2>Te voet, te paard</h2><span><svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="5"/><path d="M10 19H3m4-4-4 4 4 4M28 19h7m-4-4 4 4-4 4"/></svg>Een vinger: rondkijken</span><span><svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="12" cy="24" r="5"/><circle cx="26" cy="24" r="5"/><path d="M12 14V4m-4 4 4-4 4 4M26 14V4m-4 4 4-4 4 4"/></svg>Twee vingers omhoog: lopen</span><span><svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="5"/><path d="M8 19a11 11 0 0 1 22 0M3 19a16 16 0 0 1 32 0"/></svg>Tik op de straat: loop erheen</span><span><svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="5"/><path d="M8 19a11 11 0 0 1 22 0M3 19a16 16 0 0 1 32 0"/></svg>Tik op een gebouw: uitleg</span></div></div>
   <div class="keus"><button data-m="loop" disabled>Te voet</button><button data-m="paard" disabled>Te paard</button><button data-m="vlieg" disabled>Vliegend</button></div>
-  <div class="meer"><button id="startgids" disabled>Stadswandelingen</button><a href="?kaart">Op de kaart</a><button data-over>Over deze stad</button><button id="deel">Deel deze stad</button></div>
+  <div class="meer"><button id="startgids" disabled>Stadswandelingen</button><a href="?dwingers">De dwingers</a><a href="?1672">Beleg van 1672</a><a href="?kaart">Op de kaart</a><button data-over>Over deze stad</button><button id="deel">Deel deze stad</button></div>
   <div class="versie"></div>
   <div id="laad"><i><b id="balk"></b></i><span id="stand">De stad wordt opgebouwd</span></div>
 </main>
@@ -108,6 +108,7 @@ input[type=range]{width:100%;height:28px;accent-color:var(--oker);margin:0}selec
 #kaartblad{min-height:0;display:grid;grid-template-rows:1fr auto}
 #prentvlak{position:relative;overflow:hidden;min-height:0}
 #prentkaart{position:absolute;aspect-ratio:3000/2608;box-shadow:0 6px 35px #061915}
+#werken{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #prentfoto{display:block;width:100%;height:100%}
 #spelden button{position:absolute;width:34px;height:34px;min-height:0;padding:0;transform:translate(-50%,-50%);border-radius:50%;border:2px solid var(--papier);box-shadow:0 1px 5px #172a22;font:bold 17px Georgia}
 #spelden [aria-pressed=true]{border:2px solid var(--diep);z-index:1;outline:3px solid var(--papier)}
@@ -138,6 +139,14 @@ input[type=range]{width:100%;height:28px;accent-color:var(--oker);margin:0}selec
 #vergelijkbeeld{display:block;width:100%;max-height:55dvh;object-fit:contain}
 #vergelijk #grootbeeld{display:block;clear:both;cursor:zoom-in}
 #paneel.open{z-index:5}
+#belegstatus{position:absolute;left:50%;transform:translateX(-50%);top:62px;background:#783923;color:#fff4da;z-index:2;white-space:nowrap;font-size:16px;padding:8px 14px}
+#front{margin-bottom:10px}
+#front button{font-size:16px;margin:2px 0}
+#front #salvo{background:#783923}
+#vergelijk #grootbeeld.uitsnede{height:min(47dvh,410px);overflow:hidden;background:#d8c8a9}
+#vergelijk .uitsnede #vergelijkbeeld{height:100%;object-fit:cover;transform:scale(4)}
+#gids #haltekeuze{margin-top:7px;background:#f9f1dc;color:var(--groen);border:1px solid #a79877}
+
 @media(max-width:760px){
   #verkenner{top:auto;bottom:0;right:0;width:100%;max-height:48dvh}
   #verkenner.atlas{grid-template-columns:auto;grid-template-rows:43% 57%}
@@ -152,6 +161,7 @@ input[type=range]{width:100%;height:28px;accent-color:var(--oker);margin:0}selec
 }
 </style>
 <div id="scherm" hidden>
+  <button id="belegstatus" hidden>1672 · Terug naar 1650</button>
   <div id="borden"></div>
   <div id="straat" aria-live="polite"><b></b><span></span></div>
   <div id="kaartvak"><canvas id="kaartje" title="Kaart vergroten (M)"></canvas><button id="kaartknop">Kaart</button></div>
@@ -180,18 +190,24 @@ input[type=range]{width:100%;height:28px;accent-color:var(--oker);margin:0}selec
     <div id="prentvlak">
       <div id="prentkaart">
         <img id="prentfoto" alt="Groningen op de stadsprent van Egbert Haubois">
-        <div id="spelden"></div>
+        <svg id="werken" viewBox="0 0 2000 1738.667" aria-label="Schets van de naderingsloopgraven en batterijen in 1672" style="display:none">
+          <path id="grondwerk" fill="none" stroke="#fff4cc" stroke-width="9"/>
+          <path id="loopgraven" fill="none" stroke="#8a3722" stroke-width="4"/>
+          <path id="batterijen" fill="#8a3722" stroke="#fff4cc" stroke-width="3"/>
+        </svg><div id="spelden"></div>
       </div>
       <div class="zoom"><button id="verderaf" aria-label="Uitzoomen">−</button><button id="dichterbij" aria-label="Inzoomen">+</button></div>
     </div>
     <div id="kaartreden" role="status"></div>
   </section>
   <section id="gids" aria-label="Stadswandelingen">
-    <div class="gidshoofd"><span>Groningen · 1650</span><button id="vrij">Vrij lopen</button><a id="probeer" hidden href="./">Naar 3D</a></div>
+    <div class="gidshoofd"><span id="tijdvak">Groningen · 1650</span><button id="vrij">Vrij lopen</button><a id="probeer" hidden href="./">Naar 3D</a></div>
     <select id="routekeuze" aria-label="Kies een wandeling"></select>
+    <select id="haltekeuze" hidden aria-label="Kies een dwinger"></select>
     <div aria-live="polite" aria-atomic="true">
       <p id="stap"></p><h2 id="halte"></h2><p id="verhaal"></p>
     </div>
+    <div id="front" hidden><button id="salvo" aria-pressed="false">Start beschieting</button><button id="terug1650">Terug naar 1650</button></div>
     <button id="bronknop">Bekijk de prent</button>
     <details id="bewijs"><summary>Hoe weten we dit?</summary>
       <p id="duiding"></p><div id="gidsbronnen"></div>
@@ -208,32 +224,37 @@ input[type=range]{width:100%;height:28px;accent-color:var(--oker);margin:0}selec
 <script type="importmap">
 {
   "imports": {
-    "./js/hoornsediep.js": "./js/hoornsediep.js?v=0.12.0",
-    "./js/poortbouw.js": "./js/poortbouw.js?v=0.12.0",
+    "./js/zuidfront.js": "./js/zuidfront.js?v=0.13.0",
+    "./js/walverhalen.js": "./js/walverhalen.js?v=0.13.0",
+    "./js/vesting.js": "./js/vesting.js?v=0.13.0",
+    "./js/walflora.js": "./js/walflora.js?v=0.13.0",
+    "./js/beleg.js": "./js/beleg.js?v=0.13.0",
+    "./js/hoornsediep.js": "./js/hoornsediep.js?v=0.13.0",
+    "./js/poortbouw.js": "./js/poortbouw.js?v=0.13.0",
     "three": "./js/three.module.min.js",
-    "./js/erven.js": "./js/erven.js?v=0.12.0",
-    "./js/figuren.js": "./js/figuren.js?v=0.12.0",
-    "./js/gebouwen.js": "./js/gebouwen.js?v=0.12.0",
-    "./js/geluid.js": "./js/geluid.js?v=0.12.0",
-    "./js/gids.js": "./js/gids.js?v=0.12.0",
-    "./js/handel.js": "./js/handel.js?v=0.12.0",
-    "./js/huizen.js": "./js/huizen.js?v=0.12.0",
-    "./js/kaartprojectie.js": "./js/kaartprojectie.js?v=0.12.0",
-    "./js/kwaliteit.js": "./js/kwaliteit.js?v=0.12.0",
-    "./js/leven.js": "./js/leven.js?v=0.12.0",
-    "./js/main.js": "./js/main.js?v=0.12.0",
-    "./js/peil.js": "./js/peil.js?v=0.12.0",
-    "./js/reeksen.js": "./js/reeksen.js?v=0.12.0",
-    "./js/routes.js": "./js/routes.js?v=0.12.0",
-    "./js/schepen.js": "./js/schepen.js?v=0.12.0",
-    "./js/stad.js": "./js/stad.js?v=0.12.0",
-    "./js/stadkaart.js": "./js/stadkaart.js?v=0.12.0",
-    "./js/taferelen.js": "./js/taferelen.js?v=0.12.0",
-    "./js/uitleg.js": "./js/uitleg.js?v=0.12.0",
-    "./js/vaarten.js": "./js/vaarten.js?v=0.12.0"
+    "./js/erven.js": "./js/erven.js?v=0.13.0",
+    "./js/figuren.js": "./js/figuren.js?v=0.13.0",
+    "./js/gebouwen.js": "./js/gebouwen.js?v=0.13.0",
+    "./js/geluid.js": "./js/geluid.js?v=0.13.0",
+    "./js/gids.js": "./js/gids.js?v=0.13.0",
+    "./js/handel.js": "./js/handel.js?v=0.13.0",
+    "./js/huizen.js": "./js/huizen.js?v=0.13.0",
+    "./js/kaartprojectie.js": "./js/kaartprojectie.js?v=0.13.0",
+    "./js/kwaliteit.js": "./js/kwaliteit.js?v=0.13.0",
+    "./js/leven.js": "./js/leven.js?v=0.13.0",
+    "./js/main.js": "./js/main.js?v=0.13.0",
+    "./js/peil.js": "./js/peil.js?v=0.13.0",
+    "./js/reeksen.js": "./js/reeksen.js?v=0.13.0",
+    "./js/routes.js": "./js/routes.js?v=0.13.0",
+    "./js/schepen.js": "./js/schepen.js?v=0.13.0",
+    "./js/stad.js": "./js/stad.js?v=0.13.0",
+    "./js/stadkaart.js": "./js/stadkaart.js?v=0.13.0",
+    "./js/taferelen.js": "./js/taferelen.js?v=0.13.0",
+    "./js/uitleg.js": "./js/uitleg.js?v=0.13.0",
+    "./js/vaarten.js": "./js/vaarten.js?v=0.13.0"
   }
 }
 </script>
-<script type="module" src="js/start.js?v=0.12.0"></script>
+<script type="module" src="js/start.js?v=0.13.0"></script>
 </body>
 </html>

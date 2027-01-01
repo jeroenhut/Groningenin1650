@@ -12,7 +12,7 @@ const { naarWereld, naarPrent } = await import(bestand('kaartprojectie.js'));
 const { peil } = await import(bestand('peil.js'));
 const { regelKwaliteit, STARTBEREIK, TITELMARGE, detailStraal } = await import(bestand('kwaliteit.js'));
 const { ROUTES } = await import(bestand('routes.js'));
-const { plaatsNummers } = await import(bestand('gids.js'));
+const { plaatsNummers, kaartMinimum } = await import(bestand('gids.js'));
 const { handelsvak, bedrijvigheid, vracht } = await import(bestand('handel.js'));
 assert.equal(STAD.ijking[2].length,47);
 let aantal = 0, max = 0;
@@ -70,9 +70,9 @@ for (const route of ROUTES) for (const q of route.haltes) {
   }
 }
 for (const route of ROUTES) {
-  const punten = route.haltes.map(q => naarPrent(...q.oog));
+  const punten = route.haltes.map(q => naarPrent(...(q.speld||q.oog)));
   for (const breedte of [190,240,280,320,375,430,700,927,1200,1854,3708,7416]) {
-    const nummers = plaatsNummers(punten,breedte);
+    const nummers = plaatsNummers(punten,Math.max(breedte,kaartMinimum(route)));
     for (const [i,[x,y]] of nummers.entries()) {
       for (const [u,v] of nummers.slice(0,i)) {
         assert.ok(Math.hypot(x-u,y-v)>=44, 'Overlappende haltes bij '+breedte+' px');
@@ -190,3 +190,71 @@ for (const p of POORT) {
 }
 delete DEEL.j1621;
 console.log('Zeven bruggen, poortdoorgangen en gewelven gecontroleerd.');
+
+// De kaart gebruikt dezelfde namen, punten en verhalen als de uitleg in 3D.
+const { walroute, DWINGER, HOEKEN, naamVan, belegering, BEREN } = await import(bestand('walverhalen.js'));
+assert.equal(DWINGER.length,17);
+assert.equal(new Set(walroute.haltes.map(q=>q.t)).size,17);
+assert.equal(new Set(walroute.haltes.map(q=>q.sub)).size,17);
+assert.equal(new Set(HOEKEN).size,28);
+for(const [i,n] of DWINGER){
+  const q=walroute.haltes.find(h=>h.n===n);
+  assert.deepEqual(q.p,STAD.wal[6][i]);
+  assert.ok(HOEKEN.some(j=>naamVan(j)===n));
+  assert.ok(q.bron.length>=2);
+}
+assert.equal(Object.keys(BEREN).length,5);
+assert.ok(belegering.haltes.at(-1).ontzet);
+assert.ok(belegering.haltes.slice(0,-1).every(q=>q.beleg&&!q.ontzet));
+for(const q of ROUTES.flatMap(r=>r.haltes)){
+  assert.ok(q.bron.every(([naam,url])=>naam && new URL(url).protocol==='https:'));
+}
+
+// Wisselen mag de bezetting, botsingen, rook en brugstand niet meenemen.
+const { maakVesting, ring }=await import(bestand('vesting.js'));
+const { fronten:batterijen }=await import(bestand('zuidfront.js'));
+const { batterijvolk }=await import(bestand('beleg.js'));
+const scene=new THREE.Scene(),dicht=[],cam=new THREE.PerspectiveCamera();
+let schoten=0;
+const V={flora:{riet:[[0,-1,1,1,0,1]],doorn:[[0,0,2,1,0,1]],berm:[[0,0,3,1,0,1]]},
+  kanon:HOEKEN.map(i=>({i,t:99,n:[0,1],p:[ring(17)[i][0],5.3,ring(17)[i][1]],h:0}))};
+const model=maakVesting({scene,V,POORT,mat:new THREE.MeshBasicMaterial(),U:{uT:{value:0}},
+  knal:()=>schoten++,piep:()=>{},meld:()=>{},volk:()=>[],dicht});
+const scenario=model.beleg;
+const stap=n=>{for(let i=0;i<n;i++)model.stap(.05,cam);};
+stap(50);
+assert.equal(schoten,0);
+model.brug('Heerepoort',null);
+stap(150);
+for(let ronde=0;ronde<2;ronde++){
+  model.wisselBeleg(true);
+  assert.equal(dicht.length,4);
+  assert.ok(model.staatOp('Oosterpoort'));
+  for(const {x,z,dx,dz} of batterijen) {
+    assert.ok(!binnen(STAD.gracht,x,z));
+    assert.ok(!STAD.buitenwater.some(w=>binnen(w.p,x,z)));
+    assert.ok(scenario.blokkeert(x-dx*3,z-dz*3));
+  }
+  for(const p of batterijvolk())assert.ok(!scenario.blokkeert(p.x,p.z),'bemanning staat in een obstakel');
+  const begin=schoten;
+  scenario.speel(true);
+  stap(120);
+  assert.equal(schoten,begin+2);
+  assert.equal(V.kanon.filter(q=>q.t<60).length,1);
+  model.wisselBeleg(true,true);
+  scenario.speel(true);
+  stap(130);
+  assert.equal(schoten,begin+2);
+  assert.ok(!scenario.speelt);
+  model.wisselBeleg(false);
+  assert.ok(!model.staatOp('Oosterpoort') && model.staatOp('Heerepoort'));
+  assert.equal(dicht.length,2);
+  assert.ok(!scenario.blokkeert(350,740));
+  assert.ok(V.kanon.every(q=>q.t===99));
+}
+assert.equal(scene.children.filter(q=>q.name.startsWith('1672')).length,1);
+for(const mesh of scene.children.filter(m=>m.isMesh)){
+  assert.ok(mesh.geometry.attributes.position.array.every(Number.isFinite));
+  if(mesh.isInstancedMesh)assert.ok(mesh.instanceMatrix.array.every(Number.isFinite));
+}
+console.log('17 dwingers, 28 stukken, twee belegeringsbatterijen, aftocht en herstel van de bruggen in orde.');

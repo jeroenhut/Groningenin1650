@@ -12,13 +12,21 @@ Er is geen bouwstap: wat in de map staat, is wat er draait.
 
 Bij publicatie zet je voor gewijzigde scripts een nieuw versienummer achter `?v=` in de importmap onderaan `index.html`. Voeg ontbrekende scripts daar op dezelfde manier toe. De ingang `js/start.js` heeft een eigen scriptregel. Zo krijgen bezoekers met een oudere versie in hun browsercache de juiste combinatie van bestanden.
 
+## De vesting in 1650 en tijdens het beleg van 1672
+
+- [De zeventien dwingers](https://jeroenhut.github.io/Groningenin1650/?dwingers) opent boven de Boteringedwinger. Kies een naam voor het verhaal en een uitvergroting van de prent. Een bolwerk is ook rechtstreeks te openen, bijvoorbeeld [de Heredwinger](https://jeroenhut.github.io/Groningenin1650/?dwingers&halte=10).
+- [Beren, geschut en de wacht](https://jeroenhut.github.io/Groningenin1650/?beren) begint bij de dammen voor de Marwixpijpen en gaat via het geschut en het tuighuis naar twee wachtgebouwen. In de vrije verkenning kun je op de dammen en op de monniken klikken.
+- [Bommen Berend](https://jeroenhut.github.io/Groningenin1650/?1672) voegt het zuidelijke front toe aan de stad van 1650. Kies **Start beschieting** voor een demonstratie met kruitdamp en tegenvuur. De laatste halte toont de verlaten werken. Met **Terug naar 1650** verdwijnt het front. Op de [historische kaart](https://jeroenhut.github.io/Groningenin1650/?kaart&1672) zijn de loopgraven en batterijen in rood toegevoegd.
+
+De aanleg van de vesting, het dagelijkse gebruik en de bezetting tijdens het beleg hebben elk een eigen [bronverantwoording](docs/BRONNEN.md). De opstelling is een interpretatie. De prent van Haubois is ouder dan het beleg.
+
 ## Zeven stadspoorten en de A
 
 [Begin op de brug voor de Herepoort](https://jeroenhut.github.io/Groningenin1650/?poorten) of [ga meteen naar het Hoornsediep](https://jeroenhut.github.io/Groningenin1650/?aa). Via **Vrij lopen** kun je het gewelf in of langs de oever lopen. Met **Vliegen** volg je het water verder naar het zuiden. De knik staat op de prent van Haubois. Het landschap voorbij de kaartrand is een interpretatie.
 
 ## Wandelen en vergelijken
 
-Kies **Stadswandelingen** op het beginscherm of onder **Tijd en weer**. Je springt per halte naar een beloopbare kijkplek. Kies **Bekijk de prent** om een archiefbeeld te vergelijken en **Hoe weten we dit?** voor de onderbouwing. Met **Vrij lopen** verlaat je de gids. Kies onder **Tijd en weer** een rustige of drukke handelsdag. Dit herlaadt de stad.
+Kies **Stadswandelingen** op het beginscherm of onder **Tijd en weer**. Je springt per halte naar een plek op straat of een uitzicht vanuit de lucht. Kies **Bekijk de prent** om een archiefbeeld te vergelijken en **Hoe weten we dit?** voor de onderbouwing. Met **Vrij lopen** of **Vrij vliegen** verlaat je de gids. Kies onder **Tijd en weer** een rustige of drukke handelsdag. Dit herlaadt de stad.
 
 - [De wandelingen op de kaart](https://jeroenhut.github.io/Groningenin1650/?kaart) werken zonder WebGL 2. De kaart opent ook automatisch als 3D niet kan starten.
 - [Een rustige handelsdag in 3D](https://jeroenhut.github.io/Groningenin1650/?rustig) heeft minder kramen en minder marktgeluid.

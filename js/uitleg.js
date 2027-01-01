@@ -6,7 +6,8 @@ import { STAD } from './stadkaart.js';
 import { binnen } from './hulp.js';
 import { VERLAAT } from './schepen.js';
 import { MUUR, TIBBE, HOEFSTAL, WACHTP, VISM, KAMERPLEK } from './oudestad.js';
-import { DWINGER, BUITENRAND } from './vesting.js';
+import { walroute, bijBeer } from './walverhalen.js';
+import { BUITENRAND } from './vesting.js';
 const W = 'https://nl.wikipedia.org/wiki/', DB = ['Monumenten in Nederland: Groningen (DBNL)', 'https://dbnl.org/tekst/sten009monu04_01/sten009monu04_01_0038.php'], POORTEN = ['Lijst van stadspoorten van Groningen (Wikipedia)', W + 'Lijst_van_stadspoorten_van_Groningen'], HAUB = ['Stadsplattegrond van Egbert Haubois, Groninger Archieven', 'https://github.com/jeroenhut/Groningenin1650/tree/main/bron/beeldbank/kaarten'], BEELD = ['Tekeningen uit de Beeldbank Groningen, met nummers', 'https://github.com/jeroenhut/Groningenin1650/tree/main/bron/beeldbank'], HOUSE = ['Informatiepanelen historie stadhuis (gemeente Groningen)', 'https://gemeente.groningen.nl/file/informatiepanelen-over-historie-stadhuis'];
 const MR = { MUUR: ['De middeleeuwse stadsmuur van Groningen (Wallen, muren en poorten)', 'https://www.wallenmurenpoorten.nl/de-muur-in-het-noorden-de-middeleeuwse-stadsmuur-van-groningen/'], BEELD: ['Achter de Muur (Stichting Beeldbepalend)', 'https://stichtingbeeldbepalend.nl/magazine/achter-de-muur-langs-de-sporen-van-de-middeleeuwse-stadsmuur-van-groningen'], SLOP: ['Sloppen, stegen en gangen (Groningen Toen)', 'https://www.groningentoen.nl/armoede-in-groningen/sloppen-stegen-gangen-groningen/'], ARM: ['Dese bekommerlijke tijden, A. Buursma (RUG)', 'https://research.rug.nl/en/publications/dese-bekommerlijke-tijden-armenzorg-armen-en-armoede-in-de-stad-g/'] };
 const P = KAART.pt, mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], geb = n => { const g = STAD.gebouw.find(q => q.n === n), v = g.v; return { p: [(v[0][0] + v[2][0]) / 2, (v[0][1] + v[2][1]) / 2], R: Math.hypot(v[0][0] - v[2][0], v[0][1] - v[2][1]) / 2 - 2 }; };
@@ -62,10 +63,21 @@ const PIJP = {
   Boterdiep: ['Pijp van het Boterdiep', 'waterdoorgang naast de Ebbingepoort', 'Het Boterdiep kwam hier uit het noorden de stad in, vlak naast de brug van de Ebbingepoort.', [HAUB]],
 };
 const VEST = { DW: ['Van dwinger tot singel (Noorderbreedte)', 'https://www.noorderbreedte.nl/wp-content/uploads/2019/10/93501.pdf'], ARS: ['Arsenaal (Wikipedia)', W + 'Arsenaal_(Groningen)'], STR: ['Straten in Groningen (Wikipedia)', W + 'Lijst_van_straten_in_Groningen'], KAART: ['De kaart van Haubois (Staat in Groningen)', 'https://staatingroningen.nl/collectie/de-kaart-van-haubois'], BOD: ['Ontstaansgeschiedenis Bodenterrein (gemeente Groningen)', 'http://plannen.groningen.nl/ro-online/plannen/NL.IMRO.0014.BP459BodenterreinU-/NL.IMRO.0014.BP459BodenterreinU-oh01/t_NL.IMRO.0014.BP459BodenterreinU-oh01_2.html'], CUL: ['Cultuurhistorische verkenning binnenstad (gemeente Groningen)', 'https://gemeenteraad.groningen.nl/Documenten/Bijlage/voorontwerp-bestemmingsplan-binnenstad-Cultuurhistorische-verkenning-1.pdf'] };
-const EIGEN = { Kruitdwinger: 'Genoemd naar het buskruit: in de buurt stond sinds 1620 de kruitmolen van de stad.', Jacobijnerdwinger: 'Hier was de militaire gerichts- en begraafplaats. Haubois tekent een omheind veldje met een houten stellage.', Jatsdwinger: 'Achter de houten schutting staat het kruithuis van 1637.', Boteringedwinger: 'Het grote gebouw is het tweede kruithuis, van 1641.' };
 function vulVesting(info, vest, wie) {
-  const V = info.vesting, c30 = STAD.wal[6], dicht = (x, z) => vest.kanon.reduce((m, q) => { const d = Math.hypot(q.p[0] - x, q.p[2] - z); return d < m[0] ? [d, q] : m; }, [1e9])[1], schiet = q => { const [, cam] = wie(); if (vest.vuur(q, cam)) return; info.hint(`Dit kanon wordt geladen. Nog ${Math.ceil(vest.LAAD - q.t)} tellen`); };
-  for (const [i, n] of DWINGER) { const p = c30[i], eigen = vest.kanon.filter(q => q.dw === n); PLEK.push({ n, sub: 'dwinger, een vijfhoekig bolwerk in de wal', p, R: 7, h: 9, t: `${EIGEN[n] ? EIGEN[n] + ' ' : ''}Een dwinger steekt uit de wal. Vanaf de zijkanten kon het geschut langs de wal schieten, zodat een aanvaller nergens veilig aan de voet kwam. Groningen had er zeventien, klaar in 1624.`, let2: `Haubois tekent op deze dwinger ${['geen kanon', 'een kanon', 'twee kanonnen', 'drie kanonnen'][eigen.length]}. De mensen eromheen zijn verzonnen.`, bron: [HAUB, VEST.DW, ...(n === 'Jacobijnerdwinger' ? [VEST.BOD] : /Jats|Boter/.test(n) ? [VEST.ARS] : n === 'Kruitdwinger' ? [VEST.STR] : [VEST.KAART])], knop: [...(eigen.length ? [['Vuur een kanon af', () => schiet(eigen.reduce((a, q) => q.t > a.t ? q : a))]] : []), ['Saluut rondom de stad', vest.saluut]] }); }
+  const V = info.vesting, schiet = q => { const [, cam] = wie(); if (vest.vuur(q, cam)) return; info.hint(`Dit kanon wordt geladen. Nog ${Math.ceil(vest.LAAD - q.t)} tellen`); };
+  for (const verhaal of walroute.haltes) {
+    const eigen=vest.kanon.filter(q=>q.dw===verhaal.n);
+    PLEK.push({...verhaal,knop:[
+      ['Demonstreer een schot',()=>schiet(eigen.reduce((a,q)=>q.t>a.t?q:a))],
+      ['Saluut rondom de stad',vest.saluut]
+    ]});
+  }
+  const getoond=new Set();
+  for (const dam of info.beren) {
+    // De hele ezelsrug is aanklikbaar. Geef een paar slechts één naamkaartje.
+    PLEK.push({...bijBeer(dam.n),p:dam.p,lijn:dam.lijn,h:6.1,R:3,water:true,stil:getoond.has(dam.n)});
+    getoond.add(dam.n);
+  }
   for (const q of vest.kanon) PLEK.push({ n: 'Kanon', sub: `Kanon op de ${q.dw}: klik om te vuren`, p: [q.p[0], q.p[2]], y: 6.3, R: 2.2, h: 8, doe: () => schiet(q) });
   for (const q of vest.BR) PLEK.push({ n: 'Ophaalbrug', sub: `Ophaalbrug van de ${q.poort}: klik om te bedienen`, p: [q.x + q.d[0] * 2.5, q.z + q.d[1] * 2.5], y: 3, R: 4, h: 7, doe: () => { const [sp, , m] = wie(); vest.brug(q.poort, m === 'vlieg' ? null : sp); } });
   for (const q of PLEK) if (q.poort) q.knop = [[() => vest.staatOp(q.n) ? 'Laat de bruggen neer' : 'Haal de bruggen op', () => { const [sp, , m] = wie(); vest.brug(q.n, m === 'vlieg' ? null : sp); }]];
@@ -85,4 +97,29 @@ export function vulUitleg(info, molens, vest, wie) {
 // welke plek raakt een lijn uit het oog? Huizen die ervoor staan houden de blik tegen.
 // kanonnen en bruggen: klein, dus van ver mag je er iets naast zitten
 function wijsDoe(o, d, bezet, max) { let b = null, T = 1e9; for (const q of PLEK) { if (!q.doe) continue; const x = q.p[0] - o.x, y = q.y - o.y, z = q.p[1] - o.z, t = x * d.x + y * d.y + z * d.z; if (t < 0 || t > Math.min(T, max)) continue; if (Math.hypot(x - d.x * t, y - d.y * t, z - d.z * t) < Math.max(q.R, t * .02)) { b = q; T = t; } } if (!b) return null; for (let t = 1, n = 0; t < T - 6; t += .5) { const y = o.y + d.y * t, x = o.x + d.x * t, z = o.z + d.z * t; if (y < 6 && y > .3 && bezet(x, z) && !binnen(STAD.gracht, x, z) && ++n > 4) return null; } return b; }
-export function wijs(o, d, bezet, max) { const D = wijsDoe(o, d, bezet, max); if (D) return D; const e = d.y < -.001 ? Math.min(max, o.y / -d.y) : max, lijst = PLEK.filter(q => q.R && !q.doe && Math.hypot(q.p[0] - o.x, q.p[1] - o.z) < max + q.R); let dicht = 0; for (let t = 1; t < e; t += t < 60 ? .5 : 1.5) { const x = o.x + d.x * t, z = o.z + d.z * t, y = o.y + d.y * t - peil(x, z); if (y < 0 || y > 110) return null; for (const q of lijst) if (y < q.h && Math.hypot(x - q.p[0], z - q.p[1]) < q.R) return Math.hypot(o.x - q.p[0], o.z - q.p[1]) < q.R ? null : q; if (y < 6.5 && y > .3 && bezet(x, z)) { if (++dicht > 5) return null; } else dicht = 0; } return null; }
+function raakt(q,x,z,y) {
+  if(y>=q.h) return false;
+  if(Math.hypot(x-q.p[0],z-q.p[1])<q.R) return true;
+  if(!q.lijn || y>2.2) return false;
+  const [[a,b],[c,d]]=q.lijn, dx=c-a, dz=d-b;
+  const t=((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz);
+  return t>=0 && t<=1 && Math.hypot(x-a-dx*t,z-b-dz*t)<1.65;
+}
+export function wijs(o,d,bezet,max) {
+  const D=wijsDoe(o,d,bezet,max);
+  if(D) return D;
+  const e=d.y<-.001 ? Math.min(max,o.y/-d.y) : max;
+  const lijst=PLEK.filter(q=>q.R && !q.doe && (q.lijn || Math.hypot(q.p[0]-o.x,q.p[1]-o.z)<max+q.R));
+  let dicht=0;
+  for(let t=1;t<e;t+=t<60?.5:1.5){
+    const x=o.x+d.x*t,z=o.z+d.z*t,y=o.y+d.y*t-peil(x,z);
+    if(y<0) return null;
+    if(y>110) continue;
+    for(const q of lijst) if(raakt(q,x,z,y) && (q.lijn || o.y>=q.h || Math.hypot(o.x-q.p[0],o.z-q.p[1])>=q.R)) return q;
+    // Het botsingsraster markeert ook grachtwater. Dat blokkeert geen zicht op de dammen.
+    if(y<6.5 && y>.3 && bezet(x,z) && (!binnen(STAD.gracht,x,z) || binnen(STAD.wal[0],x,z))) {
+      if(++dicht>5) return null;
+    } else dicht=0;
+  }
+  return null;
+}

@@ -1,5 +1,14 @@
 # Logboek
 
+## 0.13.0 · De wacht op de wal
+
+- Drie routes en dertig nieuwe haltes met eigen bronnen. De dwingers hebben één gedeeld register voor de kaart, het 3D-model en de klikteksten. De prent zoomt in op de gekozen dwinger.
+- Negen beren bij vijf waterverbindingen zijn aanklikbaar over de hele rug. De koppen zijn gesloten met een rechthoek en een driehoek. De vijfhoek uit de oude versie leverde maar één driehoek op.
+- Bermen, beschoeiing, doornstruiken en lokaal riet. De generator deelt de geometrie per soort en tekent alleen nabije pollen. Bij het Oude Rondeel vervallen één molen en de bijbehorende spullen.
+- Gewijzigde patrouilles, wandelaars langs de oostwal en vijf onderhoudsplekken. Meer ruimte voor de vuurlijnen. De 28 kanonnen zijn modelkeuzes op basis van Haubois.
+- Aparte belegeringslaag met opgetrokken bruggen, extra bemanning, twee batterijen, schanskorven, aarden naderingswerken en optionele beschieting. De aftocht verwijdert bemanning en materieel. Bij terugkeer herstellen de brugstanden van 1650.
+- De testreeks controleert ook de verhalen, bezetting van de batterijen, het wisselen van periode, het stoppen van de beschieting en herstel van de brugstanden.
+
 ## 0.12.0 · De stad in door de poorten
 
 - Route **Zeven stadspoorten en de A** met acht kijkplekken in de stad en op de kaart. Direct openen kan met `?poorten` of `?aa`.

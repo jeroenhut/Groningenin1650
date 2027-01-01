@@ -27,7 +27,7 @@ import { wijs, vulUitleg, PLEK } from './uitleg.js';
 import { maakTaferelen } from './taferelen.js';
 import { startGeluid, zetGeluid, omgeving, stap, klok, geluid, knal, piep } from './geluid.js';
 
-export const VERSIE = 'versie 0.12.0'; for (const e of document.querySelectorAll('.versie')) e.textContent = VERSIE.replace(/^v/, 'V');
+export const VERSIE = 'versie 0.13.0'; for (const e of document.querySelectorAll('.versie')) e.textContent = VERSIE.replace(/^v/, 'V');
 const $ = id => document.getElementById(id), raak = matchMedia('(pointer: coarse)').matches;
 const bewaar = (k, v) => { try { localStorage.setItem('gro1650-' + k, v); } catch { } }, haal = (k, d) => { try { return localStorage.getItem('gro1650-' + k) ?? d; } catch { return d; } };
 
@@ -277,7 +277,7 @@ function tekenKaart() { const c = kaartje, B = c.clientWidth, H = c.clientHeight
 kaartje.addEventListener('click', e => { if (!groot) return groteKaart(true); if (!kaartje._) return; const r = kaartje.getBoundingClientRect(), k = kaartje._, [x, z] = naarWereld((e.clientX - r.left - k.B / 2) / k.s + k.mx, (e.clientY - r.top - k.H / 2) / k.s + k.my); if (!inProef(x, z)) return hint('Kies een plek op de kaart.', 2500); [speler.x, speler.z] = S.modus === 'vlieg' ? [x, z] : dichtbij(x, z); speler.vx = speler.vz = 0; loopDoel = null; speler.g = hoogte(speler.x, speler.z); groteKaart(false); });
 let BORD = [], bordEl = [], vest = null; const pv = new THREE.Vector3(); let straatNu = '', straatT;
 function maakBorden() { BORD = PLEK.filter(q => !q.stil && !q.doe).map(q => [q.n, q.p, q.h + peil(...q.p) + (q.h > 50 ? 2 : 0), q]); $('borden').innerHTML = BORD.map(b => `<button tabindex="-1">${b[0]}</button>`).join(''); bordEl = [...$('borden').children]; bordEl.forEach((e, i) => e.addEventListener('click', () => toonUitleg(BORD[i][3]))); }
-function borden2() { const vl = S.modus === 'vlieg'; $('borden').hidden = !vl; if (!vl) return; const bezig2 = []; BORD.map((b, i) => { pv.set(b[1][0], b[2] + 3, b[1][1]); const d = pv.distanceTo(cam.position); pv.project(cam); return { i, d, x: (pv.x * .5 + .5) * innerWidth, y: (-pv.y * .5 + .5) * innerHeight, z: pv.z < 1 && d > 40 && d < 1300 }; }).sort((a, b) => a.d - b.d).forEach(q => { const e = bordEl[q.i], w = (e._b ??= e.offsetWidth) / 2 + 8, vrij2 = q.z && !bezig2.some(o => Math.abs(o.x - q.x) < o.w + w && Math.abs(o.y - q.y) < 30); e.style.opacity = vrij2 ? klem((1300 - q.d) / 300) : 0; e.style.visibility = vrij2 ? 'visible' : 'hidden'; if (vrij2) { bezig2.push({ ...q, w }); e.style.transform = `translate(${q.x}px,${q.y}px) translate(-50%,-100%)`; } }); }
+function borden2() { const vl = S.modus === 'vlieg' && $('verkenner').hidden; $('borden').hidden = !vl; if (!vl) return; const bezig2 = []; BORD.map((b, i) => { pv.set(b[1][0], b[2] + 3, b[1][1]); const d = pv.distanceTo(cam.position); pv.project(cam); return { i, d, x: (pv.x * .5 + .5) * innerWidth, y: (-pv.y * .5 + .5) * innerHeight, z: pv.z < 1 && d > 40 && d < 1300 }; }).sort((a, b) => a.d - b.d).forEach(q => { const e = bordEl[q.i], w = (e._b ??= e.offsetWidth) / 2 + 8, vrij2 = q.z && !bezig2.some(o => Math.abs(o.x - q.x) < o.w + w && Math.abs(o.y - q.y) < 30); e.style.opacity = vrij2 ? klem((1300 - q.d) / 300) : 0; e.style.visibility = vrij2 ? 'visible' : 'hidden'; if (vrij2) { bezig2.push({ ...q, w }); e.style.transform = `translate(${q.x}px,${q.y}px) translate(-50%,-100%)`; } }); }
 function straatnaam() { let n = null, m = S.modus === 'vlieg' ? (speler.y < 40 ? 11 : 0) : 9; for (const s of STRATEN) { if (!s.oud) continue; const br = s.oud === 'Brede Merckt' ? 3.2 : 1; for (let i = 0; i < s.p.length - 1; i++) { const a = s.p[i], b = s.p[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], t = klem(((speler.x - a[0]) * dx + (speler.z - a[1]) * dz) / (dx * dx + dz * dz)), d = Math.hypot(speler.x - a[0] - dx * t, speler.z - a[1] - dz * t) / br; if (d < m) { m = d; n = s; } } } if (!n && S.modus !== 'vlieg' && opKerkhof(speler.x, speler.z)) n = KAART.straten.find(s => s.nu === 'Martinikerkhof'); const k = n ? n.oud : ''; if (k !== straatNu) { straatNu = k; const e = $('straat'); e.classList.toggle('aan', !!n); clearTimeout(straatT); straatT = setTimeout(() => e.classList.remove('aan'), 6000); if (n) { e.firstElementChild.textContent = n.oud; e.lastElementChild.textContent = n.nu && n.nu !== n.oud ? 'nu ' + n.nu : ''; } } }
 
 // Houd de exacte kijkrichting van een halte, ook als een kraam de beoogde
@@ -302,15 +302,37 @@ function bezoek(q) {
   zoomRest = kijk.dx = kijk.dy = 0;
   S.derde = false;
   S.zoom = 1;
-  zetModus('loop');
-  const [x,z] = standplaats(q.oog), [u,v] = q.p === STAD.werf && L.info.werf ? L.info.werf : q.p;
-  Object.assign(speler, { x,z, h: Math.atan2(x-u,z-v), k:q.k, g:hoogte(x,z), vx:0, vz:0, vy:0, gang:0 });
+  vest.wisselBeleg(!!q.beleg,!!q.ontzet);
+  L.leven.verversWacht(!!q.beleg,!!q.ontzet);
+  $('belegstatus').hidden=!q.beleg;
+  $('saluut').hidden=!!q.beleg;
+  toonSalvo();
+  zetModus(q.lucht?'vlieg':'loop');
+  const [x,z] = q.lucht ? q.oog : standplaats(q.oog), [u,v] = q.p === STAD.werf && L.info.werf ? L.info.werf : q.p;
+  Object.assign(speler, { x,z, y:q.lucht||0, h: Math.atan2(x-u,z-v), k:q.k, g:hoogte(x,z), vx:0, vz:0, vy:0, gang:0 });
   $('hint').classList.remove('aan');
   if (S.uur < 6 || S.uur >= 18) hint('Overdag zie je meer bedrijvigheid. Pas het uur aan bij Tijd en weer.', 4200);
   schaduwOud = null;
   detailKlaar = false;
 }
 const gids = maakGids(bezoek);
+function toonSalvo(){
+  $('salvo').textContent=vest.beleg.speelt?'Stop beschieting':'Start beschieting';
+  $('salvo').setAttribute('aria-pressed',String(vest.beleg.speelt));
+}
+$('salvo').onclick=()=>{
+  startGeluid();
+  vest.beleg.speel(!vest.beleg.speelt);
+  toonSalvo();
+};
+$('belegstatus').onclick=$('terug1650').onclick=()=>{
+  const blik={...speler},modus=S.modus;
+  gids.terug();
+  gids.sluit();
+  zetModus(modus);
+  Object.assign(speler,blik);
+  hint('Terug in de stad van 1650',2400);
+};
 for (const id of ['startgids', 'vervolggids']) $(id).onclick = () => {
   startGeluid();
   gids.open();
@@ -350,5 +372,4 @@ function teken(dt, t) {
 window.GRO = { gids, meting, THREE, bezet, get leven() { return L.leven; }, get vest() { return vest; }, SOORTEN, VAST, figuren, PLEK, toonUitleg, wijsAan, beweeg, stad: { POORT, BRUG }, detail, hoogte, STAD, STRATEN, brokken: () => brokken, telling: () => { const r = []; scene.traverse(m => { if (m.isMesh) { const g = m.geometry, n = (g.index ? g.index.count : g.attributes.position.count) / 3 * (m.count ?? g.instanceCount ?? 1); r.push([Math.round(n), m.count ?? 0, m.castShadow, m.material.customProgramCacheKey?.()]); } }); return r.sort((a, b) => b[0] - a[0]).slice(0, 14); }, S, speler, cam, scene, renderer, U, zetModus, zetTijd, kiesWeer, teken, tijdNaar, bezet, get L() { return L; }, get driehoeken() { return driehoeken; } };
 await bouw(); kiesWeer(S.weer); await meld('', 100); performance.mark('stad-klaar'); document.body.classList.add('klaar'); for (const b of document.querySelectorAll('#titel [data-m]')) b.disabled = false; $('startgids').disabled = false; requestAnimationFrame(lus);
 
-const bestemming = new URL(location.href).searchParams;
-if (bestemming.has('poorten') || bestemming.has('aa')) gids.open();
+if (gids.start) gids.open();
