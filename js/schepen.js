@@ -83,7 +83,7 @@ export function maakVloot({ groep, vlakM, mat, figuren, maakMan, maakVrouw, lijs
       const soort=typen[i%typen.length];
       const fractie=(i+r.tussen(.1,.9))/n;
       // Begin de noordelijke aanvoer in zicht van de eerste halte.
-      const t=naam==='Boterdiep'?pad.len[2]+12:pad.L*fractie;
+      const t=naam==='Boterdiep'?pad.len[6]+4:pad.L*fractie;
       schip.push({soort,pad,t,z1:i%2?-1:1,
         v:soort==='zeil'?r.tussen(1.1,1.6):r.tussen(.7,1.15),s:1,h:null,x:0,z:0,
         tij:naam==='Diepenring'||naam==='Reitdiep',ph:r()*9});

@@ -147,19 +147,19 @@ for(let z=475;z<=4900;z++) {
   if(z===475) assert.ok(binnen(NAT.gracht,x,z),'Aansluiting op de gracht');
   doorsneden++;
 }
-const { buitenBoter, boterProfiel }=await import(bestand('boterdiep.js'));
+const { buitenBoter, boterProfiel, boterKaart, ebbingeweg }=await import(bestand('boterdiep.js'));
 assert.ok(NAT.buiten.includes(buitenBoter));
-for(let z=-865;z>=-4930;z--){
+for(let z=-850;z>=-4930;z--){
   const [x,r]=boterProfiel(z);
-  assert.ok(r>5 && r<6);
+  assert.ok(r>5 && r<9);
   for(const dx of [-3,0,3]){
     assert.ok(binnen(buitenBoter.p,x+dx,z),'Onderbreking van het Boterdiep op '+z);
     for(const rand of [water,gat]) assert.ok(binnen(rand,x+dx-GM[0],GM[1]-z));
-    if(z===-865) assert.ok(binnen(NAT.gracht,x+dx,z),'Monding van het Boterdiep');
+    if(z===-850) assert.ok(binnen(NAT.gracht,x+dx,z),'Monding van het Boterdiep');
   }
-  assert.ok(!binnen(buitenBoter.p,x+8,z));
+  assert.ok(!binnen(buitenBoter.p,x+11,z));
 }
-console.log('4066 dwarsprofielen van het Boterdiep gecontroleerd.');
+console.log('4081 dwarsprofielen van het Boterdiep gecontroleerd.');
 console.log(doorsneden,'dwarsprofielen van het Hoornsediep gecontroleerd.');
 
 // Gebruik de echte poortgeometrie. Alleen de letters op de jaarsteen komen uit
@@ -281,8 +281,11 @@ console.log('17 dwingers, 28 stukken, twee belegeringsbatterijen, aftocht en her
 const noordelijk=paden.find(p=>p.naam==='Boterdiep');
 assert.ok(noordelijk.P[0][1]<-1100 && noordelijk.P.at(-1)[1]<-490);
 for(let z=-804;z<=-774;z+=.25){
-  const x=-356.69+(z+807.26)*(-360.67+356.69)/34.27;
-  for(const d of [-1.4,0,1.4])assert.ok(nat(x+d,z),'Schuit in de pijp op '+z);
+  const i=noordelijk.P.findIndex(q=>q[1]>=z);
+  const [a,u]=noordelijk.P[i-1],[b,v]=noordelijk.P[i];
+  const x=a+(b-a)*(z-u)/(v-u);
+  for(const d of [-1.4,0,1.4])assert.ok(nat(x+d,z) ||
+    binnen(NAT.gracht,x+d,z) && !binnen(NAT.voet,x+d,z),'Schuit bij de pijp op '+z);
 }
 assert.ok(!nat(-102,-463),'De Steenmarkt moet droog blijven');
 const {vrachtritten,wachtOpBrug}=await import(bestand('stadsverkeer.js'));
@@ -291,7 +294,7 @@ assert.equal(new Set(ritten.map(r=>r.st.poort).filter(Boolean)).size,6);
 assert.ok(ritten.every(q=>q.vastPad && q.t>0 && q.t<q.st.L));
 const rit=ritten.find(r=>r.st.poort==='Ebbingepoort');
 const klep=model.BR.find(b=>b.poort===rit.st.poort);
-const [sx,sz]=rit.st.p[0], sKlep=(klep.x-sx)*klep.d[0]+(klep.z-sz)*klep.d[1];
+const aRit=rit.st.aanloop, [sx,sz]=rit.st.p[aRit], sKlep=rit.st.len[aRit]+(klep.x-sx)*klep.d[0]+(klep.z-sz)*klep.d[1];
 rit.x=sx;rit.t=sKlep-11;
 assert.ok(wachtOpBrug(rit,[klep]));
 assert.ok(!wachtOpBrug(rit,[]));
@@ -324,3 +327,23 @@ for(const [id,n] of [['boterdiep',4],['handel',10],['dag',10]]){
   assert.ok(haltes.every(q=>q.bron.length>=2));
 }
 console.log('Vaarrichtingen, brugwacht, handelsdag, beleg, geveltypen en mobiele resolutie gecontroleerd.');
+
+// Onafhankelijke controle aan de hand van de prent (3000 px). De rand
+// van het water mag de moestuinen ten oosten van de brug niet raken.
+for(const [u,v] of [[437,644],[495,736],[566,766],[628,768],[678,781]]){
+  const [x,z]=naarWereld(u/1.5,v/1.5);
+  assert.ok(binnen(buitenBoter.p,x,z),'Kleisloot op '+[u,v]);
+}
+for(const [u,v] of [[620,694],[662,678],[684,739]]){
+  const [x,z]=naarWereld(u/1.5,v/1.5);
+  assert.ok(!binnen(buitenBoter.p,x,z),'Moestuin op '+[u,v]);
+}
+assert.ok(boterKaart.every(p=>naarPrent(...p)));
+const weg=ebbingeweg(rit.st.g);
+for(const [i,[x,z]] of weg.slice(1).entries()){
+  for(let t=0;t<=1;t+=.05){
+    const u=x+t*(weg[i][0]-x),v=z+t*(weg[i][1]-z);
+    for(const d of [-4,0,4])assert.ok(!binnen(buitenBoter.p,u+d,v),'Weg naast de Kleisloot');
+  }
+}
+console.log('Kleisloot langs de moestuinen, bochten in de landweg en aanloop naar de brug gecontroleerd.');

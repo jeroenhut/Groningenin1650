@@ -1,3 +1,4 @@
+import { boterKaart } from './boterdiep.js';
 import { vaart } from './vaarten.js';
 import { fronten, gangen } from './zuidfront.js';
 import { ROUTES, poortenroute } from './routes.js';
@@ -117,7 +118,7 @@ export function maakGids(bezoek) {
       ['Haven','Haven','Haven','A',null,'Schuitendiep','Schuitendiep','Damsterdiep','Schuitendiep'][stap]:null;
     el('vaarwater').style.display=diep?'block':'none';
     if(diep){
-      const punten=vaart(diep).map(p=>naarPrent(...p)).filter(Boolean);
+      const punten=(diep==='Boterdiep'?boterKaart:vaart(diep)).map(p=>naarPrent(...p)).filter(Boolean);
       el('dieplijn').setAttribute('points',punten.map(p=>p.join(',')).join(' '));
       el('vaarwater').setAttribute('aria-label','Aangegeven vaarwater bij deze halte, '+diep);
     }

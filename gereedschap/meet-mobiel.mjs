@@ -65,3 +65,22 @@ for(const [route,n] of [[1,0],[1,4],[3,0],[3,9],[5,0],[5,2]]){
   console.log(get('halte').textContent, aantal,'meshes,',driehoeken,'driehoeken');
   if(L.voer)assert.equal(L.voer.filter(q=>!q.gestremd).length,route===5?0:12);
 }
+
+// Controleer de gerealiseerde beer, inclusief zijn breedte van 2,10 m.
+// De schuit heeft een halve breedte van 1,40 m, houd ook 50 cm speling.
+const beer=G.S.info.beren.find(b=>b.n==='Boterdiep');
+if(beer && G.leven.vloot){
+  const [[x,z],[u,v]]=beer.lijn, dx=u-x,dz=v-z;
+  const {P}=G.leven.vloot.schip.find(s=>s.pad?.naam==='Boterdiep').pad;
+  let afstand=Infinity;
+  for(let i=1;i<P.length;i++){
+    for(let j=0;j<=100;j++){
+      const punt=k=>P[i-1][k]+(P[i][k]-P[i-1][k])*j/100;
+      const a=punt(0)-x,b=punt(1)-z;
+      const t=Math.max(0,Math.min(1,(a*dx+b*dz)/(dx*dx+dz*dz)));
+      afstand=Math.min(afstand,Math.hypot(a-t*dx,b-t*dz));
+    }
+  }
+  console.log('Afstand vaaras tot hart van de beer',afstand.toFixed(2),'m');
+  assert.ok(afstand>2.95,'Doorvaart bij de beer');
+}

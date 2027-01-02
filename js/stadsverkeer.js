@@ -1,3 +1,4 @@
+import { ebbingeweg } from './boterdiep.js';
 // Plaatsen zijn modelmeters. Het zijn voorbeelden van vrachtbewegingen, geen
 // telling of historische dienstregeling. Houd de goederen bij hun losplaats.
 export const vrachten = {
@@ -37,7 +38,9 @@ export function vrachtritten(poorten) {
   const door=(naam,...punten)=>{
     const g=poorten.find(p=>p.n===naam);
     const as=v=>{const [x,,z]=g.f(0,0,v);return [x,z];};
-    return { ...pad([as(-g.len-(naam==='Steentilpoort'?23:67)),as(32),...punten]), poort:naam, g };
+    const buiten=naam==='Ebbingepoort'?ebbingeweg(g).slice(0,5).reverse():
+      [as(-g.len-(naam==='Steentilpoort'?23:67))];
+    return { ...pad([...buiten,as(32),...punten]), aanloop:buiten.length-1, poort:naam, g };
   };
   const boteringe=door('Boteringepoort',[-638.6,-718],[-617,-681],[-556,-588],[-495,-506],[-432,-423],[-384,-358],[-369,-338]);
   const ebbinge=door('Ebbingepoort',[-382,-707],[-326,-618],[-272,-534],[-222,-462],[-163,-374],[-106,-237],[-57,-125]);
@@ -71,10 +74,10 @@ export function wagenHoogte(st,x,z,brug) {
 // Na hervatten uit de nacht kan de klep inmiddels al omhoog staan.
 export function wachtOpBrug(p,dicht){
   if(!p.st.g)return false;
-  const [x,z]=p.st.p[0], teken=Math.sign(p.v);
+  const i=p.st.aanloop, [x,z]=p.st.p[i], teken=Math.sign(p.v);
   for(const q of dicht){
     if(q.poort!==p.st.poort)continue;
-    const klep=(q.x-x)*q.d[0]+(q.z-z)*q.d[1];
+    const klep=p.st.len[i]+(q.x-x)*q.d[0]+(q.z-z)*q.d[1];
     const afstand=(klep-p.t)*teken;
     if(q.hoek>0 && Math.abs(afstand)<=8.2){
       p.t=klep-teken*12;

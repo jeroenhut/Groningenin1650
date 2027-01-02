@@ -51,14 +51,14 @@ Voor de uitgebreidere proef met de echte gevelgeometrie is ook een canvas nodig.
 
 De mobiele proef bouwt de echte scène met een gesimuleerd aanraakscherm van 390 × 844 CSS-pixels, een pixelverhouding van 3 en automatische kwaliteit. Hij telt zichtbare meshes en aangeboden driehoeken na 70 stappen van 22 ms per standpunt. Dit is een vergelijking zonder WebGL, pixels of schaduwpassages. De werkelijke beeldsnelheid staat op het apparaat onder **Tijd en weer**, naast de resolutieschaal en de afstand voor geveldetail.
 
-| Aanzicht | Driehoeken 0.13.0 | Driehoeken 0.14.0 |
+| Aanzicht | Driehoeken 0.13.0 | Driehoeken 0.14.1 |
 | --- | ---: | ---: |
-| Brede Merckt | 1.917.903 | 640.436 |
-| Scheepstimmerwerf | 1.888.068 | 544.440 |
-| Boteringedwinger | 1.688.124 | 946.515 |
-| Heredwinger | 1.678.863 | 935.921 |
-| Aanval uit het zuiden | 1.382.473 | 438.782 |
-| Bommen Berend | 1.450.634 | 701.811 |
+| Brede Merckt | 1.917.903 | 647.153 |
+| Scheepstimmerwerf | 1.888.068 | 546.474 |
+| Boteringedwinger | 1.688.124 | 938.171 |
+| Heredwinger | 1.678.863 | 931.910 |
+| Aanval uit het zuiden | 1.382.473 | 434.445 |
+| Bommen Berend | 1.450.634 | 701.221 |
 
 | Volledig opgebouwde selectie in automatisch titelbeeld | Fijne groepen | Geometriebuffers |
 | --- | ---: | ---: |

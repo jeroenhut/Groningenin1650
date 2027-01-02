@@ -1,4 +1,4 @@
-import { boterProfiel } from './boterdiep.js';
+import { boterProfiel, ebbingeweg } from './boterdiep.js';
 // Het land om de stad: weiden met vee, akkers, moestuinen, sloten, boerderijen, hooibergen en een tichelwerk aan het Reitdiep.
 // Naar de landmeterskaart van Haubois uit 1632 (1536_6609): lange kavels met sloten ertussen, boomsingels, een tichelwerk en huisjes aan het water.
 // Welk stuk weide of akker was, en waar het vee liep, is verzonnen.
@@ -11,12 +11,17 @@ const xz = q => [q[0], q[2]], RIET = [1.25, 1.35, .9];
 
 export function bouwBuiten({ b, info, inG, inB, blokkeer, gras, POORT, molens }) {
   const r = toeval(1632), V = info.velden = { p: [], k: [] }, vee = info.vee = { koe: [], schaap: [], paard: [], mens: [] }, M = [-90, -170], muur = STAD.wal[0];
-  info.landweg = POORT.map(p => ({ p: [xz(p.f(0, 0, -p.len - 3)), xz(p.f(0, 0, -880))], nu: null, b: 8 }));
-  const wegAf = (x, z) => { let m = 1e9; for (const p of POORT) { const n = p.f.richting(0, 0, 1), e = p.f.richting(1, 0, 0), dx = x - p.o[0], dz = z - p.o[1], v = dx * n[0] + dz * n[2], u = dx * e[0] + dz * e[2]; if (v < 0 && v > -900) m = Math.min(m, Math.abs(u)); } return m; };
+  info.landweg = POORT.map(p => ({ p: p.n==='Ebbingepoort'?ebbingeweg(p):[xz(p.f(0, 0, -p.len - 3)), xz(p.f(0, 0, -880))], nu: null, b: 8 }));
+  const wegAf = (x, z) => { let m = 1e9; for (const p of POORT) {
+    if(p.n==='Ebbingepoort'){
+      if(z<=-865)m=Math.min(m,Math.abs(x-boterProfiel(z)[0]+17)*.65);
+      continue;
+    }
+    const n = p.f.richting(0, 0, 1), e = p.f.richting(1, 0, 0), dx = x - p.o[0], dz = z - p.o[1], v = dx * n[0] + dz * n[2], u = dx * e[0] + dz * e[2]; if (v < 0 && v > -900) m = Math.min(m, Math.abs(u)); } return m; };
   const vlak = (P, kl0, a = 1) => { const n = P.length, g = (kl0[0] + kl0[1] + kl0[2]) / 3, kl = kl0.map(q => (g + (q - g) * .72) * .62); for (let i = 1; i < n - 1; i++) for (const q of [P[0], P[i + 1], P[i]]) { V.p.push(q[0], .05, q[1]); V.k.push(kl[0], kl[1], kl[2], a); } };
   const inStad = (x, z) => { let c = false; for (let i = 0, j = muur.length - 1; i < muur.length; j = i++) if ((muur[i][1] > z) !== (muur[j][1] > z) && x < (muur[j][0] - muur[i][0]) * (z - muur[i][1]) / (muur[j][1] - muur[i][1]) + muur[i][0]) c = !c; return c; };
   // Houd ook het hart van langgerekte kavels uit de vaarweg.
-  const aanDiep = (x,z) => z<=-864 && Math.abs(x-boterProfiel(z)[0])<13;
+  const aanDiep = (x,z) => z<=-846 && Math.abs(x-boterProfiel(z)[0])<16;
   const droog = (x, z) => !aanDiep(x,z) && !inG(x, z) && !inB(x, z) && !inStad(x, z), SLOOT = rgb('#1c2b2c'), erven = [];
   const hooiberg = f => { for (const u of [-2, 2]) for (const v of [-2, 2]) b.hout.kolom(f, u, v, 0, 6.6, .12, .1, 5, HOUT); b.hout.kolom(f, 0, 0, 0, 3.6, 2.2, 2.45, 10, rgb('#a08a4e')); b.hout.kolom(f, 0, 0, 3.6, 4.5, 2.45, .8, 10, rgb('#b39a58')); for (const [A, B, n] of [[[-1, -1], [1, -1], [0, -1]], [[1, -1], [1, 1], [1, 0]], [[1, 1], [-1, 1], [0, 1]], [[-1, 1], [-1, -1], [-1, 0]]]) b.dak.vlak([f(A[0] * 2.8, 5.3, A[1] * 2.8), f(B[0] * 2.8, 5.3, B[1] * 2.8), f(0, 7.7, 0)], [[0, 0], [2.1, 0], [1, 1.3]], RIET, f.richting(n[0], 1, n[1])); blokkeer(f, -2.2, 2.2, -2.2, 2.2); };
   const hek = (f, u0, u1, v) => { for (let u = u0; u <= u1; u += 2.4) b.hout.doos(f, u - .06, u + .06, 0, 1.15, v - .06, v + .06, HOUT); for (const y of [.5, .95]) b.hout.doos(f, u0, u1, y, y + .09, v - .03, v + .03, tint(HOUT, 1.2)); };
@@ -41,6 +46,8 @@ export function bouwBuiten({ b, info, inG, inB, blokkeer, gras, POORT, molens })
     const f = kader(x, z, 1, 0, 0, 1), dakje = (u0, u1, v0, v1, H, T, open) => { const m = (v0 + v1) / 2; for (const s of [-1, 1]) b.dak.vlak([f(u0 - .3, H, s < 0 ? v0 - .4 : v1 + .4), f(u1 + .3, H, s < 0 ? v0 - .4 : v1 + .4), f(u1 + .3, H + T, m), f(u0 - .3, H + T, m)], [[0, 0], [(u1 - u0) / 2.6, 0], [(u1 - u0) / 2.6, 1.4], [0, 1.4]], DAK.rood, f.richting(0, 1, s)); if (open) for (let u = u0; u <= u1; u += 3) for (const v of [v0, v1]) b.hout.doos(f, u - .1, u + .1, 0, H, v - .1, v + .1, HOUT); else { for (const [A, B, n] of [[[u0, v0], [u1, v0], [0, -1]], [[u0, v1], [u1, v1], [0, 1]], [[u0, v0], [u0, v1], [-1, 0]], [[u1, v0], [u1, v1], [1, 0]]]) { const l = Math.hypot(B[0] - A[0], B[1] - A[1]) / 2; b.muur.vlak([f(A[0], 0, A[1]), f(B[0], 0, B[1]), f(B[0], H, B[1]), f(A[0], H, A[1])], [[0, 0], [l, 0], [l, H / 2], [0, H / 2]], STEEN.bruin, f.richting(n[0], 0, n[1])); if (n[0]) b.muur.vlak([f(A[0], H, v0), f(A[0], H, v1), f(A[0], H + T, m)], [[0, 0], [2, 0], [1, 1]], STEEN.bruin, f.richting(n[0], 0, 0)); } } blokkeer(f, u0, u1, v0, v1); };
     dakje(-6, 7, -5, 5, 5.2, 4, false); dakje(-22, -11, -14, -10, 2.4, 1.6, true); dakje(-22, 18, 11, 15, 2.4, 1.6, true); dakje(12, 24, -14, -10, 2.4, 1.6, true); for (const [u, v] of [[-3, 0], [3, 0]]) b.muur.doos(f, u - .8, u + .8, 8, 11, v - .8, v + .8, STEEN.bruin, { uv: .5 }); for (let i = 0; i < 9; i++) { const u = -18 + i * 4.2; b.hout.doos(f, u, u + 2.6, 0, r.tussen(.8, 1.7), 12, 14, tint(rgb('#8f4a34'), r.tussen(.85, 1.25))); } for (const q of [[-9, 2], [10, 8], [-14, 8]]) vee.mens.push({ s: 'smid', x: x + q[0], z: z + q[1], h: r() * 6 }); break; }
   // bomen en hekken langs de landwegen
-  for (const p of POORT) for (const w of [-1, 1]) for (let v = -p.len - 60; v > -640; v -= r.tussen(13, 19)) { const q = p.f(w * 6.4, 0, v); if (droog(q[0], q[2]) && droog(q[0] + 5, q[2]) && droog(q[0], q[2] + 5) && r.kans(.72)) info.boom.push([q, r.tussen(5.6, 8)]); }
+  for (const p of POORT) for (const w of [-1, 1]) for (let v = -p.len - 60; v > -640; v -= r.tussen(13, 19)) { const q = p.f(w * 6.4, 0, v);
+    if(p.n==='Ebbingepoort')q[0]=boterProfiel(q[2])[0]-17+w*6.4;
+    if (droog(q[0], q[2]) && droog(q[0] + 5, q[2]) && droog(q[0], q[2] + 5) && r.kans(.72)) info.boom.push([q, r.tussen(5.6, 8)]); }
 }
 export function veldVlak(V) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(V.p), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(V.k), 4)); const N = new Int8Array(V.p.length); for (let i = 1; i < N.length; i += 3) N[i] = 127; g.setAttribute('normal', new THREE.BufferAttribute(N, 3, true)); const m = new THREE.Mesh(g, sfeer(new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -16, side: THREE.DoubleSide }), { sleutel: 'veld' })); m.receiveShadow = true; m.matrixAutoUpdate = false; return m; }

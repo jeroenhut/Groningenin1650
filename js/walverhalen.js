@@ -86,7 +86,7 @@ export const walroute = { id:'dwingers', naam:'De zeventien dwingers', haltes:ve
 export const BEREN = {
   A:['Marwixpijpen','De Drentsche Aa stroomde via het Hoornsediep de stad in. Tussen de twee beren kon het rivierwater verder zonder vrij uit te wisselen met de vestinggracht. Zo konden de verdedigers water in de gracht houden als het peil in de vaarweg zakte.',[-621,484],[-602,454]],
   Haven:['Reitdiep','De haven stond via het Reitdiep in verbinding met zee. Eb en vloed bewogen het havenwater. De beren aan de monding hielden dat getij gescheiden van de gracht. Tussen de dammen bleef de weg voor de schepen open.',[-840,-34],[-805,-10]],
-  Boterdiep:['Boterdiep','Vanaf de Ebbingepoort zie je hoe dicht de landweg en het vaarwater bij elkaar lagen. Volg de rug van de dam tot de monding van het Boterdiep. Aan de brugzijde is de begrenzing op de prent lastig te lezen.',[-378,-881],[-351,-847]],
+  Boterdiep:['Boterdiep','Vanaf de Ebbingepoort zie je hoe dicht de landweg en het vaarwater bij elkaar lagen. Volg de rug van de dam tot de monding van het Boterdiep. Aan de brugzijde is de begrenzing op de prent lastig te lezen.',[-412,-883],[-370,-831]],
   Damsterdiep:['Damsterdiep','De Steentilbrug voerde mensen over de gracht. De gemetselde dammen ernaast hielden het vaarwater apart. Schepen voeren ertussen, terwijl de wacht moest voorkomen dat een aanvaller over de dam liep.',[752,78],[736,57]],
   Schuitendiep:['Visserspijpen','Bij de dubbele doorgang van het Schuitendiep waaieren twee beren uit naar het Winschoterdiep. De schuit kon de wal door terwijl de gracht aan weerszijden een hindernis bleef.',[609,331],[576,297]]
 };

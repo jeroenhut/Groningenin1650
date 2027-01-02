@@ -1,5 +1,10 @@
 # Logboek
 
+## 0.14.1 · De bocht bij de Ebbingepoort
+
+- Het buitenwater en de landweg volgen samen de knikken op de prent. De eerste lijn door de tuinen bleek onjuist. De tekening van het opstaande gewelf en de onderdoorgang in 3D hebben elk een eigen referentiepunt.
+- Extra toetsen op de waterlijn en de droge tuinen aan de hand van onafhankelijke punten op de prent. Ook de wagenroute en de wachtplek bij de brug volgen de verlegde weg.
+
 ## 0.14.0 · Van de Kleisloot naar de Steenmarkt
 
 - Drie routes voor 1650 en een extra halte over de bevoorrading tijdens het beleg. Alle 74 haltes zijn beschikbaar in 3D en op de kaart. Bij de waterhaltes volgt een blauwe lijn het betreffende diep op de prent.

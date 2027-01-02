@@ -28,7 +28,7 @@ import { wijs, vulUitleg, PLEK } from './uitleg.js';
 import { maakTaferelen } from './taferelen.js';
 import { startGeluid, zetGeluid, omgeving, stap, klok, geluid, knal, piep } from './geluid.js';
 
-export const VERSIE = 'versie 0.14.0'; for (const e of document.querySelectorAll('.versie')) e.textContent = VERSIE.replace(/^v/, 'V');
+export const VERSIE = 'versie 0.14.1'; for (const e of document.querySelectorAll('.versie')) e.textContent = VERSIE.replace(/^v/, 'V');
 const $ = id => document.getElementById(id), raak = matchMedia('(pointer: coarse)').matches;
 const bewaar = (k, v) => { try { localStorage.setItem('gro1650-' + k, v); } catch { } }, haal = (k, d) => { try { return localStorage.getItem('gro1650-' + k) ?? d; } catch { return d; } };
 
@@ -59,7 +59,7 @@ function maakGrond(info, mon, bots) {
   const N = Math.min(raak ? 3072 : 4096, renderer.capabilities.maxTextureSize), G = 2360, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), s = N / G; x.fillStyle = 'rgb(0,235,255)'; x.fillRect(0, 0, N, N); x.setTransform(s, 0, 0, s, N / 2 - GM[0] * s, N / 2 - GM[1] * s);
   // rood = keien, groen = gras, blauw = licht (donker langs de muren); helemaal zwart = water, daar is geen grond
   const lijn = (l, kl, extra, los) => { x.strokeStyle = kl; x.lineJoin = x.lineCap = 'round'; for (const st of l) { x.lineWidth = st.b ? st.b + extra : los; x.beginPath(); st.p.forEach((q, i) => i ? x.lineTo(...q) : x.moveTo(...q)); x.stroke(); } }, rand = (l, kl, b) => { x.strokeStyle = kl; x.lineWidth = b; x.lineJoin = 'round'; pad(x, l); x.stroke(); };
-  x.fillStyle = 'rgb(70,70,255)'; vulVlakken(x, [STAD.wal[6]]); x.strokeStyle = 'rgb(60,20,255)'; for (const p of POORT) { x.lineWidth = 7; x.beginPath(); x.moveTo(...(q => [q[0], q[2]])(p.f(0, 0, 34))); x.lineTo(...(q => [q[0], q[2]])(p.f(0, 0, -900))); x.stroke(); }
+  x.fillStyle = 'rgb(70,70,255)'; vulVlakken(x, [STAD.wal[6]]); x.strokeStyle = 'rgb(60,20,255)'; for (const [i,p] of POORT.entries()) { x.lineWidth = 7; x.beginPath(); x.moveTo(...(q => [q[0], q[2]])(p.f(0, 0, 34))); for(const a of info.landweg[i].p)x.lineTo(...a); x.stroke(); }
   rand(STAD.water.flatMap(w => [w.p, ...w.g]), 'rgb(215,0,255)', 15); lijn(STAD.straten, 'rgb(215,0,255)', 2); x.fillStyle = 'rgb(255,0,255)'; vulVlakken(x, [STAD.vis]); x.fillStyle = 'rgb(130,60,255)'; vulVlakken(x, [STAD.osse]); x.fillStyle = 'rgb(20,190,255)'; vulVlakken(x, [STAD.nkerk]); x.filter = 'blur(2px)'; x.fillStyle = 'rgb(30,200,255)'; vulVlakken(x, [STAD.akerkhof]); x.filter = 'none'; lijn(STAD.straten.filter(q => /Akerkhof/.test(q.nu)), 'rgb(255,0,255)', -3);
   x.strokeStyle = x.fillStyle = 'rgb(255,0,255)'; x.lineJoin = x.lineCap = 'round'; x.lineWidth = 9; const hoekVan = q => { const [id, i] = q.split(':'); return KAART.blokken.find(b => b.id === id).p[+i]; }; vulVlakken(x, [['B28:1', 'B28:3', 'B1:5', 'B1:4', 'B9:0', 'B9:1', 'B14:7', 'B14:0', 'B16:5', 'B16:0', 'B21:1', 'B21:0', 'B22:6'].map(hoekVan)]); for (const b of KAART.blokken) { pad(x, [b.p]); x.stroke(); }
   lijn(KAART.straten, 'rgb(255,0,255)', 0, 10);

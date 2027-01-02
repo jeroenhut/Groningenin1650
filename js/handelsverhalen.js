@@ -1,3 +1,4 @@
+import { pijpOpPrent } from './boterdiep.js';
 // De wandelingen werken ook op de losse kaart, zonder WebGL of een 3D-scène.
 const kaart=['Haubois · Groninger Archieven 2376_064','https://hdl.handle.net/21.12105/7adf95bb-7afb-2925-76cd-b9c2a943536d'];
 const dam=['Gemeente Groningen · De Steenmarkt','https://gemeenteraad.groningen.nl/Documenten/bestplan-regiotram-printeditie-vaststelling-Regiotram-I-en-II-15-6-12-3.pdf#page=71'];
@@ -23,10 +24,10 @@ function plek(n,sub,p,oog,lucht,t,let2,...bronnen){
 }
 
 export const boterroute={id:'boterdiep',naam:'1650 · Volg het Boterdiep',haltes:[
-  plek('De Kleisloot','Buiten de Ebbingepoort',[-345.78,-953.57],[-367,-879],29,
+  plek('De Kleisloot','Buiten de Ebbingepoort',[-433,-921],[-391,-862],34,
     'Kijk de stad uit. Een schipper op weg naar Noorderhoogebrug houdt hier de landweg naast zich. Op de kaart staat bij het water nog Klei Sloot. Volg het met je vinger terug, tot waar het de brede gracht raakt.',
     'Buiten de prent is de richting van het diep aangehouden. De precieze oevers en de rietkragen zijn geschat. Het traject naar Uithuizen kwam pas later in de eeuw gereed.',klei,trek),
-  plek('Pijp van het Boterdiep','Onder de wal',[-357,-795],[-356,-844],10,
+  plek('Pijp van het Boterdiep','Onder de wal',[-357,-795],[-377,-830],14,
     'Waar gaat de schuit de stad in? Zoek naast de hoge poort voor het landverkeer het lage gewelf boven het water. Het heet een pijp. Wie vaart duikt onder de wal door. Boven het hoofd van de schipper kan de wacht gewoon doorlopen.',
     'De doorgang ligt op de plek van de kaart. Het profiel van de boog en de breedte van de vaargeul zijn gereconstrueerd.',klei),
   plek('Een schuit vol vaten','Langs de kade',[-211,-600],[-243,-637],14,
@@ -36,6 +37,8 @@ export const boterroute={id:'boterdiep',naam:'1650 · Volg het Boterdiep',haltes
     'Recht vooruit glinstert alweer water. Toch moet de schipper hier keren. Een dam hield het Boterdiep en het Schuitendiep gescheiden. De strook grond ertussen werd een plek om goederen over te laden. Haubois zet de naam Steen Marct midden op die open ruimte.',
     'De scheiding hing samen met de waterpeilen. De stapels baksteen en de houten stootpalen zijn een invulling. De twee peilen worden niet afzonderlijk berekend.',dam,klei)
 ]};
+
+boterroute.haltes[1].speld=pijpOpPrent;
 
 export const handelroute={id:'handel',naam:'1650 · Van schip naar markt',haltes:[
   plek('Op zee met de stad in de rug','Reitdiep bij de Kranepoort',[-766,-30],[-707,-66],23,
