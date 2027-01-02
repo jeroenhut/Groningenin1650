@@ -53,15 +53,16 @@ def werk_projectie_bij(uit):
     uit.pop('naarprent',None)
     uit.pop('naarwereld',None)
 
+STAART='\n// Handwerk voor het gebied tussen Boterdiep en Turfsingel.\nimport { herstel } from \'./noordkwartier.js\';\nherstel(STAD);\n'
 def schrijf(uit):
     werk_projectie_bij(uit)
-    (HOOFD/'js/stadkaart.js').write_text('// Gemaakt door gereedschap/stad.py naar de kaart van Haubois (rond 1643) en de straten van nu. Niet met de hand wijzigen.\n// Meters vanaf het midden van de Grote Markt: x = oost, z = zuid.\nexport const STAD = '+json.dumps(uit,allow_nan=False,separators=(',',':')).replace('{"id"','\n{"id"').replace('{"oud"','\n{"oud"')+';\n',encoding='utf-8')
+    (HOOFD/'js/stadkaart.js').write_text('// Gemaakt door gereedschap/stad.py naar de kaart van Haubois (rond 1643) en de straten van nu. Niet met de hand wijzigen.\n// Meters vanaf het midden van de Grote Markt: x = oost, z = zuid.\nexport const STAD = '+json.dumps(uit,allow_nan=False,separators=(',',':')).replace('{"id"','\n{"id"').replace('{"oud"','\n{"oud"')+';\n'+STAART,encoding='utf-8')
 
 # Snel herstel op de bestaande ondergrond. Bij wijzigingen aan prent, water of
 # ijkpunten moet de volledige generator draaien om ook de oevers te verplaatsen.
 if '--projectie' in sys.argv:
     tekst=(HOOFD/'js/stadkaart.js').read_text(encoding='utf-8')
-    bestaand=json.loads(tekst.split('export const STAD = ')[1].strip().rstrip(';'))
+    bestaand=json.loads(tekst.split('export const STAD = ')[1].split('\n// Handwerk')[0].strip().rstrip(';'))
     if not np.allclose((T(WAL)-[395,385])*[1,-1],bestaand['wal'][0],rtol=0,atol=.0051):
         sys.exit('Wal wijkt af. Bouw de volledige stad opnieuw.')
     schrijf(bestaand)

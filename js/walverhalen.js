@@ -86,7 +86,7 @@ export const walroute = { id:'dwingers', naam:'De zeventien dwingers', haltes:ve
 export const BEREN = {
   A:['Marwixpijpen','De Drentsche Aa stroomde via het Hoornsediep de stad in. Tussen de twee beren kon het rivierwater verder zonder vrij uit te wisselen met de vestinggracht. Zo konden de verdedigers water in de gracht houden als het peil in de vaarweg zakte.',[-621,484],[-602,454]],
   Haven:['Reitdiep','De haven stond via het Reitdiep in verbinding met zee. Eb en vloed bewogen het havenwater. De beren aan de monding hielden dat getij gescheiden van de gracht. Tussen de dammen bleef de weg voor de schepen open.',[-840,-34],[-805,-10]],
-  Boterdiep:['Boterdiep','Vanaf de Ebbingepoort zie je hoe dicht de landweg en het vaarwater bij elkaar lagen. Volg de rug van de dam tot de monding van het Boterdiep. Aan de brugzijde is de begrenzing op de prent lastig te lezen.',[-412,-883],[-370,-831]],
+  Boterdiep:['Boterdiep','Vanaf de Ebbingepoort zie je hoe dicht de landweg en het vaarwater bij elkaar lagen. Volg de rug van de dam tot de monding van het Boterdiep. Aan de kant van de brug ligt een tweede beer. Haubois tekent op allebei een torentje. Een foto uit de negentiende eeuw laat ze nog zien.',[-412,-883],[-370,-831]],
   Damsterdiep:['Damsterdiep','De Steentilbrug voerde mensen over de gracht. De gemetselde dammen ernaast hielden het vaarwater apart. Schepen voeren ertussen, terwijl de wacht moest voorkomen dat een aanvaller over de dam liep.',[752,78],[736,57]],
   Schuitendiep:['Visserspijpen','Bij de dubbele doorgang van het Schuitendiep waaieren twee beren uit naar het Winschoterdiep. De schuit kon de wal door terwijl de gracht aan weerszijden een hindernis bleef.',[609,331],[576,297]]
 };
@@ -94,7 +94,7 @@ export function bijBeer(sleutel) {
   const [naam,t,oog,p]=BEREN[sleutel];
   return {n:'Beer bij '+(/pijpen/.test(naam)?'de ':'het ')+naam,sub:'Een dam met een scherpe rug',oog,p,lucht:19,k:-.47,
     t:t+' De spitse bovenkant heet een ezelsrug. De opstaande hindernis erop heet een monnik. Beide maken oversteken lastig.',
-    let2:'De waterkering is historisch onderbouwd. De vorm, bekleding en hoogte van de monnik zijn geschat.'+(sleutel==='Boterdiep'?' Hier is alleen de oostelijke beer gemodelleerd.':''),
+    let2:'De waterkering is historisch onderbouwd. De vorm, bekleding en hoogte van de monnik zijn geschat.'+(sleutel==='Boterdiep'?' Een latere plattegrond noemt beide dammen "steenen beer".':''),
     bron:[prent,peil,beer],prent:beeld('Volg bij '+naam+' de smalle dam langs het vaarwater tot de buitenrand van de gracht.')};
 }
 

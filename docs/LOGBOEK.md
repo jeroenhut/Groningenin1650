@@ -1,5 +1,13 @@
 # Logboek
 
+## 0.15.0 · Van de Steenmarkt tot de leerbereiders
+
+- Het gebied tussen het Boterdiep en de Turfsingel volgt nu perceel voor perceel de prent van Haubois. Het staat in `js/noordkwartier.js`. Voorheen kwam het deels uit het huidige stratenplan.
+- De Steenmarkt is een open plein tussen het Boterdiep en het Schuitendiep. De Taarmenners (Bloemstraat) komt erop uit. De Galgeweg ligt op zijn plek en de oostelijke Haverstraat is toegevoegd. De W.A. Scholtenstraat is weg: die is van later.
+- Siertuinen, een boomgaard, bleekpercelen met heggen en bomen, en het terrein van de leerbereiders met ruim honderd looikuipen.
+- Oude straatnamen ten westen van het Boterdiep waren één straat verschoven. Nu: Korenstraat, Haverstraat, Pijpstraat.
+- Bij de Ebbingepoort liggen twee beren, aan elke kant van het Boterdiep één.
+
 ## 0.14.2 · Van straat door de poort
 
 - Herestraat, Rademarkt en Nieuwe Boteringestraat bepalen nu de richting van hun poort, gewelf en brug. Voorheen stonden alle poorten haaks op de wal.

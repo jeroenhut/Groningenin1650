@@ -8,6 +8,7 @@ import { DEEL } from './verf.js';
 import { nieuweBakken, top, pand, dwars, STEEN, DAK, ZAND, HOUT } from './pand.js';
 import { ERVEN } from './erven.js';
 import { REEKS, kadeRij } from './reeksen.js';
+import { richtIn } from './noordkwartier.js';
 import { KAMERRIJ, VRIJ } from './oudestad.js';
 
 const S = .5;
@@ -186,7 +187,7 @@ export function bouwBlokken() {
   for (const blok of [...KAART.blokken, ...STAD.blokken]) {
     // Elke straatwand blijft reproduceerbaar wanneer elders een kavel wijzigt.
     const r = toeval([...blok.id].reduce((n, c) => Math.imul(n, 31) + c.charCodeAt(0), 1650));
-    const nieuw = !!blok.s, p = blok.p, lots = [], taken = [], voor = [], dun = nieuw ? { stad: 0, voor: .1, tuin: .6, bleek: .72, leer: .5 }[blok.s] ?? .3 : 0, drempel = nieuw ? (blok.s === 'stad' ? .22 : blok.s === 'voor' ? .34 : .46) : 0;
+    const nieuw = !!blok.s, p = blok.p, lots = [], taken = [], voor = [], dun = nieuw ? { stad: 0, voor: .1, tuin: .6, bleek: .72, leer: .5 }[blok.s] ?? .3 : 0, drempel = nieuw && !blok.dicht ? (blok.s === 'stad' ? .22 : blok.s === 'voor' ? .34 : .46) : 0;
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of p) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); }
     for (const q of blok.vrij || []) lots.push(q); const vrijhouden = leegtes.filter(q => q.some(e => e[0] > x0 - 40 && e[0] < x1 + 40 && e[1] > z0 - 40 && e[1] < z1 + 40));
     // kavels in vakken van 12 meter, dan hoeft een nieuw huis alleen met zijn buren te worden vergeleken
@@ -231,6 +232,16 @@ export function bouwBlokken() {
       }
       gat ??= s; sluit(e.L);
     }
+    if (blok.hand) { // van de kaart overgenomen: huizen, heggen, bomen, tuinen en looikuipen
+      const vak = (x, z, m) => [[x - m, z - m], [x + m, z - m], [x + m, z + m], [x - m, z + m]], punt = (x, z, teken) => taken.push({ x, z, zaad: r() * 1e9 | 0, teken });
+      const vrij = (x, z, m = .8) => { const R = vak(x, z, m); return !opStraat(R) && !buurt(R).some(l => overlap(l, R)); };
+      richtIn(blok.id, r, { vrij,
+        huis: (f, w, d, dw) => zet(f, w, d, dw ? r => { const o = ontwerp(r, w, 0, { dwars: true, lagen: 1 }); return [true, { ...o, G: d * .6, straat: false }]; } : achterhuis(w, d)),
+        heg: (f, w) => { const R = voetafdruk(f, w, .6); info.heg.push([f, w]); info.muur.push(R); lots.push(R); },
+        boom: (q, h) => { info.boom.push([q, h]); lots.push(vak(q[0], q[2], .5)); },
+        linnen: (f, w) => { lots.push(voetafdruk(f, w, 5.6)); info.bleek.push([f, w]); },
+        sier: (f, w, d) => { lots.push(voetafdruk(f, w, d)); const q = f(0, 0, 0); punt(q[0], q[2], (b, i2, r2) => siertuin(b, f, w, d, r2)); },
+        kuip: (f, u, v, rond) => { const q = f(u, 0, v); rk.push([[0, 0], [3, 0], [3, 3], [0, 3]].map(([a, c]) => { const o = f(u + a, 0, v + c); return [o[0], o[2]]; })); punt(q[0], q[2], (b, i2, r2) => { const K = rgb(r2.kies(['#2a1a10', '#3a2413', '#1f1a14'])); if (rond) { b.hout.kolom(f, u + 1.5, v + 1.5, 0, .5, 1.4, 1.5, 12, HOUT); b.hout.kolom(f, u + 1.5, v + 1.5, .5, .52, 1.3, 1.3, 12, K); } else { b.hout.doos(f, u, u + 3, 0, .32, v, v + 3, HOUT); b.hout.doos(f, u + .2, u + 2.8, .32, .34, v + .2, v + 2.8, K); } }); } }); }
     const los = (x, z, teken) => taken.push({ x, z, zaad: r() * 1e9 | 0, teken }), mid = f => { const q = f(0, 0, 0); return [q[0], q[2]]; };
     for (const [f, w] of muren) { if (vrijhouden.some(l => [0, .5, 1].some(t => { const q = f(w * t, 0, 0); return binnen(l, q[0], q[2]); }))) continue; if (dun > .4 || (nieuw && r.kans(.35))) { info.heg.push([f, w]); info.muur.push(voetafdruk(f, w, .6)); } else { for (let a = 0; a < w; a += 24) { const g = kader(...mid((u, y, v) => f(u + a, y, v)), ...(q => [q[0], q[2]])(f.richting(1, 0, 0)), ...(q => [q[0], q[2]])(f.richting(0, 0, 1))), l = Math.min(24, w - a); los(...mid(g), (b, i2, r2) => tuinmuur(b, g, l, r2, i2)); } info.muur.push(voetafdruk(f, w, .4)); } }
     // achter de straat: achterhuizen in rijen op dezelfde kavel, zolang de kaart daar daken tekent
@@ -241,8 +252,8 @@ export function bouwBlokken() {
     // open plekken: waar de kaart vol is nog een huis in een gang, halfvol een siertuin of moestuin, leeg een boomgaard
     const opp = (x1 - x0) * (z1 - z0), lang2 = randen.slice(0, 2), inGroen = GROEN.filter(q => binnen(p, q.p.reduce((a, c) => a + c[0], 0) / q.p.length, q.p.reduce((a, c) => a + c[1], 0) / q.p.length)); const vak = []; for (const q of inGroen) for (let i = 0; i < (q.x1 - q.x0) * (q.z1 - q.z0) / 3; i++) vak.push(q); const nVak = vak.length;
     // blekerijen: bundels lange lappen linnen naast elkaar, zoals Haubois ze tekent; de plek blijft vrij van tuinen en bomen
-    if (blok.s === 'bleek') { const rb = toeval(1650); for (const [cx, cz] of STAD.wijk.bleek) for (let i = 0, n = 0; i < 160 && n < 9; i++) { const x = cx + rb.tussen(-60, 60), z = cz + rb.tussen(-48, 48), e = lang2[0], kw = rb.kans(.4), f = kw ? kader(x, z, -e.az, e.ax, -e.ax, -e.az) : kader(x, z, e.ax, e.az, -e.az, e.ax), w = rb.tussen(13, 18), R = voetafdruk(f, w, 5.6); if (!R.every(q => binnen(p, q[0], q[1])) || !heel(R) || !vrijR(R, .6) || opGroen(R)) continue; lots.push(R); info.bleek.push([f, w]); n++; } }
-    if (blok.id !== 'B3') for (let i = 0; i < nVak + Math.min(opp / 14, 9000); i++) { const B = vak[i], x = B ? r.tussen(B.x0, B.x1) : r.tussen(x0, x1), z = B ? r.tussen(B.z0, B.z1) : r.tussen(z0, z1); if (!binnen(p, x, z)) continue; const e = lang2[B ? 0 : r() * 2 | 0] || lang2[0], f = kader(x, z, e.ax, e.az, -e.az, e.ax), n = volBij(f, 3, 4), g = r(), gt = groenOp(x, z);
+    if (blok.s === 'bleek' && !blok.hand) { const rb = toeval(1650); for (const [cx, cz] of STAD.wijk.bleek) for (let i = 0, n = 0; i < 160 && n < 9; i++) { const x = cx + rb.tussen(-60, 60), z = cz + rb.tussen(-48, 48), e = lang2[0], kw = rb.kans(.4), f = kw ? kader(x, z, -e.az, e.ax, -e.ax, -e.az) : kader(x, z, e.ax, e.az, -e.az, e.ax), w = rb.tussen(13, 18), R = voetafdruk(f, w, 5.6); if (!R.every(q => binnen(p, q[0], q[1])) || !heel(R) || !vrijR(R, .6) || opGroen(R)) continue; lots.push(R); info.bleek.push([f, w]); n++; } }
+    if (blok.id !== 'B3' && !blok.hand) for (let i = 0; i < nVak + Math.min(opp / 14, 9000); i++) { const B = vak[i], x = B ? r.tussen(B.x0, B.x1) : r.tussen(x0, x1), z = B ? r.tussen(B.z0, B.z1) : r.tussen(z0, z1); if (!binnen(p, x, z)) continue; const e = lang2[B ? 0 : r() * 2 | 0] || lang2[0], f = kader(x, z, e.ax, e.az, -e.az, e.ax), n = volBij(f, 3, 4), g = r(), gt = groenOp(x, z);
       const soort = gt ? { s: 'tuin', b: 'boom', m: 'tuin', o: null }[gt] : kern ? (n > .3 || g < .5 ? 'huis' : 'tuin') : n > .72 ? 'huis' : n > .24 ? 'tuin' : 'boom'; if (!soort || (soort === 'boom' && !gt && (blok.s === 'bleek' || g > .35))) continue;
       const w = soort === 'huis' ? r.tussen(4.2, 7.5) : soort === 'tuin' ? r.tussen(5, 11) : 5.5, d = soort === 'huis' ? r.tussen(5, 13) : soort === 'tuin' ? r.tussen(5, 12) : 5.5, R = voetafdruk(f, w, d); if (!heel(R) || !vrijR(R, soort === 'huis' ? -.3 : -.5) || (soort === 'huis' && opGroen(R)) || (gt && !groenOp(f(w, 0, d)[0], f(w, 0, d)[2]))) continue;
       if (soort === 'huis' && (w > 4.8 || r.kans(.5))) { zet(f, w, d, achterhuis(w, d)); continue; } lots.push(R);

@@ -365,3 +365,14 @@ for(const [i,[x,z]] of weg.slice(1).entries()){
   }
 }
 console.log('Kleisloot langs de moestuinen, bochten in de landweg en aanloop naar de brug gecontroleerd.');
+
+// Het noordkwartier: geen overlap tussen de blokken, en open grond op de Steenmarkt.
+{
+  const { PLEKN } = await import('../js/noordkwartier.js'), { STAD: S } = await import('../js/stadkaart.js'), { binnen: in2 } = await import('../js/hulp.js');
+  const mijn = S.blokken.filter(b => /^N[SHGOTBRL]$/.test(b.id));
+  if (mijn.length !== 8) throw Error('Noordkwartier: 8 blokken verwacht');
+  for (const b of mijn) for (const c of S.blokken) if (b !== c) for (const q of b.p) if (in2(c.p, ...q)) throw Error(`Blok ${b.id} overlapt ${c.id}`);
+  for (const k of ['steen', 'taar', 'galge', 'haver']) if (S.blokken.some(b => in2(b.p, ...PLEKN[k]))) throw Error(`${k} ligt in een bouwblok`);
+  console.log('Noordkwartier: blokken, Steenmarkt en straten in orde.');
+}
+

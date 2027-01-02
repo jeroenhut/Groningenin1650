@@ -98,6 +98,7 @@ De volledige generator blijft `python gereedschap/stad.py` na `kaart.py`. Met `p
 | `js/stad.js` | Wallen, grachten, bruggen, poorten, molens en Tuighuis |
 | `js/vesting.js` | Kanonnen, wachters, kruithuizen, bedekte weg, ophaalbruggen die bewegen |
 | `js/schepen.js` | Schepen met lading en schippers, eb en vloed, de twee sluisjes |
+| `js/noordkwartier.js` | Steenmarkt, tuinen, blekerijen en leerbereiderijen tussen Boterdiep en Turfsingel, met de hand van Haubois overgenomen |
 | `js/oudestad.js` | Resten van de stadsmuur, Tibbetoren, wachthuizen, schandpaal, rijen kamers en het vuil in arme straten |
 | `js/stadkaart.js` | De hele stad in meters. Niet met de hand wijzigen |
 | `gereedschap/kaart.py` | Maakt `js/kaart.js`, het centrum; hier pas je blokken en straten aan |

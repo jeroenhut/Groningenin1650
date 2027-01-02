@@ -13,7 +13,7 @@ De stad binnen de wallen is begaanbaar. Zeven stadspoorten, bruggen, molens, han
 
 ## Verder historisch onderzoek
 
-- Zoek inventarissen van geschut, rekeningen voor affuiten en wachtroosters uit circa 1650. Controleer in het bijzonder de brugzijde van het Boterdiep en de waterkering daar.
+- Zoek inventarissen van geschut, rekeningen voor affuiten en wachtroosters uit circa 1650. Zoek de herkomst van de foto en plattegrond met de twee beren bij het Boterdiep.
 - Toets de breedtes van voorwal, hoofdwal en gracht per front aan opmetingen. Onderzoek het Klein Poortje en het inwendige van de sortie.
 - Voor een volledige stad van 1672 zijn onder meer de Nieuwe Kerk, inmiddels veranderde poorten, vrijgemaakte schootsvelden en de omvang van de inundaties nodig. De huidige laag toont alleen een indruk van het zuidfront.
 
