@@ -39,15 +39,15 @@ export function vrachtritten(poorten) {
     const g=poorten.find(p=>p.n===naam);
     const as=v=>{const [x,,z]=g.f(0,0,v);return [x,z];};
     const buiten=naam==='Ebbingepoort'?ebbingeweg(g).slice(0,5).reverse():
-      [as(-g.len-(naam==='Steentilpoort'?23:67))];
-    return { ...pad([...buiten,as(32),...punten]), aanloop:buiten.length-1, poort:naam, g };
+      [as(-g.len-(naam==='Steentilpoort'?19:67))];
+    return { ...pad([...buiten,as(32),...(naam==='Steentilpoort'?g.aanloop.slice(2):[]),...punten]), aanloop:buiten.length-1, poort:naam, g };
   };
-  const boteringe=door('Boteringepoort',[-638.6,-718],[-617,-681],[-556,-588],[-495,-506],[-432,-423],[-384,-358],[-369,-338]);
+  const boteringe=door('Boteringepoort',[-556,-588],[-495,-506],[-432,-423],[-384,-358],[-369,-338]);
   const ebbinge=door('Ebbingepoort',[-382,-707],[-326,-618],[-272,-534],[-222,-462],[-163,-374],[-106,-237],[-57,-125]);
   const west=door('A-poort',[-625,242],[-597,235],[-549,237],[-529,238],[-412,235]);
-  const oost=door('Steentilpoort',[665,52],[661,52],[658.5,52],[655,54.9],[653,54],[645,51],[553,110],[523,131],[452,179],[431,184.4],[388,211],[326,246],[292,264]);
-  const drenthe=door('Heerepoort',[105,522],[107,515],[99,478],[79,391],[65,348],[49,311],[44,299]);
-  const ooster=door('Oosterpoort',[311,388],[279,338],[250,294]);
+  const oost=door('Steentilpoort',[553,110],[523,131],[452,179],[431,184.4],[388,211],[326,246],[292,264]);
+  const drenthe=door('Heerepoort',[99,478],[79,391],[65,348],[49,311],[44,299]);
+  const ooster=door('Oosterpoort',[279,338],[250,294]);
   const rit=(k,st,fractie)=>({k,st,t:fractie*st.L,zijde:0,breed:8,v:k==='koets'?1.9:1.2,vastPad:true,pauze:0});
   return [
     rit('hooi',boteringe,.16),rit('hooi',drenthe,.41),

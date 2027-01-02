@@ -174,6 +174,24 @@ assert.equal(POORT.length,7);
 assert.equal(fronten.Heerepoort.b,9);
 assert.equal(fronten.Heerepoort.h,6.7);
 for (const p of POORT) {
+  // Losse kaartpunten voorkomen dat een gedraaide poort en haar eigen
+  // meegedraaide camera ten onrechte samen de controle doorstaan.
+  const straatpunten = {
+    Heerepoort:[[99,478],[109.79,522.95]],
+    Oosterpoort:[[279,338],[316.61,397.1]],
+    Boteringepoort:[[-556,-588],[-652.37,-729.08]],
+    Ebbingepoort:[[-420.71,-779.46]],
+    'A-poort':[[-625,242]],
+    Steentilpoort:[[655,55]],
+    Kranepoort:[[-728.15,.45]]
+  };
+  const [dx,,dz]=p.f.richting(0,0,1);
+  for (const [x,z] of [...straatpunten[p.n],...p.aanloop.slice(0,2)]) {
+    const afstand=Math.abs((x-p.o[0])*dz-(z-p.o[1])*dx);
+    assert.ok(afstand<.02,p.n+' wijkt '+afstand+' m af van de straatas');
+  }
+  assert.ok(STAD.straten.some(q=>q.p!==p.aanloop && q.p.some(([x,z])=>
+    Math.hypot(x-p.aanloop.at(-1)[0],z-p.aanloop.at(-1)[1])<.02)),p.n+' mist straataansluiting');
   const halte=poortenroute.haltes.find(h=>h.n===p.n);
   for (const [pos,v] of [[halte.oog,-17],[halte.p,8]]) {
     const [x,,z]=p.f(0,0,v);

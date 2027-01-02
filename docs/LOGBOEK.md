@@ -1,5 +1,11 @@
 # Logboek
 
+## 0.14.2 · Van straat door de poort
+
+- Herestraat, Rademarkt en Nieuwe Boteringestraat bepalen nu de richting van hun poort, gewelf en brug. Voorheen stonden alle poorten haaks op de wal.
+- Bij de A-poort en Ebbingepoort is het laatste straatpunt leidend. De Steentilpoort sluit met een bocht aan op het Damsterdiep. Bij de Kranepoort blijft de afslag langs de kade behouden. De hoeken zijn reconstructiekeuzes binnen het model.
+- De bestrating, wagenroutes en haltes van de poortenwandeling volgen de nieuwe ligging. De tests vergelijken alle zeven doorgangen met onafhankelijke punten en controleren de aansluiting op het stratennet.
+
 ## 0.14.1 · De bocht bij de Ebbingepoort
 
 - Het buitenwater en de landweg volgen samen de knikken op de prent. De eerste lijn door de tuinen bleek onjuist. De tekening van het opstaande gewelf en de onderdoorgang in 3D hebben elk een eigen referentiepunt.
