@@ -1,10 +1,12 @@
+import { selectie } from './selectie.js';
+import { wachtOpBrug, vrachtritten, zuidfront, stremming, wagenHoogte } from './stadsverkeer.js';
 import { handelsvak, bedrijvigheid } from './handel.js';
 import { peil } from './peil.js';
 // Alles wat leeft: marktkramen, mensen, paarden, bomen, rook, vogels en regen.
 import * as THREE from 'three';
 import { KAART } from './kaart.js';
 import { STAD } from './stadkaart.js';
-import { brugHoogte } from './stad.js';
+import { brugHoogte, POORT } from './stad.js';
 import { SOORTEN, VAST, HAARKL, SCHORTEN, man as maakMan, vrouw as maakVrouw } from './figuren.js';
 import { maakVloot, inTij, tijStand } from './schepen.js';
 import { wijkVan } from './wijken.js';
@@ -97,6 +99,7 @@ export function maakLeven(scene, bezet, mooi, rustig = false) {
 
 export function vulLeven(L, scene, bezet, info, mooi) {
   const { groep, mat, r } = L, simpel = (geo, n, m, sch = true) => { const q = new THREE.InstancedMesh(geo, m, n); q.castShadow = sch; q.receiveShadow = true; groep.add(q); return q; };
+  const stil = [];
   const vlakM = o => sfeer(new THREE.MeshLambertMaterial(o));
   // spullen bij de kramen
   const zet = (m, i, p, s = 1, h = 0, sy = s) => { O.position.set(...p); O.position.y += peil(p[0], p[2]); O.rotation.set(0, h, 0); O.scale.set(s, sy, s); O.updateMatrix(); m.setMatrixAt(i, O.matrix); };
@@ -125,16 +128,16 @@ export function vulLeven(L, scene, bezet, info, mooi) {
   const stamG = voegSamen([{ g: cil(.028, .05, .5, 7).translate(0, .25, 0) }, plaats(cil(.012, .024, .34, 5), [1, 1, 1], .07, .56, 0, 0, 0, -.5), plaats(cil(.012, .024, .34, 5), [1, 1, 1], -.06, .58, .04, .3, 0, .45), plaats(cil(.012, .022, .3, 5), [1, 1, 1], 0, .62, -.06, -.4)]);
   // dichtbij een volle kruin, ver weg twee eenvoudige bollen; de lijst wordt bijgewerkt als je een stuk verder bent
   const ruw = (g, k) => { const P = g.attributes.position; for (let i = 0; i < P.count; i++) { const h = Math.sin(P.getX(i) * 91 + P.getY(i) * 47 + P.getZ(i) * 73) * .035; P.setXYZ(i, P.getX(i) * (1 + h * 3), P.getY(i) + h, P.getZ(i) * (1 - h * 2)); } g.computeVertexNormals(); return { g, k }; };
-  const verG = voegSamen([ruw(new THREE.IcosahedronGeometry(.3, 1).scale(1.12, .95, 1.12).translate(0, .64, 0), [1, 1, 1]), { g: cil(.03, .05, .45, 4).translate(0, .22, 0), k: [.22, .2, .18] }]);
+  const verG = voegSamen([ruw(new THREE.IcosahedronGeometry(.3, mooi?1:0).scale(1.12, .95, 1.12).translate(0, .64, 0), [1, 1, 1]), { g: cil(.03, .05, .45, 4).translate(0, .22, 0), k: [.22, .2, .18] }]);
   const nB = bomen.length, nDicht = 1100, kr = simpel(kg, nDicht, bladM), st = simpel(stamG, nDicht, vlakM({ color: '#4a3a2c' })), ver = simpel(verG, nB, vlakM({ vertexColors: true })); for (const m of [kr, st, ver]) m.frustumCulled = false;
   const herfst = ['#8f7434', '#7f6432', '#737034', '#85562c', '#94803c', '#5f6832', '#76582e', '#56632f', '#66692f'], bm = new Float32Array(nB * 16), bk = []; bomen.forEach((b, i) => { const s = b[1], sx = s * r.tussen(.9, 1.15); O.position.set(...b[0]); O.position.y += peil(b[0][0], b[0][2]); O.rotation.set(0, r() * 6, 0); O.scale.set(sx, s, sx); O.updateMatrix(); O.matrix.toArray(bm, i * 16); bk.push(KL.set(r.kies(herfst)).multiplyScalar(r.tussen(1.1, 1.6)).clone()); if (s > 6) L.bots.push([[-.3, -.3], [.3, -.3], [.3, .3], [-.3, .3]].map(e => [b[0][0] + e[0], b[0][2] + e[1]])); });
-  kr.setColorAt(0, bk[0]); ver.setColorAt(0, bk[0]); const kV = bk.map(k => k.clone().multiplyScalar(.36)); let bx = 1e9, by = 0, bz = 0; const bomenBij = c => { if ((bx - c.x) ** 2 + (by - c.y) ** 2 + (bz - c.z) ** 2 < 150) return; bx = c.x; by = c.y; bz = c.z; let a = 0, e = 0; const R2 = boomStraal ** 2; for (let i = 0; i < nB; i++) { const d = (bm[i * 16 + 12] - bx) ** 2 + (bm[i * 16 + 14] - bz) ** 2 + by * by; if (d < R2 && a < nDicht) { for (const m of [kr, st]) m.instanceMatrix.array.set(bm.subarray(i * 16, i * 16 + 16), a * 16); bk[i].toArray(kr.instanceColor.array, a * 3); a++; } else if (mooi || d < 620 * 620) { ver.instanceMatrix.array.set(bm.subarray(i * 16, i * 16 + 16), e * 16); kV[i].toArray(ver.instanceColor.array, e * 3); e++; } } kr.count = st.count = a; ver.count = e; for (const m of [kr, st, ver]) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } };
+  kr.setColorAt(0, bk[0]); ver.setColorAt(0, bk[0]); const kV = bk.map(k => k.clone().multiplyScalar(.36)); let bx = 1e9, by = 0, bz = 0; const bomenBij = c => { if ((bx - c.x) ** 2 + (by - c.y) ** 2 + (bz - c.z) ** 2 < 150) return; bx = c.x; by = c.y; bz = c.z; let a = 0, e = 0; const R2 = boomStraal ** 2; for (let i = 0; i < nB; i++) { const d = (bm[i * 16 + 12] - bx) ** 2 + (bm[i * 16 + 14] - bz) ** 2 + by * by; if (d < R2 && a < nDicht) { for (const m of [kr, st]) m.instanceMatrix.array.set(bm.subarray(i * 16, i * 16 + 16), a * 16); bk[i].toArray(kr.instanceColor.array, a * 3); a++; } else if (!licht || d < 465 * 465) { ver.instanceMatrix.array.set(bm.subarray(i * 16, i * 16 + 16), e * 16); kV[i].toArray(ver.instanceColor.array, e * 3); e++; } } kr.count = st.count = a; ver.count = e; for (const m of [kr, st, ver]) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } };
   // ---- molenwieken, schepen, koeien en linnen op de bleek ----
   const wb = new Bak(); for (let i = 0; i < 4; i++) { const c = Math.cos(i * 1.5708), t = Math.sin(i * 1.5708), f = (u, y, v) => [u * c - y * t, u * t + y * c, v]; f.richting = f; wb.doos(f, -.11, .11, 0, 9.4, -.1, .1, HOUT, { onder: true }); for (let y = 1.8; y < 9.4; y += .52) wb.doos(f, .1, 1.75, y, y + .05, -.03, .03, tint(HOUT, 1.2)); wb.doos(f, 1.7, 1.76, 1.8, 9.3, -.03, .03, tint(HOUT, 1.2)); for (const n of [-1, 1]) wb.vlak([f(.12, 2, .05 * n), f(1.6, 2, .05 * n), f(1.6, 9.1, .05 * n), f(.12, 9.1, .05 * n)], GLAD, rgb('#b9ad92'), [0, 0, n]); }
   const wiek = simpel(wb.geometrie(), info.stad.molens.length, vlakM({ vertexColors: true })); wiek.frustumCulled = false;
   const vloot = maakVloot({ groep, vlakM, mat, figuren, maakMan, maakVrouw, lijst: info.stad.schepen, U, mooi, WATER: -1.5, nat: info.stad.nat }); L.tij = 0;
   { const lap = []; for (const [f, w] of info.bleek) { const wit = r(); for (let t = 0; t < 5; t++) { const L = w * r.tussen(.86, 1), o = f(w / 2, 0, .55 + t * 1.12), a = f.richting(1, 0, 0); lap.push([o[0], o[2], Math.atan2(-a[2], a[0]), L, wit]); } } const m = simpel(new THREE.PlaneGeometry(1, .72).rotateX(-Math.PI / 2), lap.length, vlakM({ color: '#ffffff' }), false), A = new THREE.Color('#8f8468'), B = new THREE.Color('#b9b098'); lap.forEach(([x, z, h, L, wit], i) => { O.position.set(x, peil(x, z) + .08, z); O.rotation.set(0, h, 0); O.scale.set(L, 1, r.tussen(.92, 1.05)); O.updateMatrix(); m.setMatrixAt(i, O.matrix); m.setColorAt(i, KL.copy(A).lerp(B, Math.min(1, wit + r() * .15))); }); }
-  { const l = []; for (let i = 0; i < 4000 && l.length < 70; i++) { const x = r.tussen(-1060, 1280), z = r.tussen(-1030, 940); if (!binnen(STAD.gracht, x, z) && vrijRond(x, z, 2)) for (let j = 0; j < 4; j++) l.push([x + r.tussen(-9, 9), z + r.tussen(-9, 9)]); } const m = figuren(koeGeo(), mat, l.length); groep.add(m); l.forEach((q, i) => { zet(m, i, [q[0], 0, q[1]], r.tussen(.9, 1.1), r() * 6); m.setColorAt(i, KL.set(r.kies(['#7a3a20', '#5a2c1a', '#2a221c', '#c9bda6', '#8a5a3a']))); m.geometry.attributes.gang.setXYZ(i, r() * 6, .6, .03); }); }
+  { const l = []; for (let i = 0; i < 4000 && l.length < 70; i++) { const x = r.tussen(-1060, 1280), z = r.tussen(-1030, 940); if (!binnen(STAD.gracht, x, z) && vrijRond(x, z, 2)) for (let j = 0; j < 4; j++) l.push([x + r.tussen(-9, 9), z + r.tussen(-9, 9)]); } const m = figuren(koeGeo(), mat, l.length); groep.add(m); stil.push([m,l]); l.forEach((q, i) => { zet(m, i, [q[0], 0, q[1]], r.tussen(.9, 1.1), r() * 6); m.setColorAt(i, KL.set(r.kies(['#7a3a20', '#5a2c1a', '#2a221c', '#c9bda6', '#8a5a3a']))); m.geometry.attributes.gang.setXYZ(i, r() * 6, .6, .03); }); }
   // grafzerken
   const zerk = simpel(new THREE.BoxGeometry(.8, 1, .14), 80, vlakM({ color: '#6a6657' })); for (let i = 0; i < 80; i++) { let x, z2, k = 0; do { x = r.tussen(-60, 150); z2 = r.tussen(-235, -75); } while (!info.kerkhof(x, z2) && k++ < 60); O.position.set(x, peil(x, z2) + r.tussen(.1, .35), z2); O.rotation.set(r.tussen(-.1, .1), r.tussen(-.3, .3) + .5, r.tussen(-.08, .08)); O.scale.setScalar(r.tussen(.8, 1.1)); O.updateMatrix(); zerk.setMatrixAt(i, O.matrix); }
 
@@ -153,8 +156,8 @@ export function vulLeven(L, scene, bezet, info, mooi) {
   // wie ver weg is, duikt weer op in een straat bij jou in de buurt
   const punten = []; for (const s of straten) for (let t = 4; t < s.L; t += 9) { let i = 0; while (i < s.p.length - 2 && t > s.len[i + 1]) i++; const k = (t - s.len[i]) / (s.len[i + 1] - s.len[i]), a = s.p[i], b = s.p[i + 1]; punten.push([a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, s, t]); }
   const stilBij = (q, c) => { const [m, l] = q; if (!q[2]) { q[2] = m.instanceMatrix.array.slice(); q[3] = m.instanceColor.array.slice(); q[4] = m.geometry.attributes.gang.array.slice(); q[5] = ['kl2', 'kl3', 'kl4'].map(k => [m.geometry.attributes[k], m.geometry.attributes[k].array.slice()]); } let n = 0; const R2 = (c.y > 40 ? stilStraal * 1.5 : stilStraal) ** 2, M2 = m.instanceMatrix.array, C2 = m.instanceColor.array, G2 = m.geometry.attributes.gang.array; for (let i = 0; i < l.length; i++) { if (l[i][2]===true && (!L.beleg || L.ontzet)) continue;
-    if (L.beleg && l[i][2]!==true && l[i][1]>635 && l[i][0]>225 && l[i][0]<820) continue; if ((l[i][0] - c.x) ** 2 + (l[i][1] - c.z) ** 2 > R2) continue; for (let k = 0; k < 16; k++) M2[n * 16 + k] = q[2][i * 16 + k]; for (let k = 0; k < 3; k++) { C2[n * 3 + k] = q[3][i * 3 + k]; G2[n * 3 + k] = q[4][i * 3 + k]; for (const [a, o] of q[5]) a.array[n * 3 + k] = o[i * 3 + k]; } n++; } m.count = n; m.visible = n > 0; for (const [a] of q[5]) a.needsUpdate = true; m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = m.geometry.attributes.gang.needsUpdate = true; };
-  let wissel = 0; const haalTerug = (lijst, c) => { if (c.y > 120) return; let buurt = null, dichtbij = null; for (const p of lijst) { if (!p.st || p.vastPad || p.x == null || (p.x - c.x) ** 2 + (p.z - c.z) ** 2 < 240 * 240) continue; buurt ??= punten.filter(q => { const d = (q[0] - c.x) ** 2 + (q[1] - c.z) ** 2; return d > 38 * 38 && d < 200 * 200; }); dichtbij ??= lijst.filter(o => o.x != null && (o.x - c.x) ** 2 + (o.z - c.z) ** 2 < 240 * 240).length; if (dichtbij++ > buurt.length * 2.3) return; let q = null; for (let k = 0; k < 7; k++) { const i1 = buurt[Math.random() * buurt.length | 0], i2 = buurt[Math.random() * buurt.length | 0], af = i => (i[0] - c.x) ** 2 + (i[1] - c.z) ** 2; const i3 = buurt[Math.random() * buurt.length | 0]; q = af(i1) < af(i2) ? i1 : i2; if (af(i3) < af(q)) q = i3; const w = q[4] ??= wijkVan(q[0], q[1]); if (p.breed ? q[2].b >= p.breed : !p.soort || p.soort.wijk.includes(w) || k > 1 && Math.random() < (w === 'arm' || w === 'rijk' ? .06 : .3)) break; } if (p.breed && !(q[2].b >= p.breed) || q[2].nu === null && Math.random() > .12) continue; p.st = q[2]; p.t = q[3]; p.x = p.z = null; p.h = 0; } };
+    if (L.beleg && l[i][2]!==true && !l[i][3] && zuidfront(l[i][0],l[i][1])) continue; if ((l[i][0] - c.x) ** 2 + (l[i][1] - c.z) ** 2 > R2) continue; for (let k = 0; k < 16; k++) M2[n * 16 + k] = q[2][i * 16 + k]; for (let k = 0; k < 3; k++) { C2[n * 3 + k] = q[3][i * 3 + k]; G2[n * 3 + k] = q[4][i * 3 + k]; for (const [a, o] of q[5]) a.array[n * 3 + k] = o[i * 3 + k]; } n++; } m.count = n; m.visible = n > 0; for (const [a] of q[5]) a.needsUpdate = true; m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = m.geometry.attributes.gang.needsUpdate = true; };
+  let wissel = 0; const haalTerug = (lijst, c) => { if (c.y > 120) return; let buurt = null, dichtbij = null; for (const p of lijst) { if (!p.st || p.vastPad || p.x == null || (p.x - c.x) ** 2 + (p.z - c.z) ** 2 < 240 * 240) continue; buurt ??= punten.filter(q => { const d = (q[0] - c.x) ** 2 + (q[1] - c.z) ** 2; return d > 38 * 38 && d < 200 * 200; }); dichtbij ??= lijst.filter(o => o.x != null && (o.x - c.x) ** 2 + (o.z - c.z) ** 2 < 240 * 240).length; if (!buurt.length || dichtbij++ > Math.min(buurt.length * .9, licht?85:210)) return; let q = null; for (let k = 0; k < 7; k++) { const i1 = buurt[Math.random() * buurt.length | 0], i2 = buurt[Math.random() * buurt.length | 0], af = i => (i[0] - c.x) ** 2 + (i[1] - c.z) ** 2; const i3 = buurt[Math.random() * buurt.length | 0]; q = af(i1) < af(i2) ? i1 : i2; if (af(i3) < af(q)) q = i3; const w = q[4] ??= wijkVan(q[0], q[1]); if (p.breed ? q[2].b >= p.breed : !p.soort || p.soort.wijk.includes(w) || k > 1 && Math.random() < (w === 'arm' || w === 'rijk' ? .06 : .3)) break; } if (p.breed && q[2].b < p.breed || q[2].nu===null || L.beleg && zuidfront(q[0],q[1])) continue; p.st = q[2]; p.t = q[3]; p.x = p.z = null; p.h = 0; } };
   // handelaren bij de paarden, een grafdelver op het kerkhof
   const vast = []; L.paardenRij.forEach((q, i) => vast.push({ p: q.man, h: q.mh, k: STOF_MAN[(i * 2 + 1) % 9] })); { let x, z2, k = 0; do { x = r.tussen(0, 90); z2 = r.tussen(-190, -120); } while ((!info.kerkhof(x, z2) || L.padAfstand(x, z2) < 4) && k++ < 80); vast.push({ p: [x, 0, z2], h: 1, k: '#4b3a26' }); const g = kader(x + .9, z2 + .6, 1, 0, 0, 1), hb = new Bak(); hb.kolom(g, 0, 0, 0, .55, .9, .15, 9, rgb('#4a3824')); hb.doos(g, -2.1, -1.3, .01, .03, -1.6, .2, rgb('#140f0a')); hb.kolom(g, .1, 0, .4, 1.7, .025, .025, 5, HOUT); const hm = new THREE.Mesh(hb.geometrie(), vlakM({ vertexColors: true })); hm.castShadow = true; groep.add(hm); }
   const vm2 = figuren(maakMan({ stil: true, laarzen: true, hoed: 'slap' }), mat, vast.length); groep.add(vm2); vast.forEach((q, i) => { zet(vm2, i, [q.p[0], 0, q.p[2]], 1, q.h); vm2.setColorAt(i, KL.set(q.k).multiplyScalar(1.3)); vm2.geometry.attributes.gang.setXYZ(i, i, 1, .03); });
@@ -169,18 +172,41 @@ export function vulLeven(L, scene, bezet, info, mooi) {
   // wagens, sleden en koetsen, elk met een paard ervoor en iemand ernaast
   const wiel = (bak, f, u, v, R) => { for (let i = 0; i < 14; i++) { const a = i / 14 * 6.2832, c = (i + 1) / 14 * 6.2832, p = (t, q, e) => f(u + e, R + Math.sin(t) * q, v + Math.cos(t) * q); for (const e of [-.04, .04]) { bak.vlak([p(a, R, e), p(c, R, e), p(c, R * .84, e), p(a, R * .84, e)], null, DH, f.richting(e, 0, 0)); if (i % 2) bak.vlak([p(a, R * .86, e), p(a + .12, R * .86, e), p(a, .05, e)], null, HOUT, f.richting(e, 0, 0)); } bak.vlak([p(a, R, -.04), p(c, R, -.04), p(c, R, .04), p(a, R, .04)], null, DH, f.richting(0, Math.sin(a), Math.cos(a))); } bak.doos(f, u - .1, u + .1, R - .08, R + .08, v - .08, v + .08, HOUT, { onder: true }); };
   const bomen2 = (bak, f, y) => { for (const u of [-.52, .48]) bak.doos(f, u, u + .05, y, y + .07, -3.4, -1.2, HOUT, { onder: true }); }, F0 = kader(0, 0, 1, 0, 0, 1), vorm2 = { hooi: L.wagen };
-  { const b2 = vorm2.graan = new Bak(); b2.doos(F0, -.8, .8, .75, .84, -1.5, 1.6, HOUT, { onder: true }); for (const u of [-.84, .76]) b2.doos(F0, u, u + .08, .84, 1.3, -1.5, 1.6, tint(HOUT, 1.25)); bomen2(b2, F0, .78); for (const u of [-1, 1]) for (const v of [-.85, .95]) wiel(b2, F0, u, v, .6); for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) { b2.kolom(F0, j * .72 - .36, -1.1 + i * .7, .84, 1.12, .32, .37, 8, rgb('#a08a62')); b2.kolom(F0, j * .72 - .36, -1.1 + i * .7, 1.12, 1.42, .37, .2, 8, rgb('#ab966e')); } }
-  { const b2 = vorm2.slee = new Bak(); for (const u of [-.5, .42]) { b2.doos(F0, u, u + .08, 0, .16, -1.1, 1.3, tint(HOUT, 1.3)); b2.vlak([F0(u, 0, -1.1), F0(u + .08, 0, -1.1), F0(u + .08, .4, -1.45), F0(u, .4, -1.45)], null, HOUT, [0, 0, -1]); } b2.doos(F0, -.55, .55, .16, .24, -1, 1.2, HOUT, { onder: true }); bomen2(b2, F0, .42); for (let i = 0; i < 3; i++) { b2.kolom(F0, 0, -.7 + i * .72, .24, .68, .28, .34, 10, rgb('#75522e')); b2.kolom(F0, 0, -.7 + i * .72, .68, 1.12, .34, .28, 10, rgb('#664728')); for (const q of [.36, .92]) b2.kolom(F0, 0, -.7 + i * .72, q, q + .05, .33, .33, 10, DH); } }
+  { const b2 = vorm2.graan = new Bak(); b2.doos(F0, -.8, .8, .75, .84, -1.5, 1.6, HOUT, { onder: true }); for (const u of [-.84, .76]) b2.doos(F0, u, u + .08, .84, 1.3, -1.5, 1.6, tint(HOUT, 1.25)); bomen2(b2, F0, .78); for (const u of [-1, 1]) for (const v of [-.85, .95]) wiel(b2, F0, u, v, .6); b2.leegTot=b2.p.length/3; for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) { b2.kolom(F0, j * .72 - .36, -1.1 + i * .7, .84, 1.12, .32, .37, 8, rgb('#a08a62')); b2.kolom(F0, j * .72 - .36, -1.1 + i * .7, 1.12, 1.42, .37, .2, 8, rgb('#ab966e')); } }
+  { const b2 = vorm2.slee = new Bak(); for (const u of [-.5, .42]) { b2.doos(F0, u, u + .08, 0, .16, -1.1, 1.3, tint(HOUT, 1.3)); b2.vlak([F0(u, 0, -1.1), F0(u + .08, 0, -1.1), F0(u + .08, .4, -1.45), F0(u, .4, -1.45)], null, HOUT, [0, 0, -1]); } b2.doos(F0, -.55, .55, .16, .24, -1, 1.2, HOUT, { onder: true }); bomen2(b2, F0, .42); b2.leegTot=b2.p.length/3; for (let i = 0; i < 3; i++) { b2.kolom(F0, 0, -.7 + i * .72, .24, .68, .28, .34, 10, rgb('#75522e')); b2.kolom(F0, 0, -.7 + i * .72, .68, 1.12, .34, .28, 10, rgb('#664728')); for (const q of [.36, .92]) b2.kolom(F0, 0, -.7 + i * .72, q, q + .05, .33, .33, 10, DH); } }
   { const b2 = vorm2.koets = new Bak(), kl = rgb('#2a1c18'), goud = rgb('#a8863a'); for (const u of [-1, 1]) { wiel(b2, F0, u, -1, .5); wiel(b2, F0, u, 1.3, .72); } b2.doos(F0, -.1, .1, .55, .68, -1.2, 1.5, HOUT, { onder: true }); b2.doos(F0, -.75, .75, .8, 1.5, -.65, 1.05, kl, { onder: true }); for (const u of [-.72, .68]) for (const v of [-.62, .98]) b2.doos(F0, u, u + .06, 1.5, 2.25, v, v + .06, kl); b2.doos(F0, -.85, .85, 2.25, 2.34, -.8, 1.2, kl, { onder: true }); b2.kolom(F0, 0, .2, 2.34, 2.6, 1, .3, 8, tint(kl, 1.4)); for (const u of [-.76, .76]) b2.doos(F0, u - .015, u + .015, .95, 1.4, -.45, .85, rgb('#5a2a20')); for (const y of [.8, 1.47]) b2.doos(F0, -.77, .77, y, y + .04, -.67, 1.07, goud); b2.doos(F0, -.45, .45, 1.05, 1.15, -1.5, -.9, HOUT, { onder: true }); bomen2(b2, F0, .72); }
-  const pg = ['#5a3820', '#2b2019', '#8a6038'], breed = straten.filter(s => s.b >= 8 && s.L > 45), VS = [['hooi', 2], ['graan', 4], ['slee', 4], ['koets', 2]], voer = VS.flatMap(([k, n], i) => Array.from({ length: n }, () => ({ k, st: r.kies(breed), v: (k === 'koets' ? 1.9 : 1.2) * r.kies([-1, 1]), zijde: -.8, breed: k === 'koets' ? 9 : 8 }))), vm3 = {}; voer.forEach(q => q.t = r() * q.st.L); for (const [k, n] of VS) { vm3[k] = simpel(vorm2[k].geometrie(), n, vlakM({ vertexColors: true })); vm3[k].frustumCulled = false; }
+  const breed=straten.filter(s=>s.b>=8 && s.L>45 && s.nu);
+  const voer=vrachtritten(POORT),vm3={};
+  // Op de terugrit zijn zakken en vaten gelost.
+  for(const [k,vorm] of Object.entries(vorm2)){
+    const geo=vorm.geometrie(), n=voer.filter(q=>q.k===k).length;
+    vm3[k]=simpel(geo,n,vlakM({vertexColors:true}));
+    vm3[k].frustumCulled=false;
+    if(vorm.leegTot){
+      const leeg=geo.clone();
+      leeg.setDrawRange(0,vorm.leegTot);
+      vm3[k+'Leeg']=simpel(leeg,n,vm3[k].material);
+      vm3[k+'Leeg'].frustumCulled=false;
+    }
+  }
   const nP = L.paardPlek.length, pr = figuren(paardGeo('#ffffff'), mat, nP + 9 + voer.length), VACHTEN = ['#5a3820', '#2b2019', '#8a6038', '#c9c0ae', '#6b4023', '#3a2415'], vo2 = figuren(maakMan({ hoed: 'slap', kraag: 'geen', last: 'stok' }), mat, voer.length); groep.add(pr, vo2); for (let i = 0; i < nP + 9 + voer.length; i++) pr.setColorAt(i, KL.set(r.kies(VACHTEN))); L.paardPlek.forEach((p, i) => { zet(pr, i, [p[0], p[1], p[2]], 1, p[3]); pr.geometry.attributes.gang.setXYZ(i, r() * 6, .8, .03); }); voer.forEach((q, i) => { vo2.setColorAt(i, KL.set(r.kies(['#5a4a32', '#39402c', '#4b3a26']))); vo2.geometry.attributes.gang.setXYZ(i, i, 4.4, .8); pr.geometry.attributes.gang.setXYZ(nP + 9 + i, i, q.k === 'koets' ? 5 : 3.5, .6); });
   const ruiters = Array.from({ length: 9 }, (_, i) => { const st = r.kies(breed); return { i: nP + i, st, t: r() * st.L, v: r.tussen(1.6, 2.6) * r.kies([-1, 1]), zijde: .7, breed: 8 }; }), rm = figuren(maakMan({ mantel: true, laarzen: true, pluim: true }), mat, 9); groep.add(rm); ruiters.forEach((q, i) => { pr.geometry.attributes.gang.setXYZ(q.i, i, 5.2, .75); rm.geometry.attributes.gang.setXYZ(i, 0, 1, 0); rm.setColorAt(i, KL.set(r.kies(['#5a2a1e', '#2f3a44', '#3a3024', '#1f1d1c']))); });
   // mensen op een vaste plek, ossen op de markt en eenden op het water
-  const stil = []; const vastM = {}; for (const [k, maak] of Object.entries(VAST)) { const l = T0.vast.filter(q => q.s === k); if (!l.length) continue; const m = figuren(maak(), mat, l.length); vastM[k] = m; groep.add(m); stil.push([m, l.map(q => [q.x, q.z, !!q.beleg])]); l.forEach((q, i) => { zet(m, i, [q.x, q.y || 0, q.z], r.tussen(.95, 1.04), q.h); m.setColorAt(i, KL.set(r.kies(/schildwacht|musketier|busschieter/.test(k) ? ['#6b2f22', '#7a4a2a'] : /vrouw|ster/.test(k) ? ['#6b3228', '#36495a', '#5a4a34', '#424b3a', '#7a5638'] : STOF_MAN)).multiplyScalar(1.2)); { const A = m.geometry.attributes, z = (a, l) => a.setXYZ(i, ...KL.set(r.kies(l)).toArray()); z(A.kl2, ['#3a332a', '#5a2f2a', '#2e3c48', '#5a4a38', '#6a5a44', '#3c4438']); z(A.kl3, HAARKL); z(A.kl4, SCHORTEN); } m.geometry.attributes.gang.setXYZ(i, r() * 6, k === 'smid' ? 7 : 1.2, k === 'smid' ? .8 : .025); }); }
+  const vastM = {}; for (const [k, maak] of Object.entries(VAST)) { const l = T0.vast.filter(q => q.s === k); if (!l.length) continue; const m = figuren(maak(), mat, l.length); vastM[k] = m; groep.add(m); stil.push([m, l.map(q => [q.x, q.z, !!q.beleg, /schildwacht|musketier|busschieter/.test(k)])]); l.forEach((q, i) => { zet(m, i, [q.x, q.y || 0, q.z], r.tussen(.95, 1.04), q.h); m.setColorAt(i, KL.set(r.kies(/schildwacht|musketier|busschieter/.test(k) ? ['#6b2f22', '#7a4a2a'] : /vrouw|ster/.test(k) ? ['#6b3228', '#36495a', '#5a4a34', '#424b3a', '#7a5638'] : STOF_MAN)).multiplyScalar(1.2)); { const A = m.geometry.attributes, z = (a, l) => a.setXYZ(i, ...KL.set(r.kies(l)).toArray()); z(A.kl2, ['#3a332a', '#5a2f2a', '#2e3c48', '#5a4a38', '#6a5a44', '#3c4438']); z(A.kl3, HAARKL); z(A.kl4, SCHORTEN); } m.geometry.attributes.gang.setXYZ(i, r() * 6, k === 'smid' ? 7 : 1.2, k === 'smid' ? .8 : .025); }); }
   { const m = figuren(koeGeo(), mat, T0.koeien.length); groep.add(m); stil.push([m, T0.koeien]); T0.koeien.forEach((q, i) => { zet(m, i, [q[0], 0, q[1]], q[3], q[2]); m.setColorAt(i, KL.set(r.kies(['#7a3a20', '#5a2c1a', '#2a221c', '#c9bda6', '#8a5a3a']))); m.geometry.attributes.gang.setXYZ(i, r() * 6, .7, .03); }); const sc = figuren(koeGeo(), mat, Math.max(1, T0.schapen.length)); groep.add(sc); stil.push([sc, T0.schapen]); T0.schapen.forEach((q, i) => { zet(sc, i, [q[0], 0, q[1]], q[3], q[2]); sc.setColorAt(i, KL.set(r.kies(['#d8d0bc', '#cfc6b0', '#e0d8c6', '#5a4c3c'])).multiplyScalar(1.15)); sc.geometry.attributes.gang.setXYZ(i, r() * 6, .8, .03); }); const wp = figuren(paardGeo('#ffffff'), mat, Math.max(1, T0.weidepaard.length)); groep.add(wp); stil.push([wp, T0.weidepaard]); T0.weidepaard.forEach((q, i) => { zet(wp, i, [q[0], 0, q[1]], q[3], q[2]); wp.setColorAt(i, KL.set(r.kies(VACHTEN))); wp.geometry.attributes.gang.setXYZ(i, r() * 6, .8, .03); }); const e = figuren(kipGeo(), mat, T0.eenden.length); groep.add(e); L.eend = [e, T0.eenden]; T0.eenden.forEach((q, i) => { q[3] = inTij(q[0], q[1]); zet(e, i, [q[0], -1.72, q[1]], 1.25, q[2]); e.setColorAt(i, KL.set(r.kies(['#8a7458', '#e4dfd2', '#5a4a38', '#6a5a44']))); e.geometry.attributes.gang.setXYZ(i, 0, 1, 0); }); }
   const opPad = (s, t) => { let i = 0; while (i < s.p.length - 2 && t > s.len[i + 1]) i++; const a = s.p[i], b = s.p[i + 1], D = s.len[i + 1] - s.len[i], k = (t - s.len[i]) / D; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, (b[0] - a[0]) / D, (b[1] - a[1]) / D]; };
   const dichtbij2 = info.vesting.dichtlijst = []; let volgnr = 0; // wie een open brug nadert, wacht tot de klep weer ligt
-  const loop = (p, dt) => { p.wacht = false; if (dichtbij2.length && p.x != null && p.st && !p.st.y) for (const q of dichtbij2) { const dx = q.x - p.x, dz = q.z - p.z, D2 = dx * dx + dz * dz; p.nr ??= volgnr++ % 6; const R3 = (p.k ? 11 : 6) + p.nr * (p.k ? 7 : 1.3); if (D2 < R3 * R3 && D2 > (p.k ? 90 : 24) && dx * Math.sin(p.h) + dz * Math.cos(p.h) > 0) { p.wacht = true; return; } } p.t += p.v * dt; if (p.t < 0 || p.t > p.st.L) { const e = p.t < 0 ? p.st.p[0] : p.st.p.at(-1), buren = []; for (const s of straten) for (const [j, k] of [[0, 1], [s.p.length - 1, -1]]) if (s !== p.st && Math.hypot(s.p[j][0] - e[0], s.p[j][1] - e[1]) < 3) buren.push([s, k]); if (!p.vastPad && buren.length && Math.random() < .85) { const [s, k] = buren[Math.random() * buren.length | 0]; p.st = s; p.t = k > 0 ? .01 : s.L - .01; p.v = Math.abs(p.v) * k; } else { p.t = Math.max(.01, Math.min(p.st.L - .01, p.t)); p.v = -p.v; if (p.lossing && p.v < 0) p.lossing.stap = (p.lossing.stap + 1) % 5; } }
+  const loop = (p, dt) => {
+    p.wacht=false;
+    if(p.pauze>0){p.pauze-=dt;p.wacht=true;return;}
+    if(p.k && (p.t+p.v*dt<0 || p.t+p.v*dt>p.st.L)){
+      p.pauze=p.v>0?7:4;
+      p.v=-p.v;
+      p.wacht=true;
+      return;
+    }
+    if(p.k && dichtbij2.length && wachtOpBrug(p,dichtbij2)){p.wacht=true;return;}
+    if (!p.k && dichtbij2.length && p.x != null && p.st && !p.st.y) for (const q of dichtbij2) { const dx = q.x - p.x, dz = q.z - p.z, D2 = dx * dx + dz * dz; p.nr ??= volgnr++ % 6; const R3 = 6 + p.nr * 1.3; if (D2 < R3 * R3 && D2 > 24 && dx * Math.sin(p.h) + dz * Math.cos(p.h) > 0) { p.wacht = true; return; } } p.t += p.v * dt; if (p.t < 0 || p.t > p.st.L) { const e = p.t < 0 ? p.st.p[0] : p.st.p.at(-1), buren = []; for (const s of straten) for (const [j, k] of [[0, 1], [s.p.length - 1, -1]]) if (s !== p.st && Math.hypot(s.p[j][0] - e[0], s.p[j][1] - e[1]) < 3) buren.push([s, k]); if (!p.vastPad && buren.length && Math.random() < .85) { const [s, k] = buren[Math.random() * buren.length | 0]; p.st = s; p.t = k > 0 ? .01 : s.L - .01; p.v = Math.abs(p.v) * k; } else { p.t = Math.max(.01, Math.min(p.st.L - .01, p.t)); p.v = -p.v; if (p.lossing && p.v < 0) p.lossing.stap = (p.lossing.stap + 1) % 5; } }
     const [x, z2, dx, dz] = opPad(p.st, p.t), s = Math.sign(p.v), nx = x - dz * p.zijde, nz = z2 + dx * p.zijde, h = Math.atan2(dx * s, dz * s); if (p.x == null) { p.x = nx; p.z = nz; p.h = h; } const e = Math.min(1, dt * 2.5); p.x += (nx - p.x) * e; p.z += (nz - p.z) * e; let d = h - p.h; d = Math.atan2(Math.sin(d), Math.cos(d)); p.h += d * Math.min(1, dt * 5); };
 
   // ---- rook ----
@@ -197,8 +223,9 @@ export function vulLeven(L, scene, bezet, info, mooi) {
   const dm = new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, vertexShader: `attribute float eind; uniform float uT; void main(){ vec3 p=position+vec3(uT*2.4,-uT*17.,uT*1.2)-cameraPosition; p=mod(p,vec3(40.,22.,40.))-vec3(20.,11.,20.)+cameraPosition; p+=eind*vec3(-.07,.5,-.035); gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`, fragmentShader: `uniform vec3 uMistKleur; uniform float uNat; void main(){ gl_FragColor=vec4(uMistKleur*1.3,.2*smoothstep(.6,1.,uNat));\n #include <tonemapping_fragment>\n #include <colorspace_fragment>\n }` }); const regen = new THREE.LineSegments(dg, dm); regen.frustumCulled = false; regen.renderOrder = 21; groep.add(regen);
 
   // Wissel de zichtafstanden ook na het laden, zonder de wereld te herbouwen.
-  let boomStraal, stilStraal, loopStraal;
+  let boomStraal, stilStraal, loopStraal, licht;
   L.kiesBeeld = (beeld, mobiel) => {
+    licht=beeld==="vlot" || mobiel && beeld!=="mooi";
     [boomStraal, stilStraal, loopStraal] = beeld === 'mooi' ? [205, 425, 330] :
       beeld === 'vlot' ? [65, 140, 115] : mobiel ? [80, 175, 150] : [145, 300, 240];
     bx = 1e9;
@@ -212,41 +239,102 @@ export function vulLeven(L, scene, bezet, info, mooi) {
   for (const p of dragers) {
     const k = p.lossing.waar;
     if (dozen.has(k)) continue;
-    const v = { turf: [.46,.23,.27,'#392718'], hout: [1.1,.16,.22,'#946341'],
+    const v = { zak:[.43,.47,.33,'#b39a70'], turf: [.46,.23,.27,'#392718'], hout: [1.1,.16,.22,'#946341'],
       hooi: [.6,.36,.34,'#bd9846'], ton: [.35,.46,.35,'#744a31'], kist: [.5,.32,.32,'#916842'] }[k];
-    const geo = k === 'ton' ? new THREE.CylinderGeometry(.17,.17,v[1],10) : new THREE.BoxGeometry(...v.slice(0,3));
+    const geo = k==='zak' ? zakG.clone().scale(.7,.7,.7).translate(0,-.235,0) : k === 'ton' ? new THREE.CylinderGeometry(.17,.17,v[1],10) : new THREE.BoxGeometry(...v.slice(0,3));
     const m = simpel(geo, dragers.filter(q => q.lossing.waar === k).length*5, vlakM({color:v[3]}));
     m.frustumCulled = false;
     dozen.set(k, { m, h:v[1] });
   }
-  L.dragers = dragers;
+  L.dragers=dragers;
+  L.voer=voer;
+  L.vloot=vloot;
+  const [eend,eenden]=L.eend;
+  const span=selectie([pr,vo2,rm,hond,varken,kip,kruiw,eend,...Object.values(vm3)]);
+  const kijk=new THREE.Frustum(),blik=new THREE.Matrix4(),bol=new THREE.Sphere();
+  const zichtbaar=(x,z,R=4,afstand=loopStraal)=>{
+    if((x-camPos.x)**2+(z-camPos.z)**2+camPos.y**2>afstand**2)return false;
+    bol.center.set(x,3,z);
+    bol.radius=R+6;
+    return kijk.intersectsSphere(bol);
+  };
+  let camPos,vorigeDag;
+  const last=[f,t,z,md];
+  const tel=new Map();
+
   L.verversWacht=(aan,ontzet)=>{ L.beleg=aan; L.ontzet=ontzet; wissel=0; };
-  let tijEend = 0; L.stap = (dt, cam, uur = 12) => {
-    L.tij = tijStand(uur, U.uT.value); vloot.stap(dt, cam, L.tij); if (L.eend && Math.abs(L.tij - tijEend) > .015) { tijEend = L.tij; const [e, l] = L.eend; l.forEach((q, i) => { if (q[3]) zet(e, i, [q[0], -1.72 + L.tij, q[1]], 1.25, q[2]); }); e.instanceMatrix.needsUpdate = true; }
-    if (wissel % 40 === 0) for (const q of stil) stilBij(q, cam.position); bomenBij(cam.position); if (++wissel % 30 === 0) { haalTerug(volk, cam.position); haalTerug(dier, cam.position); haalTerug(voer, cam.position); haalTerug(ruiters, cam.position); }
+  L.stap = (dt, cam, uur = 12) => {
+    const werk=bedrijvigheid(uur),dag=werk>.1;
+    camPos=cam.position;
+    cam.updateMatrixWorld();
+    kijk.setFromProjectionMatrix(blik.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
+    if(dag!==vorigeDag){wissel=0;vorigeDag=dag;}
+    for(const m of last)m.visible=dag && !L.beleg;
+    L.tij = tijStand(uur, U.uT.value);
+    vloot.stap(dt,cam,L.tij,werk,L.beleg,licht);
+     if (wissel % 24 === 0) for (const q of stil) stilBij(q, cam.position); bomenBij(cam.position); if (++wissel % 60 === 0) { haalTerug(volk, cam.position); haalTerug(dier, cam.position);  }
     info.stad.molens.forEach((q, i) => { O.position.set(...q.p); O.rotation.set(0, q.h, U.uT.value * q.v * (.4 + .5 * U.uWind.value) + q.f0, 'YXZ'); O.scale.setScalar(1); O.updateMatrix(); wiek.setMatrixAt(i, O.matrix); }); O.rotation.order = 'XYZ'; wiek.instanceMatrix.needsUpdate = true;
     regen.visible = U.uNat.value > .6;
-    const werk = bedrijvigheid(uur);
-    const tel = new Map(meshes.map(m => [m, 0])), c = cam.position, druk = .17 + werk * .84;
-    for (const k of ['studentBoek', 'kruidenier', 'marktvrouw', 'bleekster', 'molenaar']) if (vastM[k]) vastM[k].visible = werk > .1;
+    for(const m of meshes)tel.set(m,0);
+    const druk = (.12 + werk * .9)*(L.beleg?.27:L.rustig?.66:1);
+    for(const k of ['studentBoek','kruidenier','marktvrouw','bleekster','molenaar'])
+      if(vastM[k])vastM[k].visible=vastM[k].count>0 && dag && !L.beleg;
     for (const {m} of dozen.values()) m.count = 0; // alleen mensen die je kunt zien, krijgen een plek in de lijst
     for (const p of volk) {
+      p.getekend=false;
+      p.gestremd=!!p.lossing && (stremming(p.lossing,L.beleg)||!dag);
+      if(p.gestremd)continue;
       if (p.lossing) {
         const {m,h} = dozen.get(p.lossing.waar), [x,z] = p.lossing.erf;
         for (let j=0; j<p.lossing.stap; j++) zet(m,m.count++,[x, (j+.5)*h, z]);
-        if (werk <= .1) continue;
+
       }
-      if (p.volg) { const q = p.volg, s = Math.sin(q.h), k = Math.cos(q.h); p.x = q.x + k * p.zij - s * .1; p.z = q.z - s * p.zij - k * .1; p.h = q.h; } else if (p.ring) { const a = U.uT.value * p.ring[4] + p.ring[3], R2 = p.ring[2] * (1 + .25 * Math.sin(a * .37)); p.x = p.ring[0] + Math.cos(a) * R2; p.z = p.ring[1] + Math.sin(a) * R2; p.h = Math.atan2(-Math.sin(a), Math.cos(a)); } else if (p.st) loop(p, dt); if ((!p.lossing && p.vroeg > druk * (p.st ? 1 : 1.6)) || p.x == null || (p.x - c.x) ** 2 + (p.z - c.z) ** 2 + c.y * c.y > loopStraal ** 2) continue; if (p.lossing && p.v > 0) {
+      if (p.volg) { const q = p.volg, s = Math.sin(q.h), k = Math.cos(q.h); p.x = q.x + k * p.zij - s * .1; p.z = q.z - s * p.zij - k * .1; p.h = q.h; } else if (p.ring) { const a = U.uT.value * p.ring[4] + p.ring[3], R2 = p.ring[2] * (1 + .25 * Math.sin(a * .37)); p.x = p.ring[0] + Math.cos(a) * R2; p.z = p.ring[1] + Math.sin(a) * R2; p.h = Math.atan2(-Math.sin(a), Math.cos(a)); } else if (p.st) loop(p, dt);
+      const wacht=p.vastPad && p.soort.naam==='soldaat';
+      if(p.x==null || !zichtbaar(p.x,p.z))continue;
+      if(!wacht && (L.beleg && (zuidfront(p.x,p.z)||p.st?.nu===null) ||
+          !p.lossing && (p.vroeg>druk*(p.st?1:1.6)||!p.st && (!dag||L.beleg))))continue;
+      p.getekend=true;
+      if (p.lossing && p.v > 0) {
         const {m} = dozen.get(p.lossing.waar);
         zet(m, m.count++, [p.x+.31*Math.sin(p.h), 1.03*p.s, p.z+.31*Math.cos(p.h)], 1, p.h);
       }
       const i = tel.get(p.m); tel.set(p.m, i + 1); zet(p.m, i, [p.x, p.st?.y ?? p.volg?.st?.y ?? (p.st || p.volg ? brugHoogte(p.x, p.z) : 0), p.z], p.s * p.dik, p.h, p.s); p.m.setColorAt(i, p.kl); { const A = p.m.geometry.attributes; A.kl2.setXYZ(i, ...p.k2); A.kl3.setXYZ(i, ...p.k3); A.kl4.setXYZ(i, ...p.k4); } p.m.geometry.attributes.gang.setXYZ(i, p.gang[0], p.gang[1], p.wacht ? .03 : p.gang[2]); }
     for (const {m} of dozen.values()) m.instanceMatrix.needsUpdate = true;
     for (const [m, n] of tel) { m.count = n; m.visible = n > 0; for (const k of ['kl2', 'kl3', 'kl4']) m.geometry.attributes[k].needsUpdate = true; m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = m.geometry.attributes.gang.needsUpdate = true; }
-    for (const p of dier) { if (p.st) loop(p, dt); else { const t = U.uT.value * .5 + p.pik; p.h += Math.sin(t * 1.7) * dt * .8; } zet(p.m, p.i, [p.x, p.st ? brugHoogte(p.x, p.z) : 0, p.z], p.s, p.h); if (p.m === kip) { O.rotation.set(Math.max(0, Math.sin(U.uT.value * 3 + p.pik * 7)) * .7 * (Math.sin(U.uT.value * .6 + p.pik) > 0 ? 1 : 0), p.h, 0, 'YXZ'); O.updateMatrix(); kip.setMatrixAt(p.i, O.matrix); O.rotation.order = 'XYZ'; } } for (const m of [hond, varken, kip]) m.instanceMatrix.needsUpdate = true;
-    kruiers.forEach((p, i) => zet(kruiw, i, [p.x, brugHoogte(p.x, p.z), p.z], 1, p.h)); kruiw.instanceMatrix.needsUpdate = true;
-    const tv = {}; voer.forEach((q, i) => { loop(q, dt); const s = Math.sin(q.h), k = Math.cos(q.h), y = brugHoogte(q.x, q.z), a = q.x - s * 3.2, c = q.z - k * 3.2; zet(pr, nP + 9 + i, [q.x, y, q.z], 1.03, q.h); zet(vo2, i, [q.x + k * .95 + s * .5, y, q.z - s * .95 + k * .5], 1, q.h); const n = tv[q.k] = (tv[q.k] ?? -1) + 1; zet(vm3[q.k], n, [a, brugHoogte(a, c), c], 1, q.h + Math.PI); }); for (const k in vm3) vm3[k].instanceMatrix.needsUpdate = true; vo2.instanceMatrix.needsUpdate = true;
-    ruiters.forEach((q2, i) => { loop(q2, dt); const y2 = brugHoogte(q2.x, q2.z); zet(pr, q2.i, [q2.x, y2, q2.z], 1, q2.h); zet(rm, i, [q2.x - Math.sin(q2.h) * .08, y2 + .66, q2.z - Math.cos(q2.h) * .08], 1, q2.h); }); pr.instanceMatrix.needsUpdate = rm.instanceMatrix.needsUpdate = true;
+    span.begin();
+    for(let i=0;i<eenden.length;i++){
+      const [x,z,h,tij]=eenden[i];
+      if(zichtbaar(x,z,2,licht?85:180))zet(eend,span.plaats(eend,i),[x,-1.72+(tij?L.tij:0),z],1.25,h);
+    }
+    for (const p of dier) { if (p.st) loop(p, dt); else { const t = U.uT.value * .5 + p.pik; p.h += Math.sin(t * 1.7) * dt * .8; } if(!zichtbaar(p.x,p.z) || L.beleg && zuidfront(p.x,p.z))continue;
+      const slot=span.plaats(p.m,p.i);
+      zet(p.m, slot, [p.x, p.st ? brugHoogte(p.x, p.z) : 0, p.z], p.s, p.h); if (p.m === kip) { O.rotation.set(Math.max(0, Math.sin(U.uT.value * 3 + p.pik * 7)) * .7 * (Math.sin(U.uT.value * .6 + p.pik) > 0 ? 1 : 0), p.h, 0, 'YXZ'); O.updateMatrix(); kip.setMatrixAt(slot, O.matrix); O.rotation.order = 'XYZ'; } }
+    for(const p of kruiers)if(p.getekend)zet(kruiw,kruiw.count++,[p.x,brugHoogte(p.x,p.z),p.z],1,p.h);
+    for(const [i,p] of L.paardPlek.entries())if(zichtbaar(p[0],p[2]))zet(pr,span.plaats(pr,i),p,1,p[3]);
+    const dierenStraal=licht?180:335;
+    for(const [i,q] of voer.entries()){
+      q.getekend=false;
+      q.gestremd=!!L.beleg || !dag || L.rustig && i%2===1;
+      if(q.gestremd)continue;
+      loop(q,dt);
+      if(!zichtbaar(q.x,q.z,9,dierenStraal))continue;
+      q.getekend=true;
+      const s=Math.sin(q.h),k=Math.cos(q.h),y=wagenHoogte(q.st,q.x,q.z,brugHoogte);
+      const a=q.x-s*3.2,c=q.z-k*3.2;
+      zet(pr,span.plaats(pr,nP+9+i,q.wacht),[q.x,y,q.z],1.03,q.h);
+      zet(vo2,span.plaats(vo2,i,q.wacht),[q.x+k*.95+s*.5,y,q.z-s*.95+k*.5],1,q.h);
+      const bak=q.v<0 && vm3[q.k+'Leeg'] || vm3[q.k];
+      zet(bak,bak.count++,[a,wagenHoogte(q.st,a,c,brugHoogte),c],1,q.h+Math.PI);
+    }
+    for(const [i,q] of ruiters.entries()){
+      loop(q,dt);
+      if(!zichtbaar(q.x,q.z,6,dierenStraal) || L.beleg && (q.st.nu===null || zuidfront(q.x,q.z)))continue;
+      const y=brugHoogte(q.x,q.z);
+      zet(pr,span.plaats(pr,q.i,q.wacht),[q.x,y,q.z],1,q.h);
+      zet(rm,span.plaats(rm,i),[q.x-Math.sin(q.h)*.08,y+.66,q.z-Math.cos(q.h)*.08],1,q.h);
+    }
+    span.klaar();
   };
-  L.volk = volk; L.verkeer = [...volk, ...voer, ...ruiters]; return L;
+  L.volk=volk; L.verkeer=[...volk,...voer,...ruiters]; return L;
 }

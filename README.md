@@ -12,6 +12,14 @@ Er is geen bouwstap: wat in de map staat, is wat er draait.
 
 Bij publicatie zet je voor gewijzigde scripts een nieuw versienummer achter `?v=` in de importmap onderaan `index.html`. Voeg ontbrekende scripts daar op dezelfde manier toe. De ingang `js/start.js` heeft een eigen scriptregel. Zo krijgen bezoekers met een oudere versie in hun browsercache de juiste combinatie van bestanden.
 
+## Verken de stad op een werkdag in 1650
+
+- [Volg het Boterdiep](https://jeroenhut.github.io/Groningenin1650/?boterdiep) vanaf de Kleisloot door de vestinggracht en de pijp bij de Ebbingepoort. Aan de Steenmarkt werd vracht overgeladen. [Op de oude kaart](https://jeroenhut.github.io/Groningenin1650/?kaart&boterdiep) zie je waarom de schuit daar keert.
+- [Van schip naar markt](https://jeroenhut.github.io/Groningenin1650/?handel) voert van de getijdenhaven naar de stapelplaats voor graan. Kijk ook naar de werkplaatsen met hun brede deur, de laadluiken van de pakhuizen en de hoge stoepen bij de oudere huizen.
+- [Een dag in de stad](https://jeroenhut.github.io/Groningenin1650/?dag) gaat onder meer over eten in het gasthuis, de Latijnse colleges en de Groningse betrokkenheid bij slavernij.
+
+Kies onder **Tijd en weer** de ochtend om de lossers, de schuiten en de vaste ritten door zes landpoorten te zien. Verzet de tijd naar de nacht of schakel over naar het beleg om het verkeer te vergelijken. De aantallen, tijden en ritten zijn gereconstrueerd. De [historische toelichting](docs/BRONNEN.md) maakt onderscheid tussen de bronnen en de invulling van het model.
+
 ## De vesting in 1650 en tijdens het beleg van 1672
 
 - [De zeventien dwingers](https://jeroenhut.github.io/Groningenin1650/?dwingers) opent boven de Boteringedwinger. Kies een naam voor het verhaal en een uitvergroting van de prent. Een bolwerk is ook rechtstreeks te openen, bijvoorbeeld [de Heredwinger](https://jeroenhut.github.io/Groningenin1650/?dwingers&halte=10).
@@ -39,6 +47,18 @@ Voor de uitgebreidere proef met de echte gevelgeometrie is ook een canvas nodig.
 
     npm install --no-save --package-lock=false @napi-rs/canvas@0.1.100
     npm run meting
+    npm run mobiel
+
+De mobiele proef bouwt de echte scène met een gesimuleerd aanraakscherm van 390 × 844 CSS-pixels, een pixelverhouding van 3 en automatische kwaliteit. Hij telt zichtbare meshes en aangeboden driehoeken na 70 stappen van 22 ms per standpunt. Dit is een vergelijking zonder WebGL, pixels of schaduwpassages. De werkelijke beeldsnelheid staat op het apparaat onder **Tijd en weer**, naast de resolutieschaal en de afstand voor geveldetail.
+
+| Aanzicht | Driehoeken 0.13.0 | Driehoeken 0.14.0 |
+| --- | ---: | ---: |
+| Brede Merckt | 1.917.903 | 640.436 |
+| Scheepstimmerwerf | 1.888.068 | 544.440 |
+| Boteringedwinger | 1.688.124 | 946.515 |
+| Heredwinger | 1.678.863 | 935.921 |
+| Aanval uit het zuiden | 1.382.473 | 438.782 |
+| Bommen Berend | 1.450.634 | 701.811 |
 
 | Volledig opgebouwde selectie in automatisch titelbeeld | Fijne groepen | Geometriebuffers |
 | --- | ---: | ---: |
@@ -54,7 +74,9 @@ De volledige generator blijft `python gereedschap/stad.py` na `kaart.py`. Met `p
 | Bestand | Wat het doet |
 | --- | --- |
 | `index.html` | Titelscherm, knoppen en opmaak |
-| `js/poortbouw.js`, `js/hoornsediep.js` | Landpoorten, tongewelven en buitenloop van de A |
+| `js/poortbouw.js`, `js/hoornsediep.js`, `js/boterdiep.js` | Landpoorten, tongewelven en buitenlopen van de A en het Boterdiep |
+| `js/handelsverhalen.js`, `js/stadsverkeer.js` | Nieuwe wandelingen, vracht, ritten en stremmingen |
+| `js/selectie.js` | Ruimtelijke selectie van stedelijke objecten en bewegende figuren |
 | `js/start.js`, `js/gids.js`, `js/routes.js` | Opstarten, wandelingen, bronvergelijking en kaartmodus |
 | `js/erven.js`, `js/gebouwen.js` | Bijzondere gebouwen, de school en de tuin van Munting |
 | `js/handel.js`, `js/taferelen.js` | Handelsvakken en werk op de kade |

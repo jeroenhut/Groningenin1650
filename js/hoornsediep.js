@@ -1,6 +1,7 @@
 // Z neemt toe naar het zuiden. Tot de kaartrand van Haubois volgen we de
 // twee rechte rakken en de knik bij de sloot. Daarna is de loop indicatief.
 import { naarWereld } from './kaartprojectie.js';
+import { boterOevers, boterProfiel } from './boterdiep.js';
 import { STAD } from './stadkaart.js';
 const as = STAD.vaart.find(v => v.n === 'A').p;
 const punt = (x,y) => naarWereld(x/1.5,y/1.5);
@@ -36,12 +37,17 @@ export const oevers = [-1,1].map(s => zs.map(z => {
 export const diep = {p:[...oevers[0], ...oevers[1].slice().reverse()],g:[]};
 
 // De buitenste grasvlakte en het water krijgen dezelfde uitsparing bij
-// de zuidrand van het detailgebied. Geef het water wat overlap onder de oever.
+// de noord- en zuidrand van het detailgebied. Geef het water wat overlap onder de oever.
 export function omtrek(h, [mx,mz], marge=0) {
   const z = mz+h, [x,r] = profiel(z);
   const zij = oevers.map((rij,i) => {
     const s = i*2-1;
     return [[x+s*r,z],...rij.filter(p => p[1]>z)].map(([a,b])=>[a-mx+s*marge,mz-b]);
   });
-  return [[-h,-h],...zij[0],...zij[1].reverse(),[h,-h],[h,h],[-h,h]];
+  const noord = mz-h, [as,breedte] = boterProfiel(noord);
+  const lip = boterOevers.map((rij,i) => {
+    const s=i*2-1;
+    return [[as+s*breedte,noord],...rij.filter(p=>p[1]<noord)].map(([a,b])=>[a-mx+s*marge,mz-b]);
+  });
+  return [[-h,-h],...zij[0],...zij[1].reverse(),[h,-h],[h,h],...lip[1],...lip[0].reverse(),[-h,h]];
 }

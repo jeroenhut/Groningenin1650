@@ -1,5 +1,14 @@
 # Logboek
 
+## 0.14.0 · Van de Kleisloot naar de Steenmarkt
+
+- Drie routes voor 1650 en een extra halte over de bevoorrading tijdens het beleg. Alle 74 haltes zijn beschikbaar in 3D en op de kaart. Bij de waterhaltes volgt een blauwe lijn het betreffende diep op de prent.
+- Het Boterdiep loopt door de noordrand van het terrein. Een schuit vaart vanaf de veldzijde door de pijp tot bij de Steenmarkt. De loskade sluit het diep af aan de stadskant.
+- Twaalf ritten over zes landpoorten en binnenwegen. Wagens wachten bij de ophaalbruggen. Graanwagens en sleden rijden na het lossen leeg terug. Schepen en dragers krijgen vracht per waterweg. Het beleg en het tijdstip werken door in het verkeer.
+- Meer variatie in de gegenereerde panden. Voorgevels behouden op afstand hun eigen deuren, ramen, laadluiken en getrapte contouren. De lichte uitvoering gebruikt de bestaande gevelatlas.
+- Mobiele resolutie en detailafstand reageren op langere beeldtijden. Vegetatie en verplaatsbare objecten worden in kleinere groepen getekend. De teller onder Tijd en weer toont beelden per seconde, resolutieschaal en detailafstand.
+- Uitgebreide proeven voor de 10.000 vaarposities, twee buitenarmen, brugwacht, nacht, beleg, gevelontwerpen en de kaartweergave. Met `npm run mobiel` is de hoeveelheid tekenwerk in zes vaste aanzichten te vergelijken.
+
 ## 0.13.0 · De wacht op de wal
 
 - Drie routes en dertig nieuwe haltes met eigen bronnen. De dwingers hebben één gedeeld register voor de kaart, het 3D-model en de klikteksten. De prent zoomt in op de gekozen dwinger.

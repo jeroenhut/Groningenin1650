@@ -1,3 +1,4 @@
+import { vaart } from './vaarten.js';
 import { fronten, gangen } from './zuidfront.js';
 import { ROUTES, poortenroute } from './routes.js';
 import { naarPrent } from './kaartprojectie.js';
@@ -35,7 +36,7 @@ export function bekijkPrent(q) {
 // Houd de kijkpunten op hun exacte plaats. Schuif alleen de nummers opzij
 // als ze elkaar op de huidige schaal bedekken, ook op een smal scherm.
 // Op kleine schermen volgt de uitsnede de gekozen halte.
-export const kaartMinimum = route => ({dwingers:390,beren:220,'1672':250})[route.id] || 190;
+export const kaartMinimum = route => ({boterdiep:450,handel:460,dag:460,dwingers:390,beren:220,'1672':250})[route.id] || 190;
 function tekenFront(){
   const lijn=punten=>'M'+punten.map(([x,z])=>naarPrent(x,z).join(',')).join(' L');
   const pad=gangen.map(lijn).join(' ');
@@ -84,7 +85,8 @@ export function maakGids(bezoek) {
   const speciaal=ROUTES.findIndex(r=>r.id && zoek.has(r.id));
   let nr = speciaal>=0 ? speciaal : poorten ? ROUTES.indexOf(poortenroute) : 0;
   let stap = speciaal>=0 ? Math.max(0,Math.min(ROUTES[nr].haltes.length-1,(Number(zoek.get('halte'))|0)-1)) : aa ? poortenroute.haltes.length-1 : 0, zoom = 1;
-  if(atlas && ROUTES[nr].id==='1672')zoom=2;
+  const beginzoom=()=>['boterdiep','1672'].includes(ROUTES[nr].id)?2:1;
+  if(atlas)zoom=beginzoom();
   const huidig = () => ROUTES[nr].haltes;
   for (const [i, route] of ROUTES.entries()) {
     const optie = document.createElement('option');
@@ -110,6 +112,15 @@ export function maakGids(bezoek) {
     const beleg=huidig()[stap].beleg;
     el('werken').style.display=beleg?'block':'none';
     if(beleg)tekenFront();
+    // Geen lijn over de Steenmarkt. Elke blauwe lijn volgt precies één diep.
+    const diep=ROUTES[nr].id==='boterdiep'?'Boterdiep':ROUTES[nr].id==='handel'?
+      ['Haven','Haven','Haven','A',null,'Schuitendiep','Schuitendiep','Damsterdiep','Schuitendiep'][stap]:null;
+    el('vaarwater').style.display=diep?'block':'none';
+    if(diep){
+      const punten=vaart(diep).map(p=>naarPrent(...p)).filter(Boolean);
+      el('dieplijn').setAttribute('points',punten.map(p=>p.join(',')).join(' '));
+      el('vaarwater').setAttribute('aria-label','Aangegeven vaarwater bij deze halte, '+diep);
+    }
     el('spelden').replaceChildren();
     plaatsNummers(plekken,w).forEach((plek,i) => {
       if (!plek) return;
@@ -139,7 +150,7 @@ export function maakGids(bezoek) {
     const haltes = huidig(), q = haltes[i];
     stap = i;
     const kies=el('haltekeuze');
-    kies.hidden=ROUTES[nr].id!=='dwingers';
+    kies.hidden=!['dwingers','boterdiep','handel','dag'].includes(ROUTES[nr].id);
     if(!kies.hidden){
       kies.replaceChildren(...haltes.map((h,j)=>{
         const optie=document.createElement('option');
@@ -174,7 +185,7 @@ export function maakGids(bezoek) {
   }
   function wissel(i) {
     nr = i;
-    zoom=ROUTES[nr].id==='1672'?2:1;
+    zoom=beginzoom();
     keuze.value = String(nr);
     ga(0);
   }

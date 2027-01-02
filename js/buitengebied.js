@@ -1,3 +1,4 @@
+import { boterProfiel } from './boterdiep.js';
 // Het land om de stad: weiden met vee, akkers, moestuinen, sloten, boerderijen, hooibergen en een tichelwerk aan het Reitdiep.
 // Naar de landmeterskaart van Haubois uit 1632 (1536_6609): lange kavels met sloten ertussen, boomsingels, een tichelwerk en huisjes aan het water.
 // Welk stuk weide of akker was, en waar het vee liep, is verzonnen.
@@ -14,7 +15,9 @@ export function bouwBuiten({ b, info, inG, inB, blokkeer, gras, POORT, molens })
   const wegAf = (x, z) => { let m = 1e9; for (const p of POORT) { const n = p.f.richting(0, 0, 1), e = p.f.richting(1, 0, 0), dx = x - p.o[0], dz = z - p.o[1], v = dx * n[0] + dz * n[2], u = dx * e[0] + dz * e[2]; if (v < 0 && v > -900) m = Math.min(m, Math.abs(u)); } return m; };
   const vlak = (P, kl0, a = 1) => { const n = P.length, g = (kl0[0] + kl0[1] + kl0[2]) / 3, kl = kl0.map(q => (g + (q - g) * .72) * .62); for (let i = 1; i < n - 1; i++) for (const q of [P[0], P[i + 1], P[i]]) { V.p.push(q[0], .05, q[1]); V.k.push(kl[0], kl[1], kl[2], a); } };
   const inStad = (x, z) => { let c = false; for (let i = 0, j = muur.length - 1; i < muur.length; j = i++) if ((muur[i][1] > z) !== (muur[j][1] > z) && x < (muur[j][0] - muur[i][0]) * (z - muur[i][1]) / (muur[j][1] - muur[i][1]) + muur[i][0]) c = !c; return c; };
-  const droog = (x, z) => !inG(x, z) && !inB(x, z) && !inStad(x, z), SLOOT = rgb('#1c2b2c'), erven = [];
+  // Houd ook het hart van langgerekte kavels uit de vaarweg.
+  const aanDiep = (x,z) => z<=-864 && Math.abs(x-boterProfiel(z)[0])<13;
+  const droog = (x, z) => !aanDiep(x,z) && !inG(x, z) && !inB(x, z) && !inStad(x, z), SLOOT = rgb('#1c2b2c'), erven = [];
   const hooiberg = f => { for (const u of [-2, 2]) for (const v of [-2, 2]) b.hout.kolom(f, u, v, 0, 6.6, .12, .1, 5, HOUT); b.hout.kolom(f, 0, 0, 0, 3.6, 2.2, 2.45, 10, rgb('#a08a4e')); b.hout.kolom(f, 0, 0, 3.6, 4.5, 2.45, .8, 10, rgb('#b39a58')); for (const [A, B, n] of [[[-1, -1], [1, -1], [0, -1]], [[1, -1], [1, 1], [1, 0]], [[1, 1], [-1, 1], [0, 1]], [[-1, 1], [-1, -1], [-1, 0]]]) b.dak.vlak([f(A[0] * 2.8, 5.3, A[1] * 2.8), f(B[0] * 2.8, 5.3, B[1] * 2.8), f(0, 7.7, 0)], [[0, 0], [2.1, 0], [1, 1.3]], RIET, f.richting(n[0], 1, n[1])); blokkeer(f, -2.2, 2.2, -2.2, 2.2); };
   const hek = (f, u0, u1, v) => { for (let u = u0; u <= u1; u += 2.4) b.hout.doos(f, u - .06, u + .06, 0, 1.15, v - .06, v + .06, HOUT); for (const y of [.5, .95]) b.hout.doos(f, u0, u1, y, y + .09, v - .03, v + .03, tint(HOUT, 1.2)); };
   const hoeve = (f, dak) => { const it = []; for (let j = 0; j < 4; j++) it.push(j === 2 ? { t: 'deur', n: 'dr_1', u: 9, y: .05, w: 1.2, h: 2.1, laag: true } : { t: 'raam', n: 'kr2_' + j, u: 2.6 + j * 3.2, y: .9, w: 1.1, h: 1.4 }); dwars(b, f, 15, 10, r, { H: 2.7, G: 6.6, k: STEEN.bruin, items: it, dak, eind: 'spits', wolf: true, straat: false, vrij: true, schoorstenen: [3] }, info); blokkeer(f, 0, 15, 0, 10); };

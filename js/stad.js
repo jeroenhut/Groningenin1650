@@ -1,3 +1,4 @@
+import { ladingschip } from './stadsverkeer.js';
 import { bouwPoort } from './poortbouw.js';
 import { vracht } from './handel.js';
 import { peil } from './peil.js';
@@ -8,12 +9,27 @@ import { KAART } from './kaart.js';
 import { toeval, kader, Bak, rgb, tint, binnen } from './hulp.js';
 import { nieuweBakken, plaat, deel, dwars, pand, STEEN, DAK, ZAND, HOUT, STOEP, IJZER, DONKER, GOUD, WIT } from './pand.js';
 
+import { buitenBoter, boterOevers, boterProfiel } from './boterdiep.js';
 import { diep, oevers, profiel } from './hoornsediep.js';
 // Vervang de hele buitenarm, inclusief de ronde eindkap van de lijnbuffer.
 const mondA = STAD.vaart.find(v=>v.n==='A').p.at(-2);
 const arm = STAD.buitenwater.findIndex(w=>binnen(w.p,...mondA));
 if (arm < 0) throw Error('Aansluiting van het Hoornsediep ontbreekt');
 STAD.buitenwater[arm] = diep;
+const boter=STAD.vaart.find(v=>v.n==='Boterdiep').p;
+const noord=STAD.buitenwater.findIndex(w=>binnen(w.p,...boter[1]));
+if(noord<0) throw Error('Buitenarm Boterdiep ontbreekt');
+STAD.buitenwater[noord]=buitenBoter;
+// De Steenmarkt ligt tussen de rechte kop van het diep en het Schuitendiep.
+const haven=STAD.water.find(w=>binnen(w.p,...boter.at(-2)));
+const eind=boter.at(-1), hoek=Math.atan2(eind[1]-boter.at(-2)[1],eind[0]-boter.at(-2)[0]);
+const kop=kader(...eind,Math.sin(hoek),-Math.cos(hoek),Math.cos(hoek),Math.sin(hoek));
+haven.p=haven.p.map(p=>{
+  const u=(p[0]-eind[0])*Math.sin(hoek)-(p[1]-eind[1])*Math.cos(hoek);
+  if(Math.hypot(p[0]-eind[0],p[1]-eind[1])>5.6)return p;
+  const [x,,z]=kop(u,0,0);
+  return [x,z];
+});
 
 // het Winschoterdiep buiten de Visserspijpen, zoals op de kaart van Haubois
 { const l = [[566, 281], [625, 332], [668, 384], [742, 520], [866, 700], [1010, 905]], B = 8.5, n = l.map((q, i) => { const a = l[Math.max(0, i - 1)], c = l[Math.min(l.length - 1, i + 1)], L = Math.hypot(c[0] - a[0], c[1] - a[1]); return [-(c[1] - a[1]) / L * B, (c[0] - a[0]) / L * B]; }); STAD.buitenwater.push({ p: [...l.map((q, i) => [q[0] + n[i][0], q[1] + n[i][1]]), ...l.map((q, i) => [q[0] - n[i][0], q[1] - n[i][1]]).reverse()], g: [] }); }
@@ -44,7 +60,7 @@ export const BRUG = STAD.bruggen.map(q => { const hout = HOUTEN.test(q.n), [vx, 
 { const t = STAD.tolk, dx = t[1][0] - t[0][0], dz = t[1][1] - t[0][1], L = Math.hypot(dx, dz), vx = -dz / L, vz = dx / L, m = [(t[0][0] + t[1][0]) / 2, (t[0][1] + t[1][1]) / 2]; let o = [m[0], m[1]]; const w = STAD.water; let i0 = null, i1 = null; const nat = (x, z) => w.some(q => binnen(q.p, x, z) && !q.g.some(h => binnen(h, x, z))); for (const sg of [1, -1]) { i0 = i1 = null; for (let s = -30; s < 40; s += .5) { const n = nat(m[0] + vx * s * sg, m[1] + vz * s * sg); if (n && i0 == null) i0 = s; if (!n && i0 != null && i1 == null) i1 = s; } if (i0 != null && i1 != null) { const c = (i0 + i1) / 2 * sg; BRUG.push({ n: 'Tuighuisbrug', p: [m[0] + vx * c, m[1] + vz * c], r: [vx, vz], b: i1 - i0, hout: true, L: i1 - i0 + 5, H: .4, W: 2.2, f: kader(m[0] + vx * c, m[1] + vz * c, -vz, vx, vx, vz) }); break; } } }
 export function brugHoogte(x, z) { for (const q of BRUG) { const dx = x - q.p[0], dz = z - q.p[1]; if (dx * dx + dz * dz > 700) continue; const v = dx * q.r[0] + dz * q.r[1], u = dz * q.r[0] - dx * q.r[1]; if (Math.abs(u) < q.W + .5 && Math.abs(v) < q.L / 2) return q.H * (1 - (2 * v / q.L) ** 2); } return 0; }
 // waar de bedekte weg onderbroken is: bij de wegen de poorten uit en bij het water
-const buitenOpen = (x, z, m = 0) => { for (const p of POORT) { const v = (x - p.o[0]) * p.z.n[0] + (z - p.o[1]) * p.z.n[1], u = (x - p.o[0]) * p.z.e[0] + (z - p.o[1]) * p.z.e[1]; if (v < 0 && Math.abs(u) < 4.6 + m) return true; } for (const q of STAD.buitenwater) { if (binnen(q.p, x, z)) return true; for (let i = 0; i < q.p.length; i++) { const a = q.p[i], c = q.p[(i + 1) % q.p.length], dx = c[0] - a[0], dz = c[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))); if ((x - a[0] - dx * t) ** 2 + (z - a[1] - dz * t) ** 2 < (2.5 + m) ** 2) return true; } } return false; };
+const buitenOpen = (x, z, m = 0) => { for (const p of POORT) { const v = (x - p.o[0]) * p.z.n[0] + (z - p.o[1]) * p.z.n[1], u = (x - p.o[0]) * p.z.e[0] + (z - p.o[1]) * p.z.e[1]; if (v < 0 && Math.abs(u) < 4.6 + m) return true; } for (const q of STAD.buitenwater) { if (q===buitenBoter && z>-850+m) continue; if (binnen(q.p, x, z)) return true; for (let i = 0; i < q.p.length; i++) { const a = q.p[i], c = q.p[(i + 1) % q.p.length], dx = c[0] - a[0], dz = c[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))); if ((x - a[0] - dx * t) ** 2 + (z - a[1] - dz * t) ** 2 < (2.5 + m) ** 2) return true; } } return false; };
 export function hoogte(x, z, y = 0) { // waar je op staat; onder de poort door of er bovenover hangt af van hoe hoog je al bent
   const b = brugHoogte(x, z); if (b) return b; if (!binnen(R0, x, z)) { for (const p of POORT) { const v = (x - p.o[0]) * p.z.n[0] + (z - p.o[1]) * p.z.n[1], u = (x - p.o[0]) * p.z.e[0] + (z - p.o[1]) * p.z.e[1]; if (Math.abs(u) < 3 && v > -p.len && v < 4) return .3; } return hoogteBedekt(x, z, buitenOpen); }
   let d = 1e9, zb = null, sb = 0; for (const q of ZIJ) { const s = Math.max(0, Math.min(q.L, (x - q.a[0]) * q.e[0] + (z - q.a[1]) * q.e[1])), h = Math.hypot(x - q.a[0] - q.e[0] * s, z - q.a[1] - q.e[1] * s); if (h < d) { d = h; zb = q; sb = s; } } if (d >= 30) return peil(x, z);
@@ -129,7 +145,7 @@ export function bouwStad(info) {
     b.muur.vlak([[a[0], -2.4, a[1]], [c[0], -2.4, c[1]], [c[0], .1, c[1]], [a[0], .1, a[1]]], [[0, 0], [L * S, 0], [L * S, 1.25], [0, 1.25]], tint(BRON, .82), [n[0], 0, n[1]]); const f = kader(a[0], a[1], e[0], e[1], -n[0], -n[1]); b.hout.doos(f, -.12, L + .12, 0, .15, -.1, .5, STOEP); if (L > 9) for (let s = 4; s < L - 3; s += 11) b.hout.kolom(f, s, .9, 0, .75, .13, .1, 6, tint(STOEP, .7)); });
   const nat = (x, z) => STAD.water.some(q => binnen(q.p, x, z) && !q.g.some(h => binnen(h, x, z))), bijWal = (x, z) => ZIJ.some(q => q.open.some(o => { if (!o.water) return false; const d = (x - q.a[0]) * q.n[0] + (z - q.a[1]) * q.n[1], u = (x - q.a[0]) * q.e[0] + (z - q.a[1]) * q.e[1]; return d < 7.3 && d > -9 && Math.abs(u - o.s - o.k * d) < 16; })) || ZIJ.some(q => { const s = (x - q.a[0]) * q.e[0] + (z - q.a[1]) * q.e[1]; return s > -2 && s < q.L + 2 && Math.abs((x - q.a[0]) * q.n[0] + (z - q.a[1]) * q.n[1]) < 1.6; });
   for (const w of STAD.water) { oever(w.p, nat, false, bijWal); for (const g of w.g) oever(g, nat, false); }
-  const inG = (x, z) => binnen(STAD.gracht, x, z), inB = (x, z) => STAD.buitenwater.some(q => binnen(q.p, x, z));
+  const inG = (x, z) => binnen(STAD.gracht, x, z), inB = (x, z) => STAD.buitenwater.some(q => (q!==buitenBoter || z<=-864) && binnen(q.p, x, z));
   // Ook bij een lange rechte grachtkant mag er geen grasdam in de mond staan.
   const gracht = STAD.gracht.flatMap((a,i) => {
     const c = STAD.gracht[(i+1)%STAD.gracht.length];
@@ -150,10 +166,10 @@ export function bouwStad(info) {
       [[0,0],[l*S,0],[l*S,.77],[0,.77]],tint(BRON,.83),[u,.2,v]);
     gras([p(a,1.46,-.63),p(c,1.46,-.63),p(c,-.1,-.38),p(a,-.1,-.38)],[.51,.49,.33]);
   }
-  for (const w of STAD.buitenwater) if(w !== diep) oever(w.p, inB, true, inG);
+  for (const w of STAD.buitenwater) if(w !== diep && w !== buitenBoter) oever(w.p, inB, true, inG);
   // Aaneengesloten taluds, een natte rand en onderbroken rietkragen.
-  const riet = toeval(164305);
-  for (const [j,rij] of oevers.entries()) {
+  for(const [banken,as,riet] of [[oevers,profiel,toeval(164305)],[boterOevers,boterProfiel,toeval(164306)]])
+  for (const [j,rij] of banken.entries()) {
     const s = 2*j-1;
     const baan = ([x,z],u,y) => [x+s*u,y,z];
     for (let i=1;i<rij.length;i++) {
@@ -162,9 +178,9 @@ export function bouwStad(info) {
       const rand = (u,y,v,h,k) => gras([baan(a,u,y),baan(c,u,y),baan(c,v,h),baan(a,v,h)],k);
       rand(1.7,.035,-.5,-.83,tint(G,.82));
       rand(-.5,-.83,-1.85,-1.94,[.45,.36,.25]);
-      if (a[1]<535 || a[1]>1300 || riet()>.32) continue;
+      if (Math.abs(a[1])<535 || Math.abs(a[1])>1300 || riet()>.32) continue;
       for(let m=0;m<8;m++) {
-        const z = a[1]+(c[1]-a[1])*riet(), [x,r]=profiel(z);
+        const z = a[1]+(c[1]-a[1])*riet(), [x,r]=as(z);
         const u=x+s*(r-riet.tussen(1.12,1.8)), h=riet.tussen(-.8,.18);
         for(let l=-1;l<=1;l++) {
           const k=tint([.27,.28,.09],riet.tussen(.65,1.45));
@@ -173,6 +189,16 @@ export function bouwStad(info) {
         }
       }
     }
+  }
+  // Houten stootpalen en een stapel stenen op de Steenmarkt.
+  for (const u of [-4.7,-2.4,0,2.4,4.7]) b.hout.kolom(kop,u,-.27,-2,.68,.15,.13,7,HOUT);
+  b.hout.doos(kop,-5.45,5.45,-.5,-.17,-.37,.08,HOUT);
+  for(const u of [-4.1,2.2]){
+    for(let i=0;i<5;i++){
+      const n=8-Math.max(0,i-2), v=.9+.07*(i%2);
+      for(let j=0;j<n;j++) b.hout.doos(kop,u+j*.25,u+j*.25+.24,i*.103,i*.103+.098,v,v+.72,tint(STEEN.rood,.46+.1*((i+2*j)%5)));
+    }
+    blokkeer(kop,u,u+2,.9,1.7);
   }
   // ----- bruggen: stenen bogen zoals de Boteringeboog bij Pronk (1754), en houten ophaalbruggen -----
   for (const q of BRUG) { const { f, L, H, W, b: br } = q, n = 14, yy = v => H * (1 - (2 * v / L) ** 2), F = f.richting;
@@ -220,7 +246,7 @@ export function bouwStad(info) {
     blokkeer(f, -3.2, 3.2, -3.2, 3.2); const p = f(0, y1 + .4, -Dd - .75); return {p,h,v,f0}; });
   // ----- schepen langs de kades -----
   bouwVerlaten(b, info, STEEN, ZAND, nat);
-  const schepen = []; { const plek = (n, aantal, groot) => { const v = STAD.vaart.find(q => q.n === n); let tot = 0; const len = v.p.slice(1).map((q, i) => { const l = Math.hypot(q[0] - v.p[i][0], q[1] - v.p[i][1]); tot += l; return l; }); for (let i = 0, k = 0; i < aantal && k < aantal * 14; k++) { let s = r() * tot, j = 0; while (j < len.length - 1 && s > len[j]) s -= len[j++]; const a = v.p[j], c = v.p[j + 1], ex = (c[0] - a[0]) / len[j], ez = (c[1] - a[1]) / len[j], z = r.kies([-1, 1]), gr = groot && r.kans(.62), o = z * (v.b / 2 - (gr ? 2.7 : 1.5)), x = a[0] + ex * s - ez * o, y = a[1] + ez * s + ex * o; const soort = !gr ? r.kies(['jol', 'praam', 'kap', 'praam']) : r.kies(/Haven/.test(n) ? ['smak', 'smak', 'vaten', 'hout', 'leeg'] : ['turf', 'turf', 'vaten', 'hooi', 'hout', 'leeg']), lg = gr ? 9 : soort === 'jol' ? 3 : 5.6; if (![-1, 0, 1].every(t => nat(x + ex * lg * t, y + ez * lg * t) || inG(x + ex * lg * t, y + ez * lg * t) && !binnen(R0, x, y)) || BRUG.some(q => Math.hypot(q.p[0] - x, q.p[1] - y) < lg + q.W + 3) || info.dam.some(([A, C]) => { const L = Math.hypot(C[0] - A[0], C[1] - A[1]), t = Math.max(0, Math.min(1, ((x - A[0]) * (C[0] - A[0]) + (y - A[1]) * (C[1] - A[1])) / L / L)); return Math.hypot(x - A[0] - (C[0] - A[0]) * t, y - A[1] - (C[1] - A[1]) * t) < lg * .45 + 4; }) || schepen.some(q => Math.hypot(q.x - x, q.z - y) < (q.gr ? 9 : 3.6) + lg) || ZIJ.some(q => { const d = (x - q.a[0]) * q.n[0] + (y - q.a[1]) * q.n[1], t = (x - q.a[0]) * q.e[0] + (y - q.a[1]) * q.e[1]; return t > 0 && t < q.L && d > -8 && d < 34; })) continue; { const sc = r.tussen(.9, 1.06), H = HALF[soort] * sc + .3; let ruim = 1e9; for (const t of [-.75, 0, .75]) { let d = 0; while (d < 14 && nat(x + ex * lg * t - ez * z * d, y + ez * lg * t + ex * z * d)) d += .1; ruim = Math.min(ruim, d); } const m = ruim > 13 ? 0 : ruim - H, X = x - ez * z * m, Z = y + ex * z * m; schepen.push({ x: X, z: Z, h: Math.atan2(ex, ez) + (r.kans(.5) ? Math.PI : 0), gr, soort, lading: vracht(soort), s: sc }); i++; } } }; plek('Haven', 20, true); plek('A', 15, true); plek('Loopende Diep', 14, true); plek('Schuitendiep', 22, true); plek('Damsterdiep', 8, true); plek('Zuiderdiep', 14, false); plek('Boterdiep', 6, false); }
+  const schepen = []; { const plek = (n, aantal, groot) => { const v = STAD.vaart.find(q => q.n === n); let tot = 0; const len = v.p.slice(1).map((q, i) => { const l = Math.hypot(q[0] - v.p[i][0], q[1] - v.p[i][1]); tot += l; return l; }); for (let i = 0, k = 0; i < aantal && k < aantal * 14; k++) { let s = r() * tot, j = 0; while (j < len.length - 1 && s > len[j]) s -= len[j++]; const a = v.p[j], c = v.p[j + 1], ex = (c[0] - a[0]) / len[j], ez = (c[1] - a[1]) / len[j], z = r.kies([-1, 1]), gr = groot && r.kans(.62), o = z * (v.b / 2 - (gr ? 2.7 : 1.5)), x = a[0] + ex * s - ez * o, y = a[1] + ez * s + ex * o; const soort = ladingschip(n,gr,r()), lg = gr ? 9 : soort === 'jol' ? 3 : 5.6; if (![-1, 0, 1].every(t => nat(x + ex * lg * t, y + ez * lg * t) || inG(x + ex * lg * t, y + ez * lg * t) && !binnen(R0, x, y)) || BRUG.some(q => Math.hypot(q.p[0] - x, q.p[1] - y) < lg + q.W + 3) || info.dam.some(([A, C]) => { const L = Math.hypot(C[0] - A[0], C[1] - A[1]), t = Math.max(0, Math.min(1, ((x - A[0]) * (C[0] - A[0]) + (y - A[1]) * (C[1] - A[1])) / L / L)); return Math.hypot(x - A[0] - (C[0] - A[0]) * t, y - A[1] - (C[1] - A[1]) * t) < lg * .45 + 4; }) || schepen.some(q => Math.hypot(q.x - x, q.z - y) < (q.gr ? 9 : 3.6) + lg) || ZIJ.some(q => { const d = (x - q.a[0]) * q.n[0] + (y - q.a[1]) * q.n[1], t = (x - q.a[0]) * q.e[0] + (y - q.a[1]) * q.e[1]; return t > 0 && t < q.L && d > -8 && d < 34; })) continue; { const sc = r.tussen(.9, 1.06), H = HALF[soort] * sc + .3; let ruim = 1e9; for (const t of [-.75, 0, .75]) { let d = 0; while (d < 14 && nat(x + ex * lg * t - ez * z * d, y + ez * lg * t + ex * z * d)) d += .1; ruim = Math.min(ruim, d); } const m = ruim > 13 ? 0 : ruim - H, X = x - ez * z * m, Z = y + ex * z * m; schepen.push({ water:n, x: X, z: Z, h: Math.atan2(ex, ez) + (r.kans(.5) ? Math.PI : 0), gr, soort, lading: vracht(soort), s: sc }); i++; } } }; plek('Haven', 20, true); plek('A', 15, true); plek('Loopende Diep', 14, true); plek('Schuitendiep', 22, true); plek('Damsterdiep', 8, true); plek('Zuiderdiep', 14, false); plek('Boterdiep', 6, false); }
   // ----- leerlooierskuipen en de scheepswerf -----
   for (const [x, z] of STAD.wijk.leer) { const f = kader(x - 11, z - 7, 1, 0, 0, 1); for (let i = 0; i < 9; i++) for (let j = 0; j < 5; j++) { b.hout.doos(f, i * 2.5, i * 2.5 + 1.9, 0, .28, j * 2.8, j * 2.8 + 2, BALK); b.hout.vlak([f(i * 2.5 + .15, .29, j * 2.8 + .15), f(i * 2.5 + 1.75, .29, j * 2.8 + .15), f(i * 2.5 + 1.75, .29, j * 2.8 + 1.85), f(i * 2.5 + .15, .29, j * 2.8 + 1.85)], null, rgb(r.kies(['#2a1a10', '#3a2413', '#1f1a14'])), [0, 1, 0]); } blokkeer(f, 0, 22, 0, 13.4); }
   // ----- boerderijen langs de wegen buiten de poorten -----

@@ -5,12 +5,18 @@ import { Bak, toeval, tint, rgb, kader, binnen } from './hulp.js';
 import { STAD } from './stadkaart.js';
 
 const grasgroen=rgb('#75803c'), tak=rgb('#58432e');
-function pol(soort) {
+function pol(soort,licht) {
   const b=new Bak(), r=toeval(soort==='riet'?261:933), f=kader(0,0,1,0,0,1);
   const blad=(p,k)=>{ b.vlak(p,null,k); b.vlak([...p].reverse(),null,k); };
   if(soort==='doorn'){
-    for(let i=0;i<6;i++){
+    for(let i=0;i<(licht?3:6);i++){
       const x=r()-.5,z=r()-.5,y=r.tussen(.28,.65);
+      if(licht){
+        const k=tint(grasgroen,r.tussen(.53,.86));
+        b.kolom(f,x,z,-.12,y-.04,.1,.44,5,tint(k,.68),{dek:false});
+        b.kolom(f,x,z,y-.04,y+.36,.44,.03,5,k);
+        continue;
+      }
       b.kolom(f,x,z,-.15,y,.037,.014,4,tak);
       for(let j=0;j<3;j++){
         const u=x+r()*.56-.28,v=z+r()*.56-.28,h=y+j*.11;
@@ -21,11 +27,16 @@ function pol(soort) {
     }
   } else {
     const lang=soort==='riet';
-    for(let j=0;j<(lang?17:11);j++){
+    for(let j=0;j<(licht?(lang?8:5):(lang?17:11));j++){
       const x=(r()-.5)*.81,z=(r()-.5)*.81,a=r()*6.283,h=(lang?1.38:.38)*r.tussen(.48,1.15);
       const u=Math.sin(a),v=Math.cos(a),k=tint(grasgroen,r.tussen(.62,1.4));
-      const w=lang?.035:.057;
+      const w=licht?.062:lang?.035:.057;
       const as=(t,s)=>[x+u*t*t*.26+v*s*w,t*h-.09,z+v*t*t*.26-u*s*w];
+      if(licht){
+        blad([as(0,-1),as(0,1),as(1,0)],k);
+        if(lang && j%3===0)blad([as(.83,-.83),as(.83,.83),as(1.12,0)],rgb('#a08357'));
+        continue;
+      }
       blad([as(0,-1),as(0,1),as(.57,.71),as(.57,-.71)],tint(k,.67));
       blad([as(.57,-.71),as(.57,.71),as(1,0)],k);
       if(lang && j%3===0){
@@ -85,22 +96,33 @@ export function walflora(zijden, rand, normaal, open, kanon) {
 export function zetWalflora(scene,mat,planten){
   const o=new THREE.Object3D();
   const groepen=Object.entries(planten).map(([naam,lijst])=>{
-    const mesh=new THREE.InstancedMesh(pol(naam),mat,lijst.length);
+    const vol=pol(naam,false), licht=pol(naam,true);
+    const mesh=new THREE.InstancedMesh(vol,mat,lijst.length);
+    // Bezoek per verplaatsing alleen vakken die het zoekgebied raken.
+    const vakken=new Map();
+    for(const polletje of lijst){
+      const sleutel=Math.floor(polletje[0]/100)*1000+Math.floor(polletje[2]/100);
+      if(!vakken.has(sleutel))vakken.set(sleutel,[]);
+      vakken.get(sleutel).push(polletje);
+    }
     mesh.name='Wal · '+naam;
     mesh.frustumCulled=false;
     mesh.count=0;
     mesh.receiveShadow=true;
     scene.add(mesh);
-    return {mesh,lijst,bereik:naam==='berm'?88:naam==='riet'?187:230};
+    return {mesh,vakken,vol,licht,kort:naam==="berm"?50:naam==="riet"?115:125,bereik:naam==='berm'?88:naam==='riet'?187:230};
   });
   let x=1e6,z=1e6,y=1e6;
-  return p=>{
+  const werkBij=p=>{
     if((p.x-x)**2+(p.y-y)**2+(p.z-z)**2<81)return;
     ({x,y,z}=p);
-    for(const {mesh,lijst,bereik} of groepen){
+    for(const {mesh,vakken,straal:bereik} of groepen){
       let n=0;
       const lim=bereik*bereik;
-      if(y<bereik+8)for(const [a,b,c,s,h,v] of lijst){
+      if(y<bereik+8)
+      for(let i=Math.floor((x-bereik)/100);i<=Math.floor((x+bereik)/100);i++)
+      for(let j=Math.floor((z-bereik)/100);j<=Math.floor((z+bereik)/100);j++)
+      for(const [a,b,c,s,h,v] of vakken.get(i*1000+j) || []){
         const d=(x-a)**2+(z-c)**2+(y-b)**2;
         if(d>=lim)continue;
         o.position.set(a,b,c);
@@ -111,7 +133,21 @@ export function zetWalflora(scene,mat,planten){
       }
       mesh.count=n;
       mesh.visible=n>0;
-      mesh.instanceMatrix.needsUpdate=true;
+      if(n){
+        mesh.instanceMatrix.clearUpdateRanges();
+        mesh.instanceMatrix.addUpdateRange(0,n*16);
+        mesh.instanceMatrix.needsUpdate=true;
+      }
     }
   };
+  werkBij.kiesBeeld=(beeld,mobiel)=>{
+    const klein=beeld==='vlot'||mobiel && beeld!=='mooi';
+    x=1e6;
+    for(const g of groepen){
+      g.mesh.geometry=klein?g.licht:g.vol;
+      g.straal=klein?g.kort*(beeld==='vlot'?.75:1):g.bereik;
+    }
+  };
+  werkBij.kiesBeeld('auto',false);
+  return werkBij;
 }

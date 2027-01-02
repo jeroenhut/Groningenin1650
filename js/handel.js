@@ -21,5 +21,5 @@ export function bedrijvigheid(uur) {
   return Math.max(0, Math.min(1, (uur-6)/2, (18-uur)/3));
 }
 export const vracht = soort => ({
-  turf: 'turf', hooi: 'hooi', vaten: 'ton', hout: 'hout', smak: 'kist', praam: 'zak'
+  turf: 'turf', hooi: 'hooi', vaten: 'ton', hout: 'hout', smak: 'kist', praam: 'zak', turfboot: 'turf', boterton: 'ton'
 })[soort] ?? null;

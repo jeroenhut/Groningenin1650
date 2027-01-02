@@ -149,12 +149,17 @@ export function maakVesting({ scene, V, POORT, mat, U, knal, piep, meld, volk, d
   const [gk, gh, gc] = klepDelen(), BR = []; for (const p of POORT) for (const v of klepPlek(p)) { const g = new THREE.Group(), o = p.f(0, 0, v), d = p.f.richting(0, 0, 1), k = new THREE.Mesh(gk, mat), h = new THREE.Mesh(gh, mat), c = new THREE.Mesh(gc, mat); g.position.set(o[0], 0, o[2]); g.rotation.y = Math.atan2(d[0], d[2]); k.position.y = .24; h.position.y = 6.04; for (const m of [k, h, c]) { m.castShadow = m.receiveShadow = true; g.add(m); } scene.add(g); const mid = p.f(0, 0, v - KLEP / 2); BR.push({ poort: p.n, g, k, h, c, x: mid[0], z: mid[2], d: [d[0], d[2]], f: p.f, v, hoek: 0, doel: 0 }); }
   const zetB = q => { const a = q.hoek; q.k.rotation.x = q.h.rotation.x = a; q.c.position.set(0, 6.04 + Math.sin(a) * KLEP, -Math.cos(a) * KLEP); }; BR.forEach(zetB);
   const vanPoort = n => BR.filter(q => q.poort === n), opKlep = (q, x, z, m) => { const dx = x - q.x, dz = z - q.z, v = dx * q.d[0] + dz * q.d[1], u = dx * q.d[1] - dz * q.d[0]; return Math.abs(v) < KLEP / 2 + m && Math.abs(u) < 3.4; };
-  const brug = (n, speler) => { const l = vanPoort(n), op = l[0].doel === 0; if (op && speler && l.some(q => opKlep(q, speler.x, speler.z, .6))) { meld('Loop eerst van de klep af, dan gaat de brug omhoog', 3500); return; } for (const q of l) { q.doel = op ? 1.3 : 0; const i = dicht.indexOf(q); if (op && i < 0) dicht.push(q); } meld(op ? `${n}: de ophaalbruggen gaan omhoog` : `${n}: de ophaalbruggen gaan neer`, 3500); };
+  const brug = (n, speler) => {
+    if(beleg.actief && ['Heerepoort','Oosterpoort'].includes(n)){
+      meld('Tijdens het beleg blijft de brug aan het zuidfront opgehaald',3000);
+      return;
+    }
+    const l = vanPoort(n), op = l[0].doel === 0; if (op && speler && l.some(q => opKlep(q, speler.x, speler.z, .6))) { meld('Loop eerst van de klep af, dan gaat de brug omhoog', 3500); return; } for (const q of l) { q.doel = op ? 1.3 : 0; const i = dicht.indexOf(q); if (op && i < 0) dicht.push(q); if(!op && !q.hoek && i>=0)dicht.splice(i,1); } meld(op ? `${n}: de ophaalbruggen gaan omhoog` : `${n}: de ophaalbruggen gaan neer`, 3500); };
   const staatOp = n => vanPoort(n)[0].doel > 0;
   const sperrt = (x, z) => beleg.blokkeert(x,z) || dicht.some(q => q.hoek > .02 && opKlep(q, x, z, .4));
   let geknars = 0;
   const stap = (dt, cam) => { begroeiing(cam.position); beleg.stap(dt,cam); let w = false; V.kanon.forEach((q, i) => { if (q.t < 60) { q.t += dt; if (q.t < 8) { zetK(q, i); w = true; } } }); if (w) km.instanceMatrix.needsUpdate = true;
     if (ronde) { ronde.t -= dt; if (ronde.t <= 0) { vuur(V.kanon[ronde.i], cam); ronde.t = .75; if (++ronde.i >= V.kanon.length) ronde = null; } }
-    geknars -= dt; for (const q of BR) { if (q.hoek === q.doel) continue; if (q.doel > 0 && q.hoek === 0 && volk().some(p => p.x != null && opKlep(q, p.x, p.z, p.k ? 5.5 : 1))) continue; const s = dt * .24; q.hoek = q.doel > q.hoek ? Math.min(q.doel, q.hoek + s) : Math.max(q.doel, q.hoek - s); zetB(q); if (geknars <= 0) { geknars = .55; piep(Math.hypot(q.x - cam.position.x, cam.position.y, q.z - cam.position.z)); } if (q.hoek === 0) { const i = dicht.indexOf(q); if (i >= 0) dicht.splice(i, 1); } } };
-  return { beleg, wisselBeleg, vuur, saluut, brug, staatOp, sperrt, stap, BR, LAAD, kanon: V.kanon };
+    geknars -= dt; for (const q of BR) { if (q.hoek === q.doel) continue; if (q.doel > 0 && q.hoek === 0 && volk().some(p => !p.gestremd && p.x != null && opKlep(q, p.x, p.z, p.k ? 5.5 : 1))) continue; const s = dt * .24; q.hoek = q.doel > q.hoek ? Math.min(q.doel, q.hoek + s) : Math.max(q.doel, q.hoek - s); zetB(q); if (geknars <= 0) { geknars = .55; piep(Math.hypot(q.x - cam.position.x, cam.position.y, q.z - cam.position.z)); } if (q.hoek === 0) { const i = dicht.indexOf(q); if (i >= 0) dicht.splice(i, 1); } } };
+  return { kiesBeeld:begroeiing.kiesBeeld, beleg, wisselBeleg, vuur, saluut, brug, staatOp, sperrt, stap, BR, LAAD, kanon: V.kanon };
 }

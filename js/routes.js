@@ -1,3 +1,4 @@
+import { boterroute, handelroute, dagroute } from './handelsverhalen.js';
 import { walroute, wachtroute, belegering } from './walverhalen.js';
 // De kaartversie heeft alleen gegevens nodig, geen Three.js of 3D-bouwstap.
 import { VERLAAT } from './vaarten.js';
@@ -114,4 +115,4 @@ export const poortenroute = { naam:'Zeven stadspoorten en de A', haltes:[
     bron:[kaart,['Gemeente Groningen, Grunobuurt, blz. 4','https://erfgoed.groningen.nl/sites/default/files/documents/9.3.1-Grunobuurt.pdf#page=4'],['Gemeente Groningen, Landschapsbiografie','https://gemeente.groningen.nl/file/landschapsbiografie#page=172']],
     prent:{...haubois,beschrijving:'Zoek onderaan de kaart, iets rechts van het midden, de knik in het water naast de grazende koe.'}}
 ]};
-ROUTES.push(poortenroute, walroute, wachtroute, belegering);
+ROUTES.push(poortenroute, walroute, wachtroute, belegering, boterroute, handelroute, dagroute);

@@ -1,3 +1,6 @@
+import { boterVaart } from './boterdiep.js';
+import { selectie } from './selectie.js';
+import { stremming } from './stadsverkeer.js';
 // Schepen, eb en vloed. In 1650 lag de haven nog open naar zee: de Grote Spilsluizen kwamen pas in 1673.
 // Scheepsvormen vrij naar Haubois: ronde vrachtscheepjes met een spriet, en zeeschepen met een hoge achtersteven. Lading en bemanning zijn verzonnen.
 import * as THREE from 'three';
@@ -43,10 +46,20 @@ function tjalk(lading, zeil) { const b = new Bak(), r = toeval(lading.length * 7
   for (let s = 0; s < 3; s++) dubbel(b, [[0, 14.1, 2.55 - s * .55], [Math.sin(s + 1) * .12, 14.16, 2 - s * .55], [Math.sin(s + 1) * .12, 14.4 - s * .04, 2 - s * .55], [0, 14.5 - s * .06, 2.55 - s * .55]], rgb('#9a3a22')); for (const w of [-1, 1]) { b.vlak([[w * 2.36, 0, -.7], [w * 2.36, 0, 1.3], [w * 2.36, 1.5, .8], [w * 2.36, 1.5, 0]], null, tint(HOUT, 1.1), [w, 0, 0]); } b.doos(F, -.07, .07, -.6, 1.75, -8.7, -7.95, TEER); staaf(b, [0, 1.75, -8.3], [.3, 1.9, -6.5], .05, HOUT, 5); return b.geometrie(); }
 function smak() { const b = new Bak(); romp(b, [[-9.6, 1.35, 2.3], [-8.4, 1.95, 1.75], [-6, 2.45, .95], [-2.5, 2.65, .35], [2, 2.65, .2], [5.6, 2.4, .45], [8, 1.7, .95], [9.5, .7, 1.5], [10, .3, 1.75]], -.9, .95, rgb('#3d2b1c')); b.doos(F, -1.5, 1.5, .9, 1.5, -2.6, 2, tint(HOUT, 1.25)); for (let z = -2.5; z < 1.9; z += .85) b.doos(F, -1.55, 1.55, 1.5, 1.57, z, z + .75, tint(HOUT, 1.6)); b.doos(F, -1.7, 1.7, 1.2, 2.9, -8.6, -5.6, rgb('#54412b')); b.doos(F, -1.85, 1.85, 2.9, 3, -8.8, -5.4, tint(HOUT, 1.5), { onder: true }); for (const u of [-.7, .7]) b.doos(F, u - .32, u + .32, 1.7, 2.5, -9.72, -9.6, rgb('#c9b98a')); b.doos(F, -1.2, 1.2, 2.75, 2.95, -9.8, -9.62, rgb('#a8863a')); b.doos(F, -1.2, 1.2, 1.3, 1.45, -9.75, -9.6, rgb('#6e2f22'));
   const mast = (z, H, R) => { staaf(b, [0, .9, z], [0, H, z], [R, R * .5], tint(HOUT, 1.5), 7); for (const w of [-1, 1]) for (const e of [-.8, 0, .8]) staaf(b, [0, H * .86, z], [w * 2.55, 1.4, z + e - .6], .024, DH, 4); for (const w of [-1, 1]) for (let i = 1; i < 7; i++) { const t = i / 9, x = w * 2.55 * (1 - t), y = 1.4 + (H * .86 - 1.4) * t; staaf(b, [x, y, z - .6 - .8 * (1 - t) + .6 * t], [x, y, z - .6 + .8 * (1 - t) + .6 * t], .018, DH, 3); } }, ra = (y, z, L) => { staaf(b, [-L, y, z + .25], [L, y, z + .25], .09, HOUT); staaf(b, [-L * .92, y + .16, z + .3], [L * .92, y + .16, z + .3], .2, DOEK, 7); }; mast(2.9, 18, .22); mast(-5, 12.5, .15); ra(11.6, 2.9, 4); ra(15.4, 2.9, 2.6); staaf(b, [0, 2.7, -5.2], [0, 3.6, -10.6], [.2, .13], tint(BRUIN, 1.05), 7); staaf(b, [0, 1.9, 9], [0, 4.2, 14], [.13, .07], HOUT); staaf(b, [0, 17.4, 2.9], [0, 4.1, 13.6], .025, DH, 4); staaf(b, [0, 11.8, -5], [0, 11.4, 2.9], .02, DH, 4); staaf(b, [0, 2.9, -9.2], [0, 6.3, -9.9], .05, HOUT, 5); vlag(b, 0, 4.7, -9.7, 2.6, .5); for (let s = 0; s < 4; s++) dubbel(b, [[0, 17.5, 2.85 - s * .6], [Math.sin(s + 1) * .15, 17.5, 2.25 - s * .6], [Math.sin(s + 1) * .15, 17.8 - s * .05, 2.25 - s * .6], [0, 17.85 - s * .05, 2.85 - s * .6]], rgb('#c2632a')); b.doos(F, -.08, .08, -.7, 2.6, -10.4, -9.6, TEER); return b.geometrie(); }
-function praam(l) { const b = new Bak(), r = toeval(l ? 5 : 9); romp(b, [[-5.2, .8, .5], [-4.2, 1.25, .2], [0, 1.4, 0], [3.8, 1.25, .15], [5, .7, .5]], -.5, .42, rgb('#4a3826')); if (l === 'kap') { const n = 6, P = (i, z) => { const a = Math.PI * i / n; return [Math.cos(a) * 1.25, .5 + Math.sin(a) * 1.45, z]; }; for (let i = 0; i < n; i++) for (let j = 0; j < 4; j++) dubbel(b, [P(i, -3 + j * 1.1), P(i + 1, -3 + j * 1.1), P(i + 1, -1.9 + j * 1.1), P(i, -1.9 + j * 1.1)], tint(DOEK, .9 + (j % 2) * .12)); for (const z of [1.9, 2.7]) b.doos(F, -1.2, 1.2, .62, .7, z, z + .35, tint(HOUT, 1.5), { onder: true }); } else for (let i = 0; i < 3; i++) for (let j = 0; j < 9 - i; j++) for (let e = 0; e < 4 - i; e++) b.doos(F, -.95 + i * .24 + e * .48, -.95 + i * .24 + e * .48 + .44, .24 + i * .27, .24 + i * .27 + .25, -2.4 + i * .2 + j * .5, -2.4 + i * .2 + j * .5 + .46, tint(rgb('#3a2718'), r.tussen(.75, 1.3))); return b.geometrie(); }
+function praam(l) { const b = new Bak(), r = toeval(l ? 5 : 9); romp(b, [[-5.2, .8, .5], [-4.2, 1.25, .2], [0, 1.4, 0], [3.8, 1.25, .15], [5, .7, .5]], -.5, .42, rgb('#4a3826')); if (l === 'kap') { const n = 6, P = (i, z) => { const a = Math.PI * i / n; return [Math.cos(a) * 1.25, .5 + Math.sin(a) * 1.45, z]; }; for (let i = 0; i < n; i++) for (let j = 0; j < 4; j++) dubbel(b, [P(i, -3 + j * 1.1), P(i + 1, -3 + j * 1.1), P(i + 1, -1.9 + j * 1.1), P(i, -1.9 + j * 1.1)], tint(DOEK, .9 + (j % 2) * .12)); for (const z of [1.9, 2.7]) b.doos(F, -1.2, 1.2, .62, .7, z, z + .35, tint(HOUT, 1.5), { onder: true }); } else if(l==='boterton'){
+    for(let i=0;i<5;i++)for(let j=-1;j<=1;j++)vat(b,j*.69,.42,i*.86-2);
+  } else if(!l){
+    for(let i=0;i<6;i++)for(let j=-1;j<=1;j++){
+      const x=j*.61,z=i*.78-2.25,k=rgb(r.kies(['#b9a376','#a68d63','#bea57b']));
+      b.kolom(F,x,z,.4,.7,.21,.31,7,k,{dek:false});
+      b.kolom(F,x,z,.7,.98,.31,.095,7,k);
+      b.kolom(F,x,z,.96,1.05,.08,.105,6,TOUW);
+    }
+  } else for (let i = 0; i < 3; i++) for (let j = 0; j < 9 - i; j++) for (let e = 0; e < 4 - i; e++) b.doos(F, -.95 + i * .24 + e * .48, -.95 + i * .24 + e * .48 + .44, .24 + i * .27, .24 + i * .27 + .25, -2.4 + i * .2 + j * .5, -2.4 + i * .2 + j * .5 + .46, tint(rgb('#3a2718'), r.tussen(.75, 1.3))); return b.geometrie(); }
 function jol() { const b = new Bak(); romp(b, [[-2.5, .5, .25], [-1.7, .75, .08], [0, .85, 0], [1.6, .66, .1], [2.5, .14, .42]], -.25, .3, rgb('#4a3a26')); for (const z of [-1.4, .5]) b.doos(F, -.72, .72, .3, .36, z, z + .3, LICHT, { onder: true }); for (const s of [-1, 1]) staaf(b, [s * .3, .42, -1.9], [s * .42, .5, 1.6], .03, LICHT, 4); return b.geometrie(); }
 // halve breedte, lengte, dekhoogte, plekken voor mensen [opzij, hoogte, langs, draai], en bolders
 const SOORT = { smak: { geo: smak, B: 2.8, L: 20, dek: 1.0, man: [[1.8, 1, -1.5, 1.6], [-1.7, 1.05, 3.2, -1], [0, 3, -7, 0]], b0: 1.3 }, turf: { geo: () => tjalk('turf', 'dicht'), B: 2.4, L: 16, man: [[1.75, .6, -.5, 1.4], [0, .95, -7.2, 0]], b0: 1.1 }, vaten: { geo: () => tjalk('vaten', 'half'), B: 2.4, L: 16, man: [[-1.75, .6, 1.8, -1], [.3, .9, 5.2, .4]], b0: 1.1 }, hout: { geo: () => tjalk('hout', 'dicht'), B: 2.4, L: 16, man: [[1.75, .6, -2, 2], [0, 1.75, -5.4, 0]], b0: 1.1 }, hooi: { geo: () => tjalk('hooi', 'dicht'), B: 2.4, L: 16, man: [[0, .9, 4.9, 0]], b0: 1.1 }, leeg: { geo: () => tjalk('leeg', 'half'), B: 2.4, L: 16, man: [[1, 1.26, -1, 1], [-1, 1.26, .6, -2]], b0: 1.1 }, zeil: { geo: () => tjalk('vaten', 'vol'), B: 2.4, L: 16, man: [[.4, .95, -7.1, 0], [1.7, .6, 3.6, .3]], b0: 1.1 }, praam: { geo: () => praam(''), B: 1.5, L: 10.4, man: [[0, .42, -4, 0]], b0: .6 }, kap: { geo: () => praam('kap'), B: 1.5, L: 10.4, man: [[0, .42, -4, 0], [.4, .25, 2.3, 2.6]], b0: .6 }, jol: { geo: jol, B: .9, L: 5, man: [[0, .1, -.6, 0]], b0: .4 } };
+for(const soort of ['turfboot','boterton'])SOORT[soort]={...SOORT.praam,geo:()=>praam(soort)};
 export const HALF = Object.fromEntries(Object.entries(SOORT).map(([k, q]) => [k, q.B]));
 
 // ---------- varen, deinen en aanmeren ----------
@@ -54,8 +67,28 @@ export function maakVloot({ groep, vlakM, mat, figuren, maakMan, maakVrouw, lijs
   const r = toeval(1651), O = new THREE.Object3D(), KL = new THREE.Color(), Q = new THREE.Vector3(), M = vlakM({ vertexColors: true }), schip = lijst.map(q => ({ ...q, tij: inTij(q.x, q.z), ph: r() * 9 }));
   // varende schepen: schuiten over de diepen, zeilscheepjes over het Reitdiep de haven in en uit
   const maakPad = P => { const len = [0]; for (let i = 1; i < P.length; i++) len.push(len[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); return { P, len, L: len.at(-1) }; };
-  const ring = maakPad([...vaart('Schuitendiep').slice(3), ...vaart('Loopende Diep').slice(1), ...vaart('Haven').slice(1, 4)]), zee = maakPad([[-500, -206], ...vaart('Haven').slice(1)]), aDiep = maakPad(vaart('A').slice(6, 10)), zuid = maakPad(vaart('Zuiderdiep').slice(2, 15));
-  for (const [p, s, n] of [[ring, ['jol', 'praam', 'kap'], mooi ? 11 : 6], [zee, ['zeil'], 3], [aDiep, ['jol', 'praam'], 2], [zuid, ['jol'], 2]]) for (let i = 0; i < n; i++) schip.push({ soort: s[i % s.length], pad: p, t: p.L * (i + r.tussen(.1, .9)) / n, z1: r.kies([-1, 1]), v: s[0] === 'zeil' ? r.tussen(1.1, 1.6) : r.tussen(.7, 1.15), s: 1, h: null, x: 0, z: 0, tij: p === ring || p === zee, ph: r() * 9 });
+  // Aan de oostkant alleen het binnenste stuk. Geen verbinding
+  // verzinnen tussen het doodlopende Boterdiep en de diepenring.
+  const routes=[
+    ['Diepenring',[...vaart('Schuitendiep').slice(3), ...vaart('Loopende Diep').slice(1), ...vaart('Haven').slice(1,4)],['turfboot','praam','jol','kap'],mooi?10:6,true],
+    ['Reitdiep',[[-500,-206],...vaart('Haven').slice(1)],['zeil'],3,false],
+    ['A',vaart('A').slice(6,10),['jol'],1,true],
+    ['Zuiderdiep',vaart('Zuiderdiep').slice(2,15),['jol'],1,true],
+    ['Boterdiep',boterVaart,['boterton'],1,false],
+    ['Damsterdiep',[...vaart('Damsterdiep').slice(5,8),[487,188]],['praam'],1,true]
+  ];
+  for(const [naam,punten,typen,n,zuid] of routes){
+    const pad={...maakPad(punten),naam,zuid};
+    for(let i=0;i<n;i++){
+      const soort=typen[i%typen.length];
+      const fractie=(i+r.tussen(.1,.9))/n;
+      // Begin de noordelijke aanvoer in zicht van de eerste halte.
+      const t=naam==='Boterdiep'?pad.len[2]+12:pad.L*fractie;
+      schip.push({soort,pad,t,z1:i%2?-1:1,
+        v:soort==='zeil'?r.tussen(1.1,1.6):r.tussen(.7,1.15),s:1,h:null,x:0,z:0,
+        tij:naam==='Diepenring'||naam==='Reitdiep',ph:r()*9});
+    }
+  }
   const opPad = (p, t) => { let i = 0; while (i < p.P.length - 2 && t > p.len[i + 1]) i++; const a = p.P[i], c = p.P[i + 1], D = p.len[i + 1] - p.len[i], k = (t - p.len[i]) / D; return [a[0] + (c[0] - a[0]) * k, a[1] + (c[1] - a[1]) * k, (c[0] - a[0]) / D, (c[1] - a[1]) / D]; };
   const MS = {}; for (const k in SOORT) { const l = schip.filter(q => q.soort === k); if (!l.length) continue; const m = new THREE.InstancedMesh(SOORT[k].geo(), M, l.length); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; groep.add(m); l.forEach((q, i) => { q.m = m; q.i = i; m.setColorAt(i, KL.setScalar(r.tussen(.8, 1.25))); }); MS[k] = m; }
   // bemanning
@@ -64,11 +97,27 @@ export function maakVloot({ groep, vlakM, mat, figuren, maakMan, maakVrouw, lijs
   // trossen van de bolder op het schip naar een paal op de kade
   const trossen = [], paal = []; for (const q of schip) { if (q.pad) continue; const S = SOORT[q.soort], c = Math.cos(q.h), s = Math.sin(q.h); let kant = 0; for (const w of [-1, 1]) if (!nat(q.x + c * w * (S.B * q.s + 1.1), q.z - s * w * (S.B * q.s + 1.1))) kant = w; if (!kant) continue; for (const e of [-1, 1]) { const l = S.L * .4 * e * q.s, o = S.L * .56 * e * q.s, u = kant * (S.B * q.s + 1.3), a = [kant * S.B * .72 * q.s, S.b0, l], p = [q.x + c * u + s * o, .5, q.z - s * u + c * o]; if (nat(p[0], p[2])) continue; trossen.push({ q, a, p }); paal.push(p); } if (S.L > 12 && r.kans(.55)) trossen.push({ q, plank: true, a: [kant * S.B * .9 * q.s, S.b0 + .1, -.5], p: [q.x + c * kant * (S.B * q.s + 1.5) + s * -.5, .14, q.z - s * kant * (S.B * q.s + 1.5) + c * -.5] }); }
   const tm = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), vlakM({ color: '#ffffff' }), Math.max(1, trossen.length)); tm.frustumCulled = false; tm.castShadow = true; groep.add(tm); trossen.forEach((q, i) => tm.setColorAt(i, KL.set(q.plank ? '#6a5438' : '#4d412c'))); const pm = new THREE.InstancedMesh(new THREE.CylinderGeometry(.13, .15, .75, 7), vlakM({ color: '#4a3826' }), Math.max(1, paal.length)); groep.add(pm); paal.forEach((p, i) => { O.position.set(p[0], .37, p[2]); O.rotation.set(0, 0, 0); O.scale.setScalar(1); O.updateMatrix(); pm.setMatrixAt(i, O.matrix); });
-  const punt = (q, p) => Q.set(...p).applyMatrix4(q.mx); let tel = 0;
-  return { schip, stap(dt, cam, tij) { const T = U.uT.value, W = U.uWind.value; tel++;
-    for (const q of schip) { if (q.pad) { q.t += q.v * q.z1 * dt; if (q.t < 3) { q.t = 3; q.z1 = 1; } if (q.t > q.pad.L - 3) { q.t = q.pad.L - 3; q.z1 = -1; } const [x, z, dx, dz] = opPad(q.pad, q.t), o = q.soort === 'zeil' ? 3.4 : 1.7, h = Math.atan2(dx * q.z1, dz * q.z1); const X = x - dz * o * q.z1, Z = z + dx * o * q.z1; if (q.h == null) { q.h = h; q.x = X; q.z = Z; } const e = Math.min(1, dt * .8); q.x += (X - q.x) * e; q.z += (Z - q.z) * e; let d = h - q.h; d = Math.atan2(Math.sin(d), Math.cos(d)); q.h += d * Math.min(1, dt * .5); }
-      const ver = (q.x - cam.position.x) ** 2 + (q.z - cam.position.z) ** 2; if (ver > 9e4 && (tel + q.i) % 15 && q.mx) { q.nieuw = false; continue; } q.nieuw = true; const g = q.pad ? 1.4 : 1; O.position.set(q.x, WATER + (q.tij ? tij : 0) + (q.lossing?.stap ?? 0) * .018 + Math.sin(T * .9 + q.ph) * .035 * g, q.z); O.rotation.set(Math.sin(T * .7 + q.ph * 2) * .006 * g, q.h, Math.sin(T * 1.1 + q.ph) * .014 * g * (.5 + W * .5) + (q.soort === 'zeil' ? .05 : 0), 'YXZ'); O.scale.setScalar(q.s); O.updateMatrix(); q.m.setMatrixAt(q.i, O.matrix); (q.mx ??= new THREE.Matrix4()).copy(O.matrix); q.hy = O.position.y; }
-    O.rotation.order = 'XYZ'; for (const q of mens) { if (!q.q.nieuw) continue; punt(q.q, q.p); O.position.copy(Q); O.rotation.set(0, q.q.h + q.p[3] + q.h, 0); O.scale.setScalar(q.s); O.updateMatrix(); q.m.setMatrixAt(q.i, O.matrix); }
-    trossen.forEach((q, i) => { if (!q.q.nieuw) return; punt(q.q, q.a); const [x, y, z] = q.p, L = Math.hypot(x - Q.x, y - Q.y, z - Q.z); O.position.set((x + Q.x) / 2, (y + Q.y) / 2, (z + Q.z) / 2); O.lookAt(x, y, z); O.scale.set(q.plank ? .5 : .045, q.plank ? .06 : .045, L); O.updateMatrix(); tm.setMatrixAt(i, O.matrix); });
-    for (const k in MS) MS[k].instanceMatrix.needsUpdate = true; for (const m of MM) m.instanceMatrix.needsUpdate = true; tm.instanceMatrix.needsUpdate = true; } };
+  const punt = (q, p) => Q.set(...p).applyMatrix4(q.mx);
+  const beeld=selectie([...Object.values(MS),...MM,tm]);
+  for(const [k,m] of Object.entries(MS))m.name='Schip · '+k;
+  MM.forEach(m=>m.name='Bemanning');
+  return { schip, stap(dt, cam, tij, werk=1, beleg=false, licht=false) {
+    const T=U.uT.value,W=U.uWind.value,c=cam.position;
+    const romp2=licht?490**2:Infinity, mens2=licht?155**2:320**2;
+    beeld.begin();
+    for (const q of schip) {
+      q.stil=stremming(q,beleg) || werk<=.1;
+      q.zichtbaar=q.bemand=false;
+      if(q.pad && q.stil)continue;
+      if (q.pad) { q.t += q.v * q.z1 * dt * (.55+.45*werk); if (q.t < 3) { q.t = 3; q.z1 = 1; } if (q.t > q.pad.L - 3) { q.t = q.pad.L - 3; q.z1 = -1; } const [x, z, dx, dz] = opPad(q.pad, q.t), o = q.pad.naam==='Diepenring' ? 1.15 : q.soort==='zeil' ? 2.45 : 0, h = Math.atan2(dx * q.z1, dz * q.z1); const X = x - dz * o * q.z1, Z = z + dx * o * q.z1; if (q.h == null) { q.h = h; q.x = X; q.z = Z; } const e = Math.min(1, dt * .8); q.x += (X - q.x) * e; q.z += (Z - q.z) * e; let d = h - q.h; d = Math.atan2(Math.sin(d), Math.cos(d)); q.h += d * Math.min(1, dt * .5); }
+      const d2=(q.x-c.x)**2+(q.z-c.z)**2+c.y*c.y;
+      if(d2>romp2)continue;
+      q.zichtbaar=true;
+      q.bemand=!q.stil && d2<mens2;
+      q.lijnen=d2<(licht?185**2:390**2);
+      const g = q.pad ? 1.4 : 1; O.position.set(q.x, WATER + (q.tij ? tij : 0) + (q.lossing?.stap ?? 0) * .018 + Math.sin(T * .9 + q.ph) * .035 * g, q.z); O.rotation.set(Math.sin(T * .7 + q.ph * 2) * .006 * g, q.h, Math.sin(T * 1.1 + q.ph) * .014 * g * (.5 + W * .5) + (q.soort === 'zeil' ? .05 : 0), 'YXZ'); O.scale.setScalar(q.s); O.updateMatrix(); q.m.setMatrixAt(beeld.plaats(q.m,q.i), O.matrix); (q.mx ??= new THREE.Matrix4()).copy(O.matrix); q.hy = O.position.y; }
+    O.rotation.order = 'XYZ'; for (const q of mens) { if (!q.q.bemand) continue; punt(q.q, q.p); O.position.copy(Q); O.rotation.set(0, q.q.h + q.p[3] + q.h, 0); O.scale.setScalar(q.s); O.updateMatrix(); q.m.setMatrixAt(beeld.plaats(q.m,q.i), O.matrix); }
+    trossen.forEach((q, i) => { if (!q.q.zichtbaar || !q.q.lijnen) return; punt(q.q, q.a); const [x, y, z] = q.p, L = Math.hypot(x - Q.x, y - Q.y, z - Q.z); O.position.set((x + Q.x) / 2, (y + Q.y) / 2, (z + Q.z) / 2); O.lookAt(x, y, z); O.scale.set(q.plank ? .5 : .045, q.plank ? .06 : .045, L); O.updateMatrix(); tm.setMatrixAt(beeld.plaats(tm,i), O.matrix); });
+    beeld.klaar();
+  }};
 }

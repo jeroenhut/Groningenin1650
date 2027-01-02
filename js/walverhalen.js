@@ -122,7 +122,7 @@ export const wachtroute={id:'beren',naam:'Beren, geschut en de wacht',haltes:[
 ]};
 export const belegering={id:'1672',naam:'1672 · Bommen Berend',haltes:[
   halte('De aanval uit het zuiden','Juli en augustus 1672',[194,486],[367,742],133,-.41,
-    'De bruggen bij de Herepoort en Oosterpoort zijn opgehaald. Kijk over de Oosterdwinger naar de Hondsrug. De Groningers hadden veel lager gelegen land onder water gezet. Hier bleef de grond droog. Juist langs de Hereweg en de Oosterweg naderden de troepen van Münster en Keulen.',
+    'De bruggen bij de Herepoort en Oosterpoort zijn opgehaald. De wagens op de zuidelijke wegen zijn verdwenen. Kijk over de Oosterdwinger naar de Hondsrug. De Groningers hadden veel lager gelegen land onder water gezet. Hier bleef de grond droog. Juist langs de Hereweg en de Oosterweg naderden de troepen van Münster en Keulen.',
     'Dit scenario legt de zuidelijke belegeringswerken over de stad van 1650. De kaart van Haubois toont het terrein vóór het beleg. De stand van de bruggen is een aanname. De inundaties en veranderingen elders in de stad zijn niet ingetekend.',rug,leger),
   halte('De zigzag naar de stad','De werken van Münster',[396,868],[351,741],61,-.39,
     'Vanuit het veld zie je de opgegooide aarde van de naderingsloopgraven. De knikken gaven dekking tegen vuur in de lengte van de gang. Zoek op de kaart uit Utrecht de Münsterse werken tussen de twee wegen en de Keulse werken aan de andere kant van de Oosterweg.',
@@ -133,6 +133,9 @@ export const belegering={id:'1672',naam:'1672 · Bommen Berend',haltes:[
   halte('De wacht krijgt hulp','Op de zuidelijke borstwering',[280,561],[286,573],11,-.33,
     'Onder bevel van Carl von Rabenhaupt hielden de verdedigers stand. Ook studenten namen de wapens op. Na het beleg sprak hoogleraar Maresius de studenten toe. Hij hoopte dat ze na het inleveren van hun wapens ook de regels van de academie weer zouden volgen.',
     'De extra bemanning laat het verschil met een gewone dag zien. De universiteitsbronnen plaatsen geen specifieke student bij dit kanon.',rug,ontzet),
+  halte('Geen gesloten ring','Bevoorrading aan de noordkant',[-563,-147],[-665,-82],62,-.43,
+    'De aanvallers kregen de stad niet helemaal omsingeld. Aan de noordkant bleven voedsel, materieel en versterkingen binnenkomen. Kijk vanaf de Noorderhaven terug naar de stad. Veel huizen aan deze kant lagen buiten het bereik van de vijandelijke kanonnen.',
+    'De schuiten in het noorden verbeelden de aanvoer. In deze scène liggen de zuidelijke handelsroutes stil en blijven de gewone marktwagens weg. Welke vracht op welke dag aankwam is onbekend.',rug),
   halte('De ochtend van het ontzet','28 augustus 1672',[475,624],[303,457],92,-.37,
     'Op 28 augustus bleek de vijand vertrokken. De loopgraven bleven achter. Groningen viert het ontzet nog ieder jaar op die datum. Keer terug naar 1650 om dezelfde stad zonder belegeringswerken te zien.',
     'De lege werken verbeelden de aftocht. De kaart laat het verloop van de loopgraven zien. Welke spullen achterbleven is hier niet bekend.',leger,ontzet)

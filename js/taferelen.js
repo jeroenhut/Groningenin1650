@@ -23,12 +23,12 @@ export function maakTaferelen(info, bezet, padAf) {
   const kraan = f => { b.kolom(f, 0, 0, 0, 7.4, .24, .16, 8, HOUT); b.doos(f, -.9, .9, 0, .3, -.9, .9, tint(HOUT, 1.2)); const balk = (a, c, d) => { for (const [n, u] of [[[-1, 0, 0], -d], [[1, 0, 0], d]]) b.vlak([f(u, a[0] - d, a[1]), f(u, c[0] - d, c[1]), f(u, c[0] + d, c[1]), f(u, a[0] + d, a[1])], GL, HOUT, f.richting(...n)); for (const n of [1, -1]) b.vlak([f(-d, a[0] + d * n, a[1]), f(d, a[0] + d * n, a[1]), f(d, c[0] + d * n, c[1]), f(-d, c[0] + d * n, c[1])], GL, tint(HOUT, n > 0 ? 1.2 : .7), [0, n, 0]); }; balk([5, 0], [8.6, -4.2], .11); balk([7.2, .1], [8.5, -4.1], .05); balk([3.4, 0], [6.6, -2], .08); b.doos(f, -.02, .02, 3.2, 8.5, -4.16, -4.12, IJZER); b.kolom(f, 0, -4.14, 2.6, 3.2, .3, .24, 8, rgb('#8a7450')); for (const s of [-1, 1]) b.kolom(f, s * .55, .35, .9, 1.1, .34, .34, 10, tint(HOUT, 1.3)); b.doos(f, -.7, .7, .95, 1.05, .3, .4, HOUT); };
 
   // ---- schepen aan de kade: lading op de wal en sjouwers heen en weer ----
-  let nr = 0; for (const s of info.stad.schepen) { if (!s.lading || (!s.gr && r.kans(.6))) continue; const dx = Math.sin(s.h), dz = Math.cos(s.h); for (const w of [-1, 1]) { const nx = dz * w, nz = -dx * w; let k = null; for (let q = 2; q < 7; q += .25) if (!info.stad.nat(s.x + nx * q, s.z + nz * q) && !bezet(s.x + nx * (q + .9), s.z + nz * (q + .9))) { k = q + 1.1; break; } if (k == null) continue; let e = k; while (e < k + 16 && !bezet(s.x + nx * e, s.z + nz * e)) e += .3; const A = [s.x + nx * k, s.z + nz * k], E = [s.x + nx * (e - 1), s.z + nz * (e - 1)], diep = e - k; if (diep < 3) break;
+  let nr = 0; for (const s of info.stad.schepen) { if (!s.lading || (!s.gr && s.water!=='Boterdiep' && r.kans(.6))) continue; const dx = Math.sin(s.h), dz = Math.cos(s.h); for (const w of [-1, 1]) { const nx = dz * w, nz = -dx * w; let k = null; for (let q = 2; q < 7; q += .25) if (!info.stad.nat(s.x + nx * q, s.z + nz * q) && !bezet(s.x + nx * (q + .9), s.z + nz * (q + .9))) { k = q + 1.1; break; } if (k == null) continue; let e = k; while (e < k + 16 && !bezet(s.x + nx * e, s.z + nz * e)) e += .3; const A = [s.x + nx * k, s.z + nz * k], E = [s.x + nx * (e - 1), s.z + nz * (e - 1)], diep = e - k; if (diep < 3) break;
       const soort = s.lading;
-      if (s.gr) {
+      if (s.gr || s.water==='Boterdiep' || s.soort==='turfboot' || s.soort==='praam') {
         const erf = [E[0]+dx*.85, E[1]+dz*.85];
         if (vrij(...erf,.55)) {
-          s.lossing = { waar: soort, stap: 0, erf };
+          s.lossing = { water:s.water, z:s.z, waar: soort, stap: 0, erf };
           paden.push({p:[A,E], soort:'knecht', n:1, lossing:s.lossing});
         }
       }

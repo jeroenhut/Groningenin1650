@@ -4,7 +4,8 @@ import { KAART } from './kaart.js';
 import { STAD } from './stadkaart.js';
 import { wijkVan, VAKKEN } from './wijken.js';
 import { toeval, binnen, kader, rgb, tint, klem, Bak } from './hulp.js';
-import { nieuweBakken, pand, dwars, STEEN, DAK, ZAND, HOUT } from './pand.js';
+import { DEEL } from './verf.js';
+import { nieuweBakken, top, pand, dwars, STEEN, DAK, ZAND, HOUT } from './pand.js';
 import { ERVEN } from './erven.js';
 import { REEKS, kadeRij } from './reeksen.js';
 import { KAMERRIJ, VRIJ } from './oudestad.js';
@@ -26,12 +27,12 @@ const zweem = (k, r) => { const f = r.tussen(.86, 1.12); return [k[0] * f * r.tu
 export function ontwerp(r, w, aard, o = {}) { // aard: 0 steeg, 1 straat, 2 markt
   const kn = o.kleur || kiesUit(r, KLEUR), k = zweem(STEEN[kn], r), licht = kn === 'wit' || kn === 'room' || kn === 'oker', it = [], luik = r() * 5 | 0, boog = r.kans(.42);
   const lagen = o.lagen ?? (aard === 2 ? r.kies([2, 3, 3, 3]) : aard === 1 ? r.kies([1, 2, 2, 2, 3]) : r.kies([1, 1, 1, 2])), kelder = o.kelder ?? (aard === 2 && lagen > 1 ? r.kans(.45) : aard === 1 && r.kans(.12)), y0 = kelder ? r.tussen(.6, .95) : r.kans(.5) ? .13 : .3;
-  const h0 = aard === 2 ? r.tussen(3.2, 3.9) : aard === 1 ? r.tussen(2.9, 3.5) : r.tussen(2.5, 2.9), hv = Array.from({ length: lagen - 1 }, (_, i) => (aard === 2 ? r.tussen(2.8, 3.4) : r.tussen(2.5, 2.9)) * (i === 1 ? .88 : 1)), H = y0 + h0 + hv.reduce((a, q) => a + q, 0) + (lagen === 1 ? r.tussen(.1, .9) : r.tussen(0, .4));
+  const h0 = o.beneden ?? (aard === 2 ? r.tussen(3.2, 3.9) : aard === 1 ? r.tussen(2.9, 3.5) : r.tussen(2.5, 2.9)), hv = Array.from({ length: lagen - 1 }, (_, i) => (aard === 2 ? r.tussen(2.8, 3.4) : r.tussen(2.5, 2.9)) * (i === 1 ? .88 : 1)), H = y0 + h0 + hv.reduce((a, q) => a + q, 0) + (lagen === 1 ? r.tussen(.1, .9) : r.tussen(0, .4));
   const assen = n => Array.from({ length: n }, (_, i) => w * (i + .5) / n + (n > 1 ? (i - (n - 1) / 2) * -.08 : 0));
   // begane grond
   const dn = (r.kans(aard ? .62 : .3) ? 'db_' : 'dr_') + (r() * 4 | 0), dw = Math.min(1.25, w * .24), dh = Math.min(2.75, h0 - .45), kant = r.kies([-1, -1, 1, 1, 0]), du = kant ? w / 2 + kant * (w / 2 - dw / 2 - r.tussen(.45, .7)) : w / 2;
   it.push({ t: 'deur', n: dn, u: du, y: y0, w: dw, h: dh }); if (kn !== 'wit' && dn[1] === 'b' && r.kans(.4)) it.at(-1).kz = tint(ZAND, 1.2);
-  const winkel = r.kans(aard === 2 ? .55 : aard === 1 ? .42 : .08);
+  const winkel = o.winkel ?? r.kans(aard === 2 ? .55 : aard === 1 ? .42 : .08);
   if (kant) { const a = kant < 0 ? du + dw / 2 + .45 : .45, e = kant < 0 ? w - .45 : du - dw / 2 - .45, L = e - a; if (L > .8) { if (winkel && L > 1.7) it.push({ t: 'raam', n: 'win_' + (r() * 3 | 0), u: (a + e) / 2, y: y0 + .72, w: Math.min(L, 2.9), h: Math.min(2.05, h0 - 1.2), diep: .16 }); else { const n = L > 2.5 ? 2 : 1, b = L / n, tn = b > 2.2 ? r.kies(['kr3_0', 'kr3_1', 'kr3g']) : b > 1.15 ? r.kies(['kr2_' + luik, 'kr2_' + luik, 'kr2g']) : r.kies(['kz_0', 'kz_1', 'kzg']); for (let i = 0; i < n; i++) raam(tn, a + b * (i + .5), y0 + .85, Math.min(b * .9, tn[1] === 'z' ? .85 : tn[2] === '3' ? 2.3 : 1.35), Math.min(2.2, h0 - 1.2), true); } } }
   else for (const s of [-1, 1]) { const L = w / 2 - dw / 2 - .75, u = w / 2 + s * (dw / 2 + .32 + L / 2); if (L > .6) raam(L > 1.2 ? r.kies(['kr2_' + luik, 'kr2g']) : 'kz_' + (luik & 1), u, y0 + .85, Math.min(L, 1.4), Math.min(2.2, h0 - 1.2), true); }
   if (kelder) for (const i of it.filter(i => i.t === 'raam')) if (r.kans(.8)) it.push({ t: 'raam', n: 'kel', u: i.u, y: .16, w: Math.min(1.2, i.w), h: y0 - .3, dorpel: false });
@@ -71,14 +72,70 @@ const aardVan = (x, z) => { if (Math.hypot(x, z) < 108) return 2; let m = 1e9; f
 const TEGEL = .27, PAN = [.2, .082, .054], maal = (a, b) => [a[0] * b[0], a[1] * b[1], a[2] * b[2]];
 function eenvoudig(B, f, w, d, o, isDwars) {
   const F = f.richting, H = o.achterH || o.H, G = o.achterG || o.G || (isDwars ? d * .55 : w * .8), k = tint(o.k, TEGEL * 1.9), z = tint(k, .85), dk = o.lei ? [.07, .08, .1] : maal(PAN, o.dak || [1, 1, 1]), u = (a, y) => [a, y], leeg = [0, -9];
-  const nok = H + G * (isDwars ? 1 : .86), m = w / 2;
-  B.vlak([f(0, 0, 0), f(w, 0, 0), f(w, H, 0), f(0, H, 0)], [u(0, 0), u(w, 0), u(w, H), u(0, H)], k, F(0, 0, -1)); B.vlak([f(0, 0, d), f(w, 0, d), f(w, H, d), f(0, H, d)], [u(0, 0), u(w, 0), u(w, H), u(0, H)], z, F(0, 0, 1));
+  const nok = isDwars ? H+G : top(o.top,w,H,G,o.tp).nok, m=w/2;
+  // Dezelfde vensters, laadluiken en deuren als dichtbij. Eén vlak per
+  // opening, met coördinaten uit de bestaande atlas in de band -3..-2.
+  const gezicht = !o.laag && o.items?.some(i=>DEEL[i.n] && (i.t==='raam'||i.t==='deur'));
+  const blind=[leeg,leeg,leeg,leeg];
+  if(gezicht) for(const i of o.items){
+    const c=DEEL[i.n];
+    if(!c || (i.t!=='raam' && i.t!=='deur') || i.y>=H && isDwars)continue;
+    const a=i.u-(i.w??c.b)/2, e=i.u+(i.w??c.b)/2, y=i.y, h=y+(i.h??c.h);
+    const v=-.055, uv=[[c.u0,c.v0-3],[c.u1,c.v0-3],[c.u1,c.v1-3],[c.u0,c.v1-3]];
+    B.vlak([f(a,y,v),f(e,y,v),f(e,h,v),f(a,h,v)],uv,i.kl||[.92,.91,.89],F(0,0,-1));
+  }
+  B.vlak([f(0, 0, 0), f(w, 0, 0), f(w, H, 0), f(0, H, 0)], gezicht ? blind : [u(0, 0), u(w, 0), u(w, H), u(0, H)], k, F(0, 0, -1)); B.vlak([f(0, 0, d), f(w, 0, d), f(w, H, d), f(0, H, d)], [u(0, 0), u(w, 0), u(w, H), u(0, H)], z, F(0, 0, 1));
   for (const [a, s] of [[0, -1], [w, 1]]) B.vlak([f(a, 0, 0), f(a, 0, d), f(a, H, d), f(a, H, 0)], [leeg, leeg, leeg, leeg], z, F(s, 0, 0)); const L4 = [leeg, leeg, leeg, leeg], L3 = L4.slice(1);
   if (isDwars) { const q = d / 2; for (const s of [-1, 1]) B.vlak([f(0, H - .1, q + s * (q + .2)), f(w, H - .1, q + s * (q + .2)), f(w, nok, q), f(0, nok, q)], L4, dk, F(0, 1, s)); for (const [a, s] of [[0, -1], [w, 1]]) B.vlak([f(a, H, 0), f(a, H, d), f(a, nok + .3, q)], L3, z, F(s, 0, 0)); }
-  else { const g = o.top === 'spits' || o.top === 'punt' ? .25 : m * .3, y1 = H + G; for (const s of [-1, 1]) B.vlak([f(m + s * m, H - .1, .2), f(m + s * m, H - .1, d), f(m, nok, d), f(m, nok, .2)], L4, dk, F(s, 1, 0)); B.vlak([f(0, H, 0), f(w, H, 0), f(m + g, y1, 0), f(m - g, y1, 0)], [u(0, H), u(w, H), u(m + g, y1), u(m - g, y1)], k, F(0, 0, -1)); B.vlak([f(0, H, .25), f(w, H, .25), f(m + g, y1, .25), f(m - g, y1, .25)], L4, z, F(0, 0, 1)); B.vlak([f(0, H, d), f(w, H, d), f(m, nok, d)], L3, z, F(0, 0, 1)); }
+  else { const g = o.top === 'spits' || o.top === 'punt' ? .25 : m * .3, y1 = H + G; for (const s of [-1, 1]) B.vlak([f(m + s * m, H - .1, .2), f(m + s * m, H - .1, d), f(m, nok, d), f(m, nok, .2)], L4, dk, F(s, 1, 0));
+    const strook=(a,b,y,h)=>{
+      B.vlak([f(a,y,0),f(w-a,y,0),f(w-b,h,0),f(b,h,0)],L4,k,F(0,0,-1));
+      B.vlak([f(a,y,.25),f(w-a,y,.25),f(w-b,h,.25),f(b,h,.25)],L4,z,F(0,0,1));
+    };
+    if(o.top==='trap'){
+      const n=o.tp?.t??Math.max(4,Math.round(G/.85)), stap=(m-(o.tp?.bw??.85)/2)/n;
+      for(let j=0;j<n;j++)strook(j*stap,j*stap,H+G*j/n,H+G*(j+1)/n);
+    }else if(o.top==='krul'||o.top==='klok'){
+      strook(0,w*.31,H,H+G*.55);
+      strook(w*.31,w*.36,H+G*.55,y1);
+    }else if(o.top==='kanteel'||o.top==='tand'){
+      strook(0,w*.26,H,H+G*.66);
+      strook(w*.26,w*.26,H+G*.66,y1);
+    }else strook(0,m-g,H,y1);
+    if(o.balk)B.doos(f,m-.1,m+.1,o.balk,o.balk+.2,-1.1,0,HOUT,{uv:0});
+    B.vlak([f(0, H, d), f(w, H, d), f(m, nok, d)], L3, z, F(0, 0, 1)); }
   if (o.schoorsteen === false) return { H }; const cu = isDwars ? w * .04 + .5 : m, cv = isDwars ? d / 2 : o.sv; B.doos(f, cu - .4, cu + .4, nok - .8, nok + 1.2, cv - .3, cv + .3, z, { uv: 0 }); return { schoorsteen: f(cu, nok + 1.4, cv), H };
 }
 // ---------- per buurt een ander soort huis ----------
+// Typen op vrije kavels. Op de naar prenten uitgewerkte huizen en
+// kamerrijen wordt dit niet toegepast. Afmetingen zijn schattingen.
+function steenhuis(r,w){
+  const o=ontwerp(r,w,1,{lagen:r.kies([1,2,2]),kelder:true,beneden:r.tussen(4.05,4.7),
+    G:Math.min(w*r.tussen(.91,1.12),7.6),top:r.kies(['punt','spits','trap']),
+    kleur:r.kies(['klooster','bruin','donker']),winkel:false});
+  o.items=o.items.filter(i=>i.t!=='tand' && i.t!=='band');
+  o.items.push({t:'band',y:.13,h:.28,uit:.055,k:tint(o.k,.54)});
+  o.dak=tint(DAK.oud,r.tussen(.77,1.21));
+  return {...o,soort:'steenhuis'};
+}
+function werkplaats(r,w,wijk){
+  // Een brede werkdeur naast een smal kruisvenster. Daarboven een luik
+  // in de as van de hijsbalk. Soms een volledige opslagverdieping.
+  const hoog=wijk!=='arm' && r.kans(.45), H=hoog?r.tussen(5.35,5.9):r.tussen(3.05,3.55);
+  const G=Math.min(w*r.tussen(.67,.87),5.5), kant=r.kies([-1,1]), top=r.kies(['spits','punt','trap']);
+  const m=w/2, u=m+kant*w*.156, kleur=r.kies([0,1,2,4]);
+  const items=[
+    {t:'deur',n:'poort',u,y:.08,w:Math.min(2.65,w*.52),h:2.68,laag:true},
+    {t:'raam',n:'kr2_'+kleur,u:m-kant*w*.288,y:1.04,w:Math.min(1.35,w*.24),h:1.46},
+    {t:'raam',n:'lub_'+r.kies([1,2]),u:m,y:H+.21,w:1.04,h:1.42}
+  ];
+  if(hoog)for(const s of [-1,1])items.push({t:'raam',n:'hat_'+kleur,u:m+s*w*.24,y:3.58,w:1,h:1.22});
+  if(hoog)items.push({t:'tand',y:3.04,uit:.075});
+  return {soort:'werkplaats',H,G,top,items,balk:H+1.85,dek:ZAND,
+    k:zweem(STEEN[r.kies(['vaal','oranje','geel','bruin','rood'])],r),
+    dak:tint(DAK[r.kies(['rood','oud','mos'])],r.tussen(.82,1.17))};
+}
+
 function pakhuis(r, w) { // hoge gevel met luiken boven elkaar en een hijsbalk
   const lagen = r.kies([3, 3, 4]), k = zweem(STEEN[r.kies(['bruin', 'donker', 'rood', 'klooster', 'vaal'])], r), h0 = r.tussen(3, 3.5), hv = r.tussen(2.35, 2.7), H = h0 + hv * (lagen - 1) + .2, G = Math.min(w * r.tussen(.85, 1.1), 7), m = w / 2, it = [], top = r.kies(['trap', 'trap', 'spits', 'spits', 'tand']);
   it.push({ t: 'deur', n: 'poort', u: m, y: .05, w: Math.min(2.5, w * .42), h: 2.75, laag: true }); for (const z of [-1, 1]) if (w > 5) it.push({ t: 'raam', n: r.kies(['kz_1', 'hat_4', 'kzg']), u: m + z * w * .36, y: 1.3, w: .75, h: 1.15 });
@@ -92,8 +149,16 @@ function herenhuis(r, w) { // hoge vensters, zandsteen, stoep met treden en een 
 function armhuis(r, w) { const o = ontwerp(r, w, 0, { lagen: r.kies([1, 1, 1, 1, 2]), kleur: r.kies(['vaal', 'bruin', 'donker', 'vaal', 'wit', 'geel']), top: r.kies(['spits', 'spits', 'punt', 'punt', 'tand']) }); o.items = o.items.filter(i => i.t !== 'band' && i.t !== 'tand' && i.t !== 'nis'); for (const i of o.items) i.boog = false; o.dak = tint(DAK[r.kies(['oud', 'bruin', 'mos', 'mos'])], r.tussen(.8, 1.05)); o.G = Math.min(o.G, w * .75); o.k = tint(o.k, r.tussen(.68, .9)); o.balk = undefined; for (const i of o.items) if (i.t === 'raam' && r.kans(.16)) { i.n = 'hat_4'; i.open = undefined; } armHout(o.items, r); return o; }
 export function gevelVoor(wijk, r, w, dwars) {
   let o; if (dwars) { o = ontwerp(r, w, { rijk: 2, markt: 2, arm: 0 }[wijk] ?? 1, { dwars: true, lagen: wijk === 'arm' ? 1 : wijk === 'rijk' || wijk === 'markt' ? 2 : r.kies([1, 1, 2]), ...(wijk === 'arm' ? { kleur: r.kies(['vaal', 'bruin', 'donker', 'wit']) } : {}) }); if (wijk === 'arm') o.dak = DAK[r.kies(['oud', 'bruin', 'mos'])]; }
-  else o = wijk === 'haven' && r.kans(.5) ? pakhuis(r, w) : wijk === 'rijk' && w > 5 ? herenhuis(r, w) : wijk === 'arm' ? armhuis(r, w) : ontwerp(r, w, wijk === 'markt' ? 2 : wijk === 'haven' && r.kans(.4) ? 2 : 1);
-  if (o.items.some(i => i.n?.startsWith('win'))) o.vak = r.kies(VAKKEN[wijk]); else if (r.kans({ ambacht: .16, haven: .2, handel: .2 }[wijk] || .03)) o.vak = r.kies(VAKKEN[wijk]); return o; }
+  else if(w>=5.6 && r.kans(({haven:.21,handel:.16,rijk:.14})[wijk]||0)) o=steenhuis(r,w);
+  else if(w>=4.25 && r.kans(({ambacht:.35,arm:.12,handel:.17,haven:.12,burger:.08})[wijk]||0)) o=werkplaats(r,w,wijk);
+  else if(wijk==='haven' && r.kans(.57)) o={...pakhuis(r,w),soort:'pakhuis'};
+  else if(wijk==='rijk' && w>5) o={...herenhuis(r,w),soort:'herenhuis'};
+  else if(wijk==='arm') o={...armhuis(r,w),soort:'klein huis'};
+  else if(wijk==='handel' && r.kans(.45)) o={...ontwerp(r,w,2,{lagen:r.kies([2,2,3]),winkel:true,top:r.kies(['trap','tand','spits'])}),soort:'handelshuis'};
+  else o=ontwerp(r,w,wijk==='markt'?2:wijk==='haven' && r.kans(.4)?2:1);
+  o.soort??=dwars?'dwarshuis':'woonhuis';
+  if(o.soort==='werkplaats') o.vak=r.kies(wijk==='haven'?['zeilmaker','kuiper']:['smid','schoenmaker','kuiper','slotenmaker']);
+  else if (o.items.some(i => i.n?.startsWith('win'))) o.vak = r.kies(VAKKEN[wijk]); else if (r.kans({ ambacht: .16, haven: .2, handel: .2 }[wijk] || .03)) o.vak = r.kies(VAKKEN[wijk]); return o; }
 // ---------- hoe vol Haubois een plek tekent: 0 = open veld of straat, 1 = daken dicht op elkaar ----------
 const VOL = STAD.vol, volOp = (x, z) => { const i = (x - VOL.x) / VOL.s | 0, j = (z - VOL.z) / VOL.s | 0; return i < 0 || j < 0 || i >= VOL.n || (j + 1) * VOL.n > VOL.d.length ? 0 : +VOL.d[j * VOL.n + i] / 9; };
 const GROEN = STAD.groen.map(q => ({ ...q, x0: Math.min(...q.p.map(a => a[0])), x1: Math.max(...q.p.map(a => a[0])), z0: Math.min(...q.p.map(a => a[1])), z1: Math.max(...q.p.map(a => a[1])) }));
@@ -179,7 +244,7 @@ export function bouwBlokken() {
     if (blok.s === 'bleek') { const rb = toeval(1650); for (const [cx, cz] of STAD.wijk.bleek) for (let i = 0, n = 0; i < 160 && n < 9; i++) { const x = cx + rb.tussen(-60, 60), z = cz + rb.tussen(-48, 48), e = lang2[0], kw = rb.kans(.4), f = kw ? kader(x, z, -e.az, e.ax, -e.ax, -e.az) : kader(x, z, e.ax, e.az, -e.az, e.ax), w = rb.tussen(13, 18), R = voetafdruk(f, w, 5.6); if (!R.every(q => binnen(p, q[0], q[1])) || !heel(R) || !vrijR(R, .6) || opGroen(R)) continue; lots.push(R); info.bleek.push([f, w]); n++; } }
     if (blok.id !== 'B3') for (let i = 0; i < nVak + Math.min(opp / 14, 9000); i++) { const B = vak[i], x = B ? r.tussen(B.x0, B.x1) : r.tussen(x0, x1), z = B ? r.tussen(B.z0, B.z1) : r.tussen(z0, z1); if (!binnen(p, x, z)) continue; const e = lang2[B ? 0 : r() * 2 | 0] || lang2[0], f = kader(x, z, e.ax, e.az, -e.az, e.ax), n = volBij(f, 3, 4), g = r(), gt = groenOp(x, z);
       const soort = gt ? { s: 'tuin', b: 'boom', m: 'tuin', o: null }[gt] : kern ? (n > .3 || g < .5 ? 'huis' : 'tuin') : n > .72 ? 'huis' : n > .24 ? 'tuin' : 'boom'; if (!soort || (soort === 'boom' && !gt && (blok.s === 'bleek' || g > .35))) continue;
-      const w = soort === 'huis' ? r.tussen(4.2, 7.5) : soort === 'tuin' ? r.tussen(5, 11) : 5.5, d = soort === 'huis' ? r.tussen(5, 13) : soort === 'tuin' ? r.tussen(5, 12) : 5.5, R = voetafdruk(f, w, d); if (!heel(R) || !vrijR(R, soort === 'huis' ? -.3 : -.5) || (soort === 'huis' && opGroen(R)) || (gt && !groenOp(f(w, 0, d)[0], f(w, 0, d)[2]))) continue; 
+      const w = soort === 'huis' ? r.tussen(4.2, 7.5) : soort === 'tuin' ? r.tussen(5, 11) : 5.5, d = soort === 'huis' ? r.tussen(5, 13) : soort === 'tuin' ? r.tussen(5, 12) : 5.5, R = voetafdruk(f, w, d); if (!heel(R) || !vrijR(R, soort === 'huis' ? -.3 : -.5) || (soort === 'huis' && opGroen(R)) || (gt && !groenOp(f(w, 0, d)[0], f(w, 0, d)[2]))) continue;
       if (soort === 'huis' && (w > 4.8 || r.kans(.5))) { zet(f, w, d, achterhuis(w, d)); continue; } lots.push(R);
       if (soort === 'huis') { rk.push(R); { los(x, z, (b, i2, r2) => schuur(b, f, w, d, r2, i2)); taken.at(-1).laag = [f, w, d]; } }
       else if (soort === 'boom') info.boom.push([f(w / 2, 0, d / 2), r.tussen(3.8, 5.6)]);
