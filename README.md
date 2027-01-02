@@ -2,7 +2,11 @@
 
 Loop, rijd paard of vlieg door Groningen rond 1650, in de browser. De hele stad binnen de wallen is te bezoeken, opgebouwd uit de stadsplattegronden van Egbert Haubois (rond 1643) en Joan Blaeu (rond 1649) en het stratennet van nu.
 
-## Starten
+**[Open de 3D-stad](https://jeroenhut.github.io/Groningenin1650/)** · [Volg het Boterdiep](https://jeroenhut.github.io/Groningenin1650/?boterdiep) · [Bekijk de historische kaart](https://jeroenhut.github.io/Groningenin1650/?kaart)
+
+In [versie 0.14.1](docs/LOGBOEK.md) kun je de Kleisloot volgen tot aan de Steenmarkt. Kijk onderweg hoe werkplaatsen, pakhuizen en woonhuizen van elkaar verschillen. Op je telefoon vind je de FPS-teller onder **Tijd en weer**.
+
+## Lokaal starten
 
 De pagina moet via een webserver openen; dubbelklikken op `index.html` werkt niet. Met [Node.js](https://nodejs.org) geïnstalleerd:
 
